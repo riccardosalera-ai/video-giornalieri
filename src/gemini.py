@@ -1,0 +1,113 @@
+"""Chiamate REST all'API Gemini (piano gratuito): testo, ricerca Google e voce."""
+import base64, io, json, os, re, time, wave
+import requests
+
+API = "https://generativelanguage.googleapis.com/v1beta"
+TEXT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+
+
+def _key():
+    k = os.environ.get("GEMINI_API_KEY")
+    if not k:
+        raise RuntimeError("Manca il secret GEMINI_API_KEY")
+    return k
+
+
+def _post(url, body, tries=4):
+    for i in range(tries):
+        r = requests.post(url, json=body, headers={"x-goog-api-key": _key(), "Content-Type": "application/json"}, timeout=180)
+        if r.status_code in (429, 500, 502, 503, 504) and i < tries - 1:
+            time.sleep(20 * (i + 1))
+            continue
+        if r.status_code >= 400:
+            raise RuntimeError(f"Gemini {r.status_code}: {r.text[:800]}")
+        return r.json()
+
+
+def generate(prompt, system=None, search=False, json_out=False, temperature=0.9):
+    body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    if search:
+        body["tools"] = [{"google_search": {}}]
+    elif json_out:
+        body["generationConfig"]["responseMimeType"] = "application/json"
+    data = _post(f"{API}/models/{TEXT_MODEL}:generateContent", body)
+    parts = data["candidates"][0]["content"]["parts"]
+    text = "".join(p.get("text", "") for p in parts)
+    return parse_json(text) if json_out else text
+
+
+def parse_json(text):
+    text = text.strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    if m:
+        text = m.group(1)
+    start = min([i for i in (text.find("{"), text.find("[")) if i >= 0], default=0)
+    return json.loads(text[start:])
+
+
+# ------------------------------------------------------------------ voce
+def _find_audio(obj):
+    """Cerca nella risposta il primo blob audio in base64 (formati API diversi)."""
+    if isinstance(obj, dict):
+        if obj.get("type") == "audio" and "data" in obj:
+            return obj["data"], obj.get("mime_type") or obj.get("mimeType") or ""
+        if "inlineData" in obj and "data" in obj["inlineData"]:
+            return obj["inlineData"]["data"], obj["inlineData"].get("mimeType", "")
+        for v in obj.values():
+            r = _find_audio(v)
+            if r:
+                return r
+    elif isinstance(obj, list):
+        for v in reversed(obj):
+            r = _find_audio(v)
+            if r:
+                return r
+    return None
+
+
+def _to_wav(raw, mime):
+    if raw[:4] == b"RIFF":
+        return raw
+    rate = 24000
+    m = re.search(r"rate=(\d+)", mime or "")
+    if m:
+        rate = int(m.group(1))
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+        w.writeframes(raw)
+    return buf.getvalue()
+
+
+def speak(text, voice, style):
+    """Restituisce i byte di un file WAV con la battuta letta dalla voce scelta."""
+    # 1) Interactions API (modelli TTS attuali)
+    body = {
+        "model": TTS_MODEL,
+        "input": [{"type": "user_input", "content": [{
+            "type": "text", "text": text,
+            "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
+    try:
+        found = _find_audio(_post(f"{API}/interactions", body))
+        if found:
+            return _to_wav(base64.b64decode(found[0]), found[1])
+    except RuntimeError as e:
+        print("TTS interactions non riuscito, provo generateContent:", e)
+    # 2) generateContent classico
+    body = {
+        "contents": [{"parts": [{"text": f"Leggi in italiano con {style}: {text}"}]}],
+        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+            "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
+    }
+    model = os.environ.get("GEMINI_TTS_FALLBACK_MODEL", "gemini-2.5-flash-preview-tts")
+    found = _find_audio(_post(f"{API}/models/{model}:generateContent", body))
+    if not found:
+        raise RuntimeError("Nessun audio nella risposta TTS")
+    return _to_wav(base64.b64decode(found[0]), found[1])

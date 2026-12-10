@@ -1,0 +1,24 @@
+"""Controllo di Buffer: organizzazioni, canali collegati e campi accettati da createPost.
+
+  BUFFER_API_KEY=... python scripts/buffer_check.py
+"""
+import json, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+import buffer_api as b
+
+orgs = b.gql("query { account { organizations { id name } } }")["account"]["organizations"]
+print("Organizzazioni:", json.dumps(orgs, indent=1))
+for o in orgs:
+    print(f"\nCanali di {o['name']}:")
+    for c in b.channels(o["id"]):
+        print(f"  - {c['service']:10} {c.get('displayName') or c['name']}  (id {c['id']})")
+
+for t in ("CreatePostInput", "PostInputMetaData", "YoutubePostMetadataInput", "InstagramPostMetadataInput", "TiktokPostMetadataInput"):
+    try:
+        r = b.gql('query { __type(name: "%s") { name inputFields { name type { name kind ofType { name } } } } }' % t)
+        tp = r["__type"]
+        if tp:
+            print(f"\n{t}: " + ", ".join(f["name"] for f in tp["inputFields"] or []))
+    except RuntimeError as e:
+        print(f"{t}: {e}")

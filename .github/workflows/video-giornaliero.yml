@@ -1,0 +1,62 @@
+name: Video giornaliero
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # ogni giorno alle 7:00 ora italiana (8:00 con l'ora legale)
+  workflow_dispatch:
+    inputs:
+      modalita:
+        description: "bozza = in bozza su Buffer da approvare, pubblica = subito, nessuna = solo video"
+        type: choice
+        options: [bozza, pubblica, nessuna]
+        default: nessuna
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video-giornaliero
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa ffmpeg e librerie
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+
+      - name: Crea e pubblica il video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
+          BUFFER_SERVIZI: ${{ vars.BUFFER_SERVIZI || 'youtube,instagram,tiktok' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
+        run: python src/main.py --modalita "${{ inputs.modalita || vars.MODALITA || 'bozza' }}"
+
+      - name: Salva il video tra gli artefatti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: output/
+          retention-days: 14
+
+      - name: Aggiorna lo storico degli argomenti
+        if: success()
+        run: |
+          git config user.name "video-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/storico.json
+          git diff --cached --quiet || (git commit -m "Storico: video del $(date +%F)" && git push)

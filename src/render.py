@@ -1,0 +1,229 @@
+"""Monta il video verticale 1080x1920 con le marionette, la voce e i sottotitoli.
+
+La bocca segue il volume della voce reale; i sottotitoli scorrono a blocchi di
+4 parole e stanno a meta' schermo, fuori dalle zone coperte da TikTok/Reels.
+"""
+import io, math, os, random, re, subprocess, wave
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+import puppets
+from cast import CAST
+
+W, H, FPS, SR = 1080, 1920, 30, 24000
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT = os.path.join(ROOT, "assets/fonts/Inter-ExtraBold.otf")
+FONT_B = os.path.join(ROOT, "assets/fonts/Inter-Bold.otf")
+INK = (8, 6, 12)
+GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 1.8, 59.0
+
+
+# ------------------------------------------------------------------ audio
+def read_wav(data):
+    with wave.open(io.BytesIO(data)) as w:
+        rate, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16 if sw == 2 else np.int32).astype(np.float32)
+    a /= 32768.0 if sw == 2 else 2147483648.0
+    if ch > 1:
+        a = a.reshape(-1, ch).mean(axis=1)
+    if rate != SR:
+        x = np.linspace(0, len(a) - 1, int(len(a) * SR / rate))
+        a = np.interp(x, np.arange(len(a)), a).astype(np.float32)
+    # taglia i silenzi a inizio e fine battuta
+    loud = np.where(np.abs(a) > 0.02)[0]
+    if len(loud):
+        a = a[max(0, loud[0] - 1200): loud[-1] + 2400]
+    return a
+
+
+def babble(text, pitch):
+    """Borbottio da marionetta, usato solo se la voce non e' disponibile."""
+    out = []
+    for w in text.split():
+        for _ in range(max(1, len(re.findall(r"[aeiouàèéìòóù]+", w.lower())))):
+            d = random.uniform(0.13, 0.19)
+            tt = np.arange(int(d * SR)) / SR
+            f = pitch * random.choice([0.9, 1.0, 1.12, 1.25])
+            ph = 2 * np.pi * f * tt
+            sig = 0.5 * np.sin(ph) + 0.3 * np.sin(2 * ph) + 0.2 * np.sign(np.sin(ph))
+            env = np.minimum(1, tt / 0.015) * np.minimum(1, (d - tt) / 0.04)
+            out.append(0.3 * sig * env)
+        out.append(np.zeros(int(0.04 * SR)))
+    return np.concatenate(out).astype(np.float32)
+
+
+def build_timeline(battute, voci):
+    """Posiziona le battute una dopo l'altra. Restituisce (battute con tempi, audio, durata)."""
+    t, lines, clips = START, [], []
+    for b, a in zip(battute, voci):
+        dur = len(a) / SR
+        if t + dur + OUTRO > MAX_LEN and lines:
+            print("Battuta tagliata per restare sotto i 60 secondi:", b["testo"])
+            continue
+        lines.append({**b, "start": t, "end": t + dur, "audio": a})
+        clips.append((t, a))
+        t += dur + GAP
+    total = t - GAP + OUTRO
+    audio = np.zeros(int(total * SR) + SR, dtype=np.float32)
+    for t0, a in clips:
+        i = int(t0 * SR)
+        audio[i:i + len(a)] += a
+    peak = np.abs(audio).max() or 1
+    audio = audio / peak * 0.9
+    for ln in lines:  # tempi delle parole, proporzionali alla lunghezza
+        words = ln["testo"].split()
+        weights = np.array([len(w) + 2 for w in words], dtype=float)
+        cum = np.concatenate([[0], np.cumsum(weights)]) / weights.sum()
+        d = ln["end"] - ln["start"]
+        ln["words"] = [(w, ln["start"] + cum[i] * d) for i, w in enumerate(words)]
+        # inviluppo del volume per la bocca (un valore per frame)
+        a = np.abs(ln["audio"])
+        hop = SR // FPS
+        env = np.array([a[i:i + hop].mean() for i in range(0, len(a), hop)]) if len(a) else np.zeros(1)
+        ln["env"] = env / (np.percentile(env, 95) or 1)
+    return lines, audio, total
+
+
+def write_wav(path, audio):
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(audio, -1, 1) * 32767).astype(np.int16).tobytes())
+
+
+def mouth_level(ln, t):
+    i = int((t - ln["start"]) * FPS)
+    if i < 0 or i >= len(ln["env"]):
+        return 0
+    v = ln["env"][i]
+    return 2 if v > 0.55 else 1 if v > 0.18 else 0
+
+
+# ------------------------------------------------------------------ scena
+def background():
+    bg = Image.new("RGB", (W, H), (255, 226, 170))
+    d = ImageDraw.Draw(bg)
+    for y in range(0, 1450, 90):
+        for x in range((y // 90 % 2) * 45 - 45, W, 90):
+            d.rounded_rectangle([x + 4, y + 4, x + 86, y + 86], 10, fill=(255, 236, 196))
+    d.rounded_rectangle([600, 330, 1010, 700], 26, fill=(140, 205, 250), outline=INK, width=10)
+    d.ellipse([860, 380, 960, 480], fill=(255, 220, 90))
+    d.line([805, 330, 805, 700], fill=INK, width=10)
+    d.line([600, 515, 1010, 515], fill=INK, width=10)
+    d.rectangle([70, 610, 480, 640], fill=(160, 95, 55), outline=INK, width=8)
+    for x in (110, 230, 350):
+        d.rounded_rectangle([x, 540, x + 80, 612], 16, fill=(255, 255, 255), outline=INK, width=7)
+    d.rectangle([0, 1560, W, H], fill=(170, 105, 62))
+    d.rectangle([0, 1540, W, 1600], fill=(196, 128, 80), outline=INK, width=10)
+    return bg
+
+
+def fit_font(d, text, path, size, maxw):
+    while size > 30:
+        f = ImageFont.truetype(path, size)
+        if d.textlength(text, font=f) <= maxw:
+            return f
+        size -= 4
+    return ImageFont.truetype(path, size)
+
+
+def header(title, date):
+    hd = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(hd)
+    d.rounded_rectangle([60, 80, W - 60, 260], 40, fill=INK)
+    d.text((W // 2, 130), f"LA NOTIZIA DEL GIORNO · {date.upper()}", font=fit_font(d, f"LA NOTIZIA DEL GIORNO · {date.upper()}", FONT, 40, W - 200), fill=(255, 200, 80), anchor="mm")
+    d.text((W // 2, 205), title, font=fit_font(d, title, FONT, 62, W - 180), fill=(255, 255, 255), anchor="mm")
+    return hd
+
+
+def subtitle(frame, ln, t):
+    shown = [w for w in ln["words"] if w[1] <= t]
+    if not shown:
+        return
+    blk = (len(shown) - 1) // 4
+    chunk = [w[0].upper() for w in ln["words"][blk * 4: blk * 4 + 4]]
+    d = ImageDraw.Draw(frame)
+    f = ImageFont.truetype(FONT, 76)
+    rows, cur = [], ""
+    for w in chunk:
+        test = (cur + " " + w).strip()
+        if d.textlength(test, font=f) > W - 140 and cur:
+            rows.append(cur); cur = w
+        else:
+            cur = test
+    rows.append(cur)
+    for i, r in enumerate(rows):
+        d.text((W // 2, 735 + i * 90), r, font=f, fill=(255, 255, 255), stroke_width=9, stroke_fill=INK, anchor="mm")
+    d.rounded_rectangle([W // 2 - 110, 630, W // 2 + 110, 680], 25, fill=CAST[ln["chi"]]["colore"], outline=INK, width=5)
+    d.text((W // 2, 655), ln["chi"], font=ImageFont.truetype(FONT_B, 40), fill=INK, anchor="mm")
+
+
+def puppet_frame(parts, mouth, blink, scale):
+    img = parts["body"].copy()
+    img.alpha_composite(parts["eyes_closed" if blink else "eyes_open"])
+    if parts.get("lids") is not None and not blink:
+        img.alpha_composite(parts["lids"])
+    img.alpha_composite(parts[f"m{mouth}"])
+    if scale != 1:
+        img = img.resize((int(img.width * scale), int(img.height * scale)), Image.BILINEAR)
+    return img
+
+
+def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
+    random.seed(date_label)
+    lines, audio, total = build_timeline(copione["battute"], voci)
+    wav_path = os.path.join(tmpdir, "voce.wav")
+    write_wav(wav_path, audio)
+    parts = {k: v["parts"]() for k, v in CAST.items()}
+    bg, hd = background(), header(copione["titolo_schermo"], date_label)
+    shadow = Image.new("RGBA", (440, 60), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse([0, 0, 440, 60], fill=(0, 0, 0, 70))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(6))
+    blinks = {k: sorted(random.uniform(0, total) for _ in range(int(total / 2.5))) for k in CAST}
+    f_end = ImageFont.truetype(FONT, 70)
+
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-i", wav_path, "-c:v", "libx264", "-preset", "medium",
+                           "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
+                           "-shortest", "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
+    zoom = 1.0
+    for fi in range(int(total * FPS)):
+        t = fi / FPS
+        cur = next((l for l in lines if l["start"] - 0.1 <= t <= l["end"] + 0.2), None)
+        frame = bg.copy().convert("RGBA")
+        for who, c in CAST.items():
+            speaking = cur is not None and cur["chi"] == who
+            m = mouth_level(cur, t) if speaking else 0
+            blink = any(b <= t < b + 0.12 for b in blinks[who])
+            k = min(1, t / 0.6)
+            pop = 1 - math.exp(-6 * k) * math.cos(10 * k) if t < 0.6 else 1
+            breathe = 1 + 0.012 * math.sin(t * 2.2 + (0 if who == "GINO" else 1.5))
+            talk = 1 + (0.03 if m == 2 else 0.015 if m == 1 else 0)
+            s = 0.95 * breathe * talk * max(0.01, pop)
+            img = puppet_frame(parts[who], m, blink, s)
+            tilt = 3 * math.sin(t * 7) if speaking else (1.6 if who == "GINO" else -1.2)
+            img = img.rotate(tilt, resample=Image.BICUBIC, expand=True)
+            cx = c["x"] + int(0.95 * c["larghezza"] / 2)
+            hop = int(-18 * abs(math.sin(t * 9))) if speaking and m == 2 else 0
+            frame.alpha_composite(shadow, (cx - 220, 1540))
+            frame.alpha_composite(img, (cx - img.width // 2, 1580 - img.height + hop))
+        target = 1.06 if cur else 1.0
+        zoom += (target - zoom) * 0.08
+        if zoom > 1.001:
+            cx = W // 2 if not cur else (W // 2 - 120 if cur["chi"] == "GINO" else W // 2 + 120)
+            cw, ch = int(W / zoom), int(H / zoom)
+            x0 = min(max(0, cx - cw // 2), W - cw)
+            y0 = int((H - ch) * 0.55)
+            frame = frame.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR)
+        frame.alpha_composite(hd)
+        if cur:
+            subtitle(frame, cur, t)
+        if t > total - OUTRO + 0.2:
+            d = ImageDraw.Draw(frame)
+            d.rounded_rectangle([90, 640, W - 90, 830], 40, fill=(255, 200, 80), outline=INK, width=8)
+            d.text((W // 2, 735), "SEGUI PER DOMANI!", font=f_end, fill=INK, anchor="mm")
+        ff.stdin.write(frame.convert("RGB").tobytes())
+    ff.stdin.close()
+    if ff.wait() != 0:
+        raise RuntimeError("ffmpeg non e' riuscito a creare il video")
+    print(f"Video creato: {out_path} ({total:.1f} s)")
+    return total

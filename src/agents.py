@@ -1,0 +1,92 @@
+"""Gli agenti: Redattore (argomento), Sceneggiatore (copione), Revisore, Social manager."""
+import json
+import gemini
+from cast import CAST
+
+MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+        "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+
+
+def data_it(d):
+    return f"{d.day} {MESI[d.month - 1]} {d.year}"
+
+
+def redattore(oggi, storico):
+    """Sceglie l'argomento del giorno cercando su Google."""
+    recenti = [s.get("argomento", "") for s in storico[-60:]]
+    system = (
+        "Sei il caporedattore di un canale social italiano per adulti che racconta ogni giorno UNA notizia o "
+        "curiosita' con un cartone animato comico di massimo 50 secondi. Scegli argomenti che incuriosiscono e "
+        "fanno sorridere: scienza, tecnologia, cultura, ricorrenze e giornate mondiali, record, scoperte, "
+        "costume, economia quotidiana. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
+        "parte, malattie gravi, minori coinvolti in fatti di cronaca, argomenti medici con consigli di salute."
+    )
+    prompt = (
+        f"Oggi e' {data_it(oggi)}. Cerca su Google le notizie e le ricorrenze di oggi (Italia e mondo) e scegli "
+        f"l'argomento migliore per il video di oggi. Argomenti gia' fatti, da NON ripetere: {json.dumps(recenti, ensure_ascii=False)}.\n"
+        "Verifica i fatti con almeno una fonte. Rispondi SOLO con JSON:\n"
+        '{"argomento": "titolo breve", "perche_oggi": "...", "fatti": ["3-5 fatti verificati e precisi"], '
+        '"fonti": ["url"], "spunto_comico": "..."}'
+    )
+    return gemini.parse_json(gemini.generate(prompt, system=system, search=True, temperature=0.7))
+
+
+def sceneggiatore(oggi, notizia, note_revisione=None):
+    cast_txt = "\n".join(f"- {k}: {v['descrizione']}" for k, v in CAST.items())
+    system = (
+        "Sei l'autore comico di una serie di cartoni animati brevi per adulti, in italiano, con un cast fisso:\n"
+        f"{cast_txt}\n\n"
+        "REGOLE DEL COPIONE:\n"
+        "- Dialogo tra LIA e GINO, da 6 a 9 battute, in totale tra 80 e 115 parole (massimo 50 secondi).\n"
+        "- La prima battuta e' un gancio fortissimo di massimo 10 parole: deve far fermare lo scroll.\n"
+        "- LIA porta i fatti veri (solo quelli forniti, niente invenzioni); GINO commenta con sarcasmo.\n"
+        "- Ultima battuta: una chiusura comica di GINO.\n"
+        "- Umorismo intelligente da adulti, mai volgare, mai offensivo verso persone o gruppi reali.\n"
+        "- Battute brevi e parlate, senza emoji, senza hashtag, senza didascalie o indicazioni di scena.\n"
+        "- Scrivi i numeri in lettere se aiutano la lettura ad alta voce."
+    )
+    prompt = (
+        f"Data: {data_it(oggi)}\nNotizia: {json.dumps(notizia, ensure_ascii=False)}\n"
+        + (f"\nCORREGGI questi problemi della versione precedente: {note_revisione}\n" if note_revisione else "")
+        + '\nRispondi SOLO con JSON: {"titolo_schermo": "max 32 caratteri", '
+        '"battute": [{"chi": "LIA" o "GINO", "testo": "..."}]}'
+    )
+    return gemini.generate(prompt, system=system, json_out=True)
+
+
+def revisore(copione, notizia):
+    prompt = (
+        "Controlla questo copione di un cartone comico per adulti.\n"
+        f"Fatti verificati: {json.dumps(notizia.get('fatti', []), ensure_ascii=False)}\n"
+        f"Copione: {json.dumps(copione, ensure_ascii=False)}\n\n"
+        "Verifica: 1) tra 80 e 115 parole totali; 2) 6-9 battute solo di LIA e GINO; 3) nessun fatto inventato "
+        "o sbagliato rispetto ai fatti verificati; 4) niente volgarita', offese, politica di parte o consigli medici; "
+        "5) il gancio iniziale e' forte e la chiusura fa sorridere; 6) titolo_schermo max 32 caratteri.\n"
+        'Rispondi SOLO con JSON: {"ok": true/false, "problemi": "elenco breve, vuoto se ok"}'
+    )
+    return gemini.generate(prompt, json_out=True, temperature=0.2)
+
+
+def social_manager(oggi, notizia, copione):
+    prompt = (
+        f"Video cartoon di oggi ({data_it(oggi)}) con Lia il cactus e Gino la moka.\n"
+        f"Argomento: {notizia['argomento']}\nCopione: {json.dumps(copione['battute'], ensure_ascii=False)}\n\n"
+        "Scrivi i testi per pubblicarlo. Regole: italiano; niente promesse false o clickbait ingannevole; "
+        "aggiungi alla didascalia la frase 'Video animato creato con l'aiuto dell'IA.'\n"
+        'Rispondi SOLO con JSON: {"titolo_youtube": "max 90 caratteri, con #shorts alla fine", '
+        '"didascalia": "2-3 frasi + 4-6 hashtag pertinenti, max 1500 caratteri"}'
+    )
+    return gemini.generate(prompt, json_out=True, temperature=0.7)
+
+
+def crea_copione(oggi, notizia, tentativi=3):
+    note = None
+    for _ in range(tentativi):
+        copione = sceneggiatore(oggi, notizia, note)
+        copione["battute"] = [b for b in copione["battute"] if b.get("chi") in CAST and b.get("testo")]
+        esito = revisore(copione, notizia)
+        print("Revisore:", esito)
+        if esito.get("ok"):
+            return copione
+        note = esito.get("problemi")
+    return copione  # ultima versione, anche se il revisore ha da ridire
