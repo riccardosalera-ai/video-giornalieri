@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 6 * * *"   # 7:00 ora italiana (8:00 con l'ora legale)
   workflow_dispatch:
+  push:   # PROVA TEMPORANEA, da togliere
+    branches: [nuovo-stile]
+    paths: [.github/workflows/argomenti-del-giorno.yml]
 
 permissions:
   contents: read
