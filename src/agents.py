@@ -24,6 +24,8 @@ def titoli_del_giorno(per_feed=12):
             print(f"Feed {nome} non disponibile: {e}")
     return "\n".join(out)
 from cast import CAST
+import scenes
+import accessories
 
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
