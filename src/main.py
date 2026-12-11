@@ -54,7 +54,7 @@ def crea_voci(battute, out_dir):
         try:
             wav = gemini.speak(testo, c["voce"], c["stile_voce"] + ". Fai una pausa netta di un secondo tra una frase e l'altra")
             open(os.path.join(out_dir, f"voce-{chi.lower()}.wav"), "wb").write(wav)
-            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(idx))
+            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(idx), [battute[i]["testo"] for i in idx])
             if pezzi is None:
                 print(f"Non riesco a dividere la voce di {chi} nelle battute: la uso per intero sull'ultima battuta")
                 raise RuntimeError("divisione non riuscita")

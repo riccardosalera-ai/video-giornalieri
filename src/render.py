@@ -41,12 +41,15 @@ def trim_silence(a):
     return a
 
 
-def split_on_pauses(a, n):
-    """Divide una registrazione con n frasi nelle n frasi, tagliando nelle n-1 pause piu' lunghe."""
+def split_on_pauses(a, n, testi=None):
+    """Divide una registrazione con n frasi nelle n frasi, tagliando nelle n-1 pause piu' lunghe.
+    Se le pause non bastano, taglia in proporzione alla lunghezza dei testi nel punto piu' silenzioso vicino."""
     if n <= 1:
         return [trim_silence(a)]
     hop = int(0.02 * SR)
     energy = np.array([np.abs(a[i:i + hop]).mean() for i in range(0, len(a) - hop, hop)])
+    if not len(energy):
+        return None
     quiet = energy < max(0.01, np.percentile(energy, 90) * 0.06)
     loud_idx = np.where(~quiet)[0]
     if len(loud_idx) == 0:
@@ -58,12 +61,20 @@ def split_on_pauses(a, n):
             start = i
         elif not quiet[i] and start is not None:
             runs.append((i - start, start, i)); start = None
-    runs = [r for r in runs if r[0] * hop / SR >= 0.25]
-    if len(runs) < n - 1:
-        return None
-    cuts = sorted(((s + e) // 2) * hop for _, s, e in sorted(runs, reverse=True)[:n - 1])
-    pieces = np.split(a, cuts)
-    return [trim_silence(p) for p in pieces]
+    for min_pause in (0.25, 0.15, 0.08):
+        ok = [r for r in runs if r[0] * hop / SR >= min_pause]
+        if len(ok) >= n - 1:
+            cuts = sorted(((s + e) // 2) * hop for _, s, e in sorted(ok, reverse=True)[:n - 1])
+            return [trim_silence(p) for p in np.split(a, cuts)]
+    # ripiego: tagli proporzionali ai testi, spostati sul punto piu' silenzioso entro 0,4 s
+    w = np.array([len(t) for t in testi]) if testi else np.ones(n)
+    pos = first + (last - first) * np.cumsum(w)[:-1] / w.sum()
+    win = int(0.4 * SR / hop)
+    cuts = []
+    for p in pos.astype(int):
+        lo, hi = max(first, p - win), min(last, p + win)
+        cuts.append((lo + int(np.argmin(energy[lo:hi + 1]))) * hop)
+    return [trim_silence(p) for p in np.split(a, sorted(cuts))]
 
 
 def babble(text, pitch):
