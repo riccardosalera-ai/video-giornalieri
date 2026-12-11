@@ -7,6 +7,7 @@ import io, math, os, random, re, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+import music
 import puppets
 import scenes
 from cast import CAST
@@ -61,13 +62,27 @@ def split_on_pauses(a, n, testi=None):
             start = i
         elif not quiet[i] and start is not None:
             runs.append((i - start, start, i)); start = None
-    for min_pause in (0.25, 0.15, 0.08):
-        ok = [r for r in runs if r[0] * hop / SR >= min_pause]
-        if len(ok) >= n - 1:
-            cuts = sorted(((s + e) // 2) * hop for _, s, e in sorted(ok, reverse=True)[:n - 1])
-            return [trim_silence(p) for p in np.split(a, cuts)]
-    # ripiego: tagli proporzionali ai testi, spostati sul punto piu' silenzioso entro 0,4 s
+    # per ogni taglio atteso (in proporzione alla lunghezza dei testi) scelgo la pausa vicina piu' lunga
     w = np.array([len(t) for t in testi]) if testi else np.ones(n)
+    expected = first + (last - first) * np.cumsum(w)[:-1] / w.sum()
+    span = (last - first) / n
+    cuts, used = [], set()
+    for e in expected:
+        best, score = None, -1e9
+        for j, (ln, s0, e0) in enumerate(runs):
+            if j in used or ln * hop / SR < 0.12:
+                continue
+            mid = (s0 + e0) / 2
+            sc = ln * hop / SR - 1.5 * abs(mid - e) / max(span, 1)
+            if abs(mid - e) < span * 0.6 and sc > score:
+                best, score = j, sc
+        if best is None:
+            break
+        used.add(best)
+        cuts.append(((runs[best][1] + runs[best][2]) // 2) * hop)
+    if len(cuts) == n - 1:
+        return [trim_silence(p) for p in np.split(a, sorted(cuts))]
+    # ripiego: tagli proporzionali ai testi, spostati sul punto piu' silenzioso entro 0,4 s
     pos = first + (last - first) * np.cumsum(w)[:-1] / w.sum()
     win = int(0.4 * SR / hop)
     cuts = []
@@ -111,17 +126,22 @@ def build_timeline(battute, voci):
         audio[i:i + len(a)] += a
     peak = np.abs(audio).max() or 1
     audio = audio / peak * 0.9
-    for ln in lines:  # tempi delle parole, proporzionali alla lunghezza
-        words = ln["testo"].split()
-        weights = np.array([len(w) + 2 for w in words], dtype=float)
-        cum = np.concatenate([[0], np.cumsum(weights)]) / weights.sum()
-        d = ln["end"] - ln["start"]
-        ln["words"] = [(w, ln["start"] + cum[i] * d) for i, w in enumerate(words)]
+    for ln in lines:
         # inviluppo del volume per la bocca (un valore per frame)
         a = np.abs(ln["audio"])
         hop = SR // FPS
         env = np.array([a[i:i + hop].mean() for i in range(0, len(a), hop)]) if len(a) else np.zeros(1)
         ln["env"] = env / (np.percentile(env, 95) or 1)
+        # tempi delle parole: distribuite solo sui tratti in cui la voce parla davvero
+        words = ln["testo"].split()
+        weights = np.array([len(w) + 1 for w in words], dtype=float)
+        cum = np.concatenate([[0], np.cumsum(weights)])[:-1] / weights.sum()
+        voiced = ln["env"] > 0.12
+        vcum = np.cumsum(voiced) / max(1, voiced.sum())
+        ln["words"] = []
+        for i, w in enumerate(words):
+            k = int(np.searchsorted(vcum, cum[i] + 1e-9))
+            ln["words"].append((w, ln["start"] + min(k, len(vcum) - 1) / FPS))
     return lines, audio, total
 
 
@@ -214,6 +234,8 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
     random.seed(date_label)
     lines, audio, total = build_timeline(copione["battute"], voci)
     wav_path = os.path.join(tmpdir, "voce.wav")
+    audio = music.mix(audio, len(audio) / SR, date_label + copione.get("titolo_schermo", ""))
+    audio = audio / max(1.0, float(np.abs(audio).max()) / 0.95)
     write_wav(wav_path, audio)
     presenti = [k for k in CAST if not CAST[k].get("ospite") or any(b["chi"] == k for b in copione["battute"])]
     acc = copione.get("accessori", {}) or {}

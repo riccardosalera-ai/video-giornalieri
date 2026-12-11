@@ -42,27 +42,35 @@ def salva_storico(storico):
 
 
 def crea_voci(battute, out_dir):
-    """Una sola richiesta TTS per personaggio (il piano gratuito ne consente poche al giorno),
-    poi la registrazione viene divisa nelle singole battute tagliando sulle pause."""
+    """Una registrazione per battuta (sincronia perfetta). Se le voci gratuite del giorno non bastano,
+    ripiega su una sola registrazione per personaggio divisa sulle pause."""
     import gemini
     voci = [None] * len(battute)
     for chi, c in CAST.items():
         idx = [i for i, b in enumerate(battute) if b["chi"] == chi]
         if not idx:
             continue
-        testo = "\n\n".join(battute[i]["testo"] for i in idx)
+        try:
+            for i in idx:
+                wav = gemini.speak(battute[i]["testo"], c["voce"], c["stile_voce"])
+                open(os.path.join(out_dir, f"battuta-{i + 1:02d}-{chi.lower()}.wav"), "wb").write(wav)
+                voci[i] = render.read_wav(wav)
+            continue
+        except Exception as e:
+            print(f"Voci per battuta non disponibili per {chi} ({e}); provo una registrazione unica")
+        mancanti = [i for i in idx if voci[i] is None]
+        testo = "\n\n".join(battute[i]["testo"] for i in mancanti)
         try:
             wav = gemini.speak(testo, c["voce"], c["stile_voce"] + ". Fai una pausa netta di un secondo tra una frase e l'altra")
             open(os.path.join(out_dir, f"voce-{chi.lower()}.wav"), "wb").write(wav)
-            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(idx), [battute[i]["testo"] for i in idx])
+            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(mancanti), [battute[i]["testo"] for i in mancanti])
             if pezzi is None:
-                print(f"Non riesco a dividere la voce di {chi} nelle battute: la uso per intero sull'ultima battuta")
                 raise RuntimeError("divisione non riuscita")
-            for i, p in zip(idx, pezzi):
+            for i, p in zip(mancanti, pezzi):
                 voci[i] = p
         except Exception as e:
             print(f"Voce di {chi} non disponibile ({e}); uso il borbottio")
-            for i in idx:
+            for i in mancanti:
                 voci[i] = render.babble(battute[i]["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}.get(chi, 200))
     return voci
 
