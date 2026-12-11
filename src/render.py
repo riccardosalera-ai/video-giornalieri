@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "assets/fonts/Inter-ExtraBold.otf")
 FONT_B = os.path.join(ROOT, "assets/fonts/Inter-Bold.otf")
 INK = (8, 6, 12)
-GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 1.8, 59.0
+GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 2.4, 59.0
 
 
 # ------------------------------------------------------------------ audio
@@ -235,42 +235,67 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
                            "-r", str(FPS), "-i", "-", "-i", wav_path, "-c:v", "libx264", "-preset", "medium",
                            "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
                            "-shortest", "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
-    zoom = 1.0
+    zoom, zcx = 1.0, float(W // 2)
+    state = {k: {"act": 0.0, "en": 0.0} for k in presenti}
+    f_end2 = ImageFont.truetype(FONT_B, 40)
+    margin = 90
     for fi in range(int(total * FPS)):
         t = fi / FPS
         cur = next((l for l in lines if l["start"] - 0.1 <= t <= l["end"] + 0.2), None)
         frame = bg.copy().convert("RGBA")
         for who in order:
+            st = state[who]
             speaking = cur is not None and cur["chi"] == who
             m = mouth_level(cur, t) if speaking else 0
+            # inviluppo del volume ammorbidito: guida i movimenti del corpo senza scatti
+            raw = 0.0
+            if speaking:
+                i = int((t - cur["start"]) * FPS)
+                raw = float(min(1.2, cur["env"][i])) if 0 <= i < len(cur["env"]) else 0.0
+            st["en"] += (raw - st["en"]) * 0.18
+            st["act"] += ((1.0 if speaking else 0.0) - st["act"]) * 0.08
             blink = any(b <= t < b + 0.12 for b in blinks[who])
             k = min(1, t / 0.6)
             pop = 1 - math.exp(-6 * k) * math.cos(10 * k) if t < 0.6 else 1
-            breathe = 1 + 0.012 * math.sin(t * 2.2 + (0 if who == "GINO" else 1.5))
-            talk = 1 + (0.03 if m == 2 else 0.015 if m == 1 else 0)
-            s = layout[who][1] * breathe * talk * max(0.01, pop)
+            lazy = who == "GINO"  # il pigrone si muove piu' lento
+            breathe = 1 + 0.012 * math.sin(t * (1.6 if lazy else 2.2) + (0 if lazy else 1.5))
+            s = layout[who][1] * breathe * (1 + 0.018 * st["en"]) * max(0.01, pop)
             img = puppet_frame(parts[who], m, blink, s)
-            tilt = 3 * math.sin(t * 7) if speaking else (1.6 if who == "GINO" else -1.2)
-            img = img.rotate(tilt, resample=Image.BICUBIC, expand=True)
+            idle = 1.5 if lazy else -1.2
+            sway = (1.8 * math.sin(t * 2.3)) if lazy else (2.4 * math.sin(t * 3.4 + 1))
+            tilt = idle * (1 - st["act"]) + sway * st["act"]
+            # rotazione attorno ai piedi: il personaggio resta appoggiato a terra
+            padded = Image.new("RGBA", (img.width + 2 * margin, img.height + margin), (0, 0, 0, 0))
+            padded.alpha_composite(img, (margin, margin))
+            img = padded.rotate(tilt, resample=Image.BICUBIC, center=(padded.width / 2, padded.height))
             cx = layout[who][0]
-            hop = int(-18 * abs(math.sin(t * 9))) if speaking and m == 2 else 0
+            hop = -12 * st["en"] * st["act"]
             frame.alpha_composite(shadow, (cx - 220, 1540))
-            frame.alpha_composite(img, (cx - img.width // 2, 1580 - img.height + hop))
+            frame.alpha_composite(img, (int(round(cx - img.width / 2)), int(round(1580 - img.height + hop))))
         target = (1.06 if len(presenti) == 2 else 1.03) if cur else 1.0
-        zoom += (target - zoom) * 0.08
-        if zoom > 1.001:
-            cx = W // 2 if not cur else W // 2 + int((layout[cur["chi"]][0] - W // 2) * 0.45)
-            cw, ch = int(W / zoom), int(H / zoom)
-            x0 = min(max(0, cx - cw // 2), W - cw)
-            y0 = int((H - ch) * 0.55)
-            frame = frame.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR)
+        zoom += (target - zoom) * 0.05
+        tcx = W / 2 if not cur else W / 2 + (layout[cur["chi"]][0] - W / 2) * 0.45
+        zcx += (tcx - zcx) * 0.05
+        if zoom > 1.0005:  # zoom con coordinate decimali: nessun salto di pixel
+            cw, ch = W / zoom, H / zoom
+            x0 = min(max(0.0, zcx - cw / 2), W - cw)
+            y0 = (H - ch) * 0.55
+            frame = frame.transform((W, H), Image.AFFINE, (1 / zoom, 0, x0, 0, 1 / zoom, y0), resample=Image.BILINEAR)
         frame.alpha_composite(hd)
         if cur:
             subtitle(frame, cur, t)
-        if t > total - OUTRO + 0.2:
-            d = ImageDraw.Draw(frame)
-            d.rounded_rectangle([90, 640, W - 90, 830], 40, fill=(255, 200, 80), outline=INK, width=8)
-            d.text((W // 2, 735), "SEGUI PER DOMANI!", font=f_end, fill=INK, anchor="mm")
+        te = t - (total - OUTRO + 0.1)
+        if te > 0:
+            k = min(1.0, te / 0.35)
+            sc = 1 - math.exp(-5 * k) * math.cos(8 * k)
+            card = Image.new("RGBA", (W - 160, 230), (0, 0, 0, 0))
+            cd = ImageDraw.Draw(card)
+            cd.rounded_rectangle([4, 4, card.width - 4, card.height - 4], 44, fill=(255, 200, 80), outline=INK, width=8)
+            cd.text((card.width // 2, 92), "CI VEDIAMO DOMANI!", font=f_end, fill=INK, anchor="mm")
+            cd.text((card.width // 2, 165), "Segui Gino e Lia per la prossima notizia", font=f_end2, fill=INK, anchor="mm")
+            if sc > 0.02:
+                card = card.resize((max(1, int(card.width * sc)), max(1, int(card.height * sc))), Image.BILINEAR)
+                frame.alpha_composite(card, (W // 2 - card.width // 2, 750 - card.height // 2))
         ff.stdin.write(frame.convert("RGB").tobytes())
     ff.stdin.close()
     if ff.wait() != 0:
