@@ -48,6 +48,7 @@ def playlist(token):
                     "defaultLanguage": "it"},
         "status": {"privacyStatus": "public"}})
     print("Playlist creata:", NOME)
+    time.sleep(10)
     return r["id"]
 
 
@@ -76,8 +77,11 @@ def aggiungi(titolo, attesa=900):
     vid = trova_video(token, titolo, attesa)
     if not vid:
         raise RuntimeError(f"Video \"{titolo}\" non trovato sul canale")
-    gia = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": pl, "videoId": vid})
-    if not gia.get("items"):
+    try:
+        gia = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": pl, "videoId": vid}).get("items")
+    except RuntimeError:
+        gia = None  # playlist appena creata: YouTube a volte non la vede ancora
+    if not gia:
         _api("POST", "playlistItems", token, params={"part": "snippet"},
              json={"snippet": {"playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": vid}}})
     print(f"Video aggiunto alla playlist {NOME}: https://youtu.be/{vid}")
