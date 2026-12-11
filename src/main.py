@@ -38,6 +38,32 @@ def salva_storico(storico):
         json.dump(storico, f, ensure_ascii=False, indent=2)
 
 
+def crea_voci(battute, out_dir):
+    """Una sola richiesta TTS per personaggio (il piano gratuito ne consente poche al giorno),
+    poi la registrazione viene divisa nelle singole battute tagliando sulle pause."""
+    import gemini
+    voci = [None] * len(battute)
+    for chi, c in CAST.items():
+        idx = [i for i, b in enumerate(battute) if b["chi"] == chi]
+        if not idx:
+            continue
+        testo = "\n\n".join(battute[i]["testo"] for i in idx)
+        try:
+            wav = gemini.speak(testo, c["voce"], c["stile_voce"] + ". Fai una pausa netta di un secondo tra una frase e l'altra")
+            open(os.path.join(out_dir, f"voce-{chi.lower()}.wav"), "wb").write(wav)
+            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(idx))
+            if pezzi is None:
+                print(f"Non riesco a dividere la voce di {chi} nelle battute: la uso per intero sull'ultima battuta")
+                raise RuntimeError("divisione non riuscita")
+            for i, p in zip(idx, pezzi):
+                voci[i] = p
+        except Exception as e:
+            print(f"Voce di {chi} non disponibile ({e}); uso il borbottio")
+            for i in idx:
+                voci[i] = render.babble(battute[i]["testo"], 120 if chi == "GINO" else 260)
+    return voci
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modalita", default=os.environ.get("MODALITA", "bozza"), choices=["bozza", "pubblica", "nessuna"])
@@ -63,16 +89,7 @@ def main():
         print("Argomento:", json.dumps(notizia, ensure_ascii=False, indent=1))
         copione = agents.crea_copione(oggi, notizia)
         print("Copione:", json.dumps(copione, ensure_ascii=False, indent=1))
-        voci = []
-        for i, b in enumerate(copione["battute"]):
-            c = CAST[b["chi"]]
-            try:
-                wav = gemini.speak(b["testo"], c["voce"], c["stile_voce"])
-                open(os.path.join(out_dir, f"battuta-{i + 1:02d}.wav"), "wb").write(wav)
-                voci.append(render.read_wav(wav))
-            except Exception as e:  # la voce non deve bloccare tutto
-                print(f"Voce non disponibile per la battuta {i + 1} ({e}); uso il borbottio")
-                voci.append(render.babble(b["testo"], 120 if b["chi"] == "GINO" else 260))
+        voci = crea_voci(copione["battute"], out_dir)
         testi = agents.social_manager(oggi, notizia, copione)
 
     durata = render.render(copione, voci, date_label, video, tmpdir=out_dir)

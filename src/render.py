@@ -19,7 +19,7 @@ GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 1.8, 59.0
 
 
 # ------------------------------------------------------------------ audio
-def read_wav(data):
+def read_wav(data, trim=True):
     with wave.open(io.BytesIO(data)) as w:
         rate, ch, sw = w.getframerate(), w.getnchannels(), w.getsampwidth()
         a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16 if sw == 2 else np.int32).astype(np.float32)
@@ -29,11 +29,40 @@ def read_wav(data):
     if rate != SR:
         x = np.linspace(0, len(a) - 1, int(len(a) * SR / rate))
         a = np.interp(x, np.arange(len(a)), a).astype(np.float32)
-    # taglia i silenzi a inizio e fine battuta
+    return trim_silence(a) if trim else a
+
+
+def trim_silence(a):
+    """Taglia i silenzi a inizio e fine battuta."""
     loud = np.where(np.abs(a) > 0.02)[0]
     if len(loud):
         a = a[max(0, loud[0] - 1200): loud[-1] + 2400]
     return a
+
+
+def split_on_pauses(a, n):
+    """Divide una registrazione con n frasi nelle n frasi, tagliando nelle n-1 pause piu' lunghe."""
+    if n <= 1:
+        return [trim_silence(a)]
+    hop = int(0.02 * SR)
+    energy = np.array([np.abs(a[i:i + hop]).mean() for i in range(0, len(a) - hop, hop)])
+    quiet = energy < max(0.01, np.percentile(energy, 90) * 0.06)
+    loud_idx = np.where(~quiet)[0]
+    if len(loud_idx) == 0:
+        return None
+    first, last = loud_idx[0], loud_idx[-1]
+    runs, start = [], None
+    for i in range(first, last + 1):
+        if quiet[i] and start is None:
+            start = i
+        elif not quiet[i] and start is not None:
+            runs.append((i - start, start, i)); start = None
+    runs = [r for r in runs if r[0] * hop / SR >= 0.25]
+    if len(runs) < n - 1:
+        return None
+    cuts = sorted(((s + e) // 2) * hop for _, s, e in sorted(runs, reverse=True)[:n - 1])
+    pieces = np.split(a, cuts)
+    return [trim_silence(p) for p in pieces]
 
 
 def babble(text, pitch):

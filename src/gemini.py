@@ -13,6 +13,8 @@ TEXT_MODELS = list(dict.fromkeys([TEXT_MODEL] + FALLBACK))
 class QuotaError(RuntimeError):
     pass
 TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+# Il piano gratuito concede circa 10 richieste al giorno per modello: se finiscono si passa al successivo.
+TTS_MODELS = list(dict.fromkeys([TTS_MODEL, "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"]))
 
 
 def _key():
@@ -109,21 +111,16 @@ def _to_wav(raw, mime):
 
 def speak(text, voice, style):
     """Restituisce i byte di un file WAV con la battuta letta dalla voce scelta."""
-    # 1) Interactions API (modelli TTS attuali)
-    body = {
-        "model": TTS_MODEL,
-        "input": [{"type": "user_input", "content": [{
-            "type": "text", "text": text,
-            "annotations": [{"type": "speech_metadata", "style": style}]}]}],
-        "response_format": {"type": "audio"},
-        "generation_config": {"speech_config": [{"voice": voice}]},
-    }
-    try:
-        found = _find_audio(_post(f"{API}/interactions", body))
-        if found:
-            return _to_wav(base64.b64decode(found[0]), found[1])
-    except RuntimeError as e:
-        print("TTS interactions non riuscito, provo generateContent:", e)
+    # 1) Interactions API (modelli TTS attuali), un modello dopo l'altro
+    for model in TTS_MODELS:
+        body = _tts_body(model, text, voice, style)
+        try:
+            found = _find_audio(_post(f"{API}/interactions", body, tries=1))
+            if found:
+                print(f"Voce: uso {model}")
+                return _to_wav(base64.b64decode(found[0]), found[1])
+        except RuntimeError as e:
+            print(f"TTS {model} non riuscito: {str(e)[:200]}")
     # 2) generateContent classico
     body = {
         "contents": [{"parts": [{"text": f"Leggi in italiano con {style}: {text}"}]}],
@@ -131,7 +128,18 @@ def speak(text, voice, style):
             "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
     }
     model = os.environ.get("GEMINI_TTS_FALLBACK_MODEL", "gemini-2.5-flash-preview-tts")
-    found = _find_audio(_post(f"{API}/models/{model}:generateContent", body))
+    found = _find_audio(_post(f"{API}/models/{model}:generateContent", body, tries=1))
     if not found:
         raise RuntimeError("Nessun audio nella risposta TTS")
     return _to_wav(base64.b64decode(found[0]), found[1])
+
+
+def _tts_body(model, text, voice, style):
+    return {
+        "model": model,
+        "input": [{"type": "user_input", "content": [{
+            "type": "text", "text": text,
+            "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+        "response_format": {"type": "audio"},
+        "generation_config": {"speech_config": [{"voice": voice}]},
+    }
