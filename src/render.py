@@ -188,11 +188,7 @@ def subtitle(frame, ln, t):
 
 
 def puppet_frame(parts, mouth, blink, scale):
-    img = parts["body"].copy()
-    img.alpha_composite(parts["eyes_closed" if blink else "eyes_open"])
-    if parts.get("lids") is not None and not blink:
-        img.alpha_composite(parts["lids"])
-    img.alpha_composite(parts[f"m{mouth}"])
+    img = puppets.compose(parts, f"m{mouth}", blink)
     if scale != 1:
         img = img.resize((int(img.width * scale), int(img.height * scale)), Image.BILINEAR)
     return img
@@ -203,7 +199,15 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
     lines, audio, total = build_timeline(copione["battute"], voci)
     wav_path = os.path.join(tmpdir, "voce.wav")
     write_wav(wav_path, audio)
-    parts = {k: v["parts"]() for k, v in CAST.items()}
+    presenti = [k for k in CAST if not CAST[k].get("ospite") or any(b["chi"] == k for b in copione["battute"])]
+    acc = copione.get("accessori", {}) or {}
+    parts = {k: CAST[k]["parts"](acc.get(k, [])) for k in presenti}
+    # disposizione: centro (x) e scala di ogni personaggio
+    if len(presenti) == 3:
+        layout = {"GINO": (225, 0.82), "LIA": (865, 0.82), "TINA": (545, 0.78)}
+    else:
+        layout = {"GINO": (287, 0.95), "LIA": (807, 0.95)}
+    order = sorted(presenti, key=lambda k: CAST[k].get("ospite", False))  # l'ospite davanti
     bg, hd = scenes.disegna(copione.get("ambientazione", "cucina"), date_label), header(copione["titolo_schermo"], date_label)
     shadow = Image.new("RGBA", (440, 60), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse([0, 0, 440, 60], fill=(0, 0, 0, 70))
@@ -220,7 +224,7 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
         t = fi / FPS
         cur = next((l for l in lines if l["start"] - 0.1 <= t <= l["end"] + 0.2), None)
         frame = bg.copy().convert("RGBA")
-        for who, c in CAST.items():
+        for who in order:
             speaking = cur is not None and cur["chi"] == who
             m = mouth_level(cur, t) if speaking else 0
             blink = any(b <= t < b + 0.12 for b in blinks[who])
@@ -228,18 +232,18 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
             pop = 1 - math.exp(-6 * k) * math.cos(10 * k) if t < 0.6 else 1
             breathe = 1 + 0.012 * math.sin(t * 2.2 + (0 if who == "GINO" else 1.5))
             talk = 1 + (0.03 if m == 2 else 0.015 if m == 1 else 0)
-            s = 0.95 * breathe * talk * max(0.01, pop)
+            s = layout[who][1] * breathe * talk * max(0.01, pop)
             img = puppet_frame(parts[who], m, blink, s)
             tilt = 3 * math.sin(t * 7) if speaking else (1.6 if who == "GINO" else -1.2)
             img = img.rotate(tilt, resample=Image.BICUBIC, expand=True)
-            cx = c["x"] + int(0.95 * c["larghezza"] / 2)
+            cx = layout[who][0]
             hop = int(-18 * abs(math.sin(t * 9))) if speaking and m == 2 else 0
             frame.alpha_composite(shadow, (cx - 220, 1540))
             frame.alpha_composite(img, (cx - img.width // 2, 1580 - img.height + hop))
-        target = 1.06 if cur else 1.0
+        target = (1.06 if len(presenti) == 2 else 1.03) if cur else 1.0
         zoom += (target - zoom) * 0.08
         if zoom > 1.001:
-            cx = W // 2 if not cur else (W // 2 - 120 if cur["chi"] == "GINO" else W // 2 + 120)
+            cx = W // 2 if not cur else W // 2 + int((layout[cur["chi"]][0] - W // 2) * 0.45)
             cw, ch = int(W / zoom), int(H / zoom)
             x0 = min(max(0, cx - cw // 2), W - cw)
             y0 = int((H - ch) * 0.55)

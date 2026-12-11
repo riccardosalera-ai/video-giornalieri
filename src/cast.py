@@ -1,34 +1,43 @@
-"""Bibbia del cast: personalita', voci e posizione in scena.
+"""Bibbia del cast: personalita', voci e ruolo.
 
 Per cambiare voce basta modificare "voce" (voci Gemini TTS: Zephyr, Puck,
 Charon, Kore, Fenrir, Leda, Orus, Aoede, Algenib, Laomedeia, ...).
+"ospite": True = compare solo quando il copione le da' delle battute.
 """
 import puppets
 
 CAST = {
     "GINO": {
         "parts": puppets.gino_parts,
-        "larghezza": puppets.GINO_W,
         "colore": (190, 200, 215),
-        "x": 40,
         "voce": "Algenib",
-        "stile_voce": "voce maschile adulta, roca, assonnata e sarcastica, tono asciutto e annoiato, ritmo calmo",
+        "stile_voce": "voce maschile adulta calda e sorniona, da pigrone buontempone: rilassata, divertita, ride sotto i baffi",
         "descrizione": (
-            "Gino e' una vecchia moka da caffe' in acciaio. Sempre assonnato, brontolone e sarcastico, "
-            "commenta tutto con battute secche e un po' ciniche, ma sotto sotto e' affettuoso. "
-            "Usa frasi brevi. Non e' mai volgare e non offende nessuno."
+            "Gino e' una moka da caffe' con due baffoni e gli occhi sempre mezzi chiusi: un pigrone buontempone. "
+            "Vorrebbe solo riposare, ma trova sempre il lato divertente delle cose con battute affettuose, "
+            "giochi di parole e paragoni con il caffe', il divano e il cibo. Non e' mai cinico, mai volgare, mai cattivo."
         ),
     },
     "LIA": {
         "parts": puppets.lia_parts,
-        "larghezza": puppets.LIA_W,
         "colore": (120, 225, 140),
-        "x": 560,
         "voce": "Laomedeia",
         "stile_voce": "voce femminile giovane, entusiasta, vivace e curiosa, ritmo rapido e allegro",
         "descrizione": (
-            "Lia e' un cactus in un vaso di terracotta con un fiore rosa in testa. Entusiasta, curiosissima, "
-            "adora i fatti e le curiosita'. E' lei che porta la notizia e spiega i dati veri, in modo chiaro e preciso."
+            "Lia e' un cactus con il fiore rosa in testa e due occhioni. Entusiasta e curiosissima, porta la notizia "
+            "e spiega i fatti veri in modo chiaro e allegro, e cerca di svegliare Gino con il suo entusiasmo."
+        ),
+    },
+    "TINA": {
+        "parts": puppets.tina_parts,
+        "colore": (130, 175, 245),
+        "ospite": True,
+        "voce": "Kore",
+        "stile_voce": "voce femminile adulta brillante da inviata del telegiornale, simpatica e scattante",
+        "descrizione": (
+            "Tina e' una tazzina da caffe', inviata speciale con il microfono. Compare SOLO quando serve un terzo "
+            "ruolo: un'intervista, un collegamento dal luogo della notizia, un'esperta o un dettaglio sorprendente. "
+            "Al massimo 2 battute, brevi e frizzanti."
         ),
     },
 }

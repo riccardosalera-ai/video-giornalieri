@@ -38,9 +38,10 @@ def redattore(oggi, storico):
     recenti = [s.get("argomento", "") for s in storico[-60:]]
     system = (
         "Sei il caporedattore di un canale social italiano per adulti che racconta ogni giorno UNA notizia o "
-        "curiosita' con un cartone animato comico di massimo 50 secondi. Scegli argomenti che incuriosiscono e "
-        "fanno sorridere: scienza, tecnologia, cultura, ricorrenze e giornate mondiali, record, scoperte, "
-        "costume, economia quotidiana. Usa SOLO fatti di cui sei certo o presenti nei titoli forniti. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
+        "curiosita' con un cartone animato comico e simpatico di massimo 50 secondi. Scegli SEMPRE notizie "
+        "POSITIVE, curiose o che fanno sorridere: scoperte scientifiche, spazio, animali, record, invenzioni, "
+        "belle storie, feste e ricorrenze, cibo, sport, cultura, tecnologia utile. Il pubblico deve finire il "
+        "video con il sorriso. Usa SOLO fatti di cui sei certo o presenti nei titoli forniti. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
         "parte, malattie gravi, minori coinvolti in fatti di cronaca, argomenti medici con consigli di salute."
     )
     titoli = titoli_del_giorno()
@@ -62,19 +63,32 @@ def sceneggiatore(oggi, notizia, note_revisione=None):
         f"{cast_txt}\n\n"
         "REGOLE DEL COPIONE:\n"
         "- Dialogo tra LIA e GINO, da 6 a 9 battute, in totale tra 80 e 115 parole (massimo 50 secondi).\n"
+        "- TINA e' un'ospite: aggiungila (1 o 2 battute) SOLO se la notizia si presta a un collegamento, "
+        "un'intervista o un'esperta. Di solito non c'e'.\n"
+        "- TONO: scherzoso, solare, affettuoso, che conquista per simpatia. Battute leggere, giochi di parole, "
+        "situazioni buffe. Mai cinismo, mai prese in giro cattive.\n"
         "- La prima battuta e' un gancio fortissimo di massimo 10 parole: deve far fermare lo scroll.\n"
-        "- LIA porta i fatti veri (solo quelli forniti, niente invenzioni); GINO commenta con sarcasmo.\n"
+        "- LIA porta i fatti veri (solo quelli forniti, niente invenzioni); GINO, pigrone buontempone, li commenta "
+        "con battute affettuose e paragoni buffi (caffe', divano, pisolini, cibo).\n"
         "- Ultima battuta: una chiusura comica di GINO.\n"
         "- Umorismo intelligente da adulti, mai volgare, mai offensivo verso persone o gruppi reali.\n"
         "- Niente battute su morte, morire, annegare, suicidio, malattie o violenza, nemmeno per scherzo.\n"
         "- Battute brevi e parlate, senza emoji, senza hashtag, senza didascalie o indicazioni di scena.\n"
         "- Scrivi i numeri in lettere se aiutano la lettura ad alta voce."
     )
+    scene_txt = "\n".join(f"- {k}: {v[1]}" for k, v in scenes.SCENE.items())
+    acc_txt = "\n".join(f"- {k}: {v[1]}" for k, v in accessories.ACCESSORI.items())
+    system += (
+        f"\n\nAMBIENTAZIONI disponibili (scegline una adatta alla notizia):\n{scene_txt}\n\n"
+        f"ACCESSORI disponibili (per ogni personaggio 0, 1 o 2 accessori in tema con la notizia; al massimo un "
+        f"cappello per personaggio; varia tra i personaggi):\n{acc_txt}"
+    )
     prompt = (
         f"Data: {data_it(oggi)}\nNotizia: {json.dumps(notizia, ensure_ascii=False)}\n"
         + (f"\nCORREGGI questi problemi della versione precedente: {note_revisione}\n" if note_revisione else "")
-        + '\nRispondi SOLO con JSON: {"titolo_schermo": "max 32 caratteri", '
-        '"battute": [{"chi": "LIA" o "GINO", "testo": "..."}]}'
+        + '\nRispondi SOLO con JSON: {"titolo_schermo": "max 32 caratteri", "ambientazione": "nome", '
+        '"accessori": {"GINO": ["..."], "LIA": ["..."], "TINA": ["..."]}, '
+        '"battute": [{"chi": "LIA" o "GINO" o "TINA", "testo": "..."}]}'
     )
     return gemini.generate(prompt, system=system, json_out=True)
 
@@ -84,9 +98,10 @@ def revisore(copione, notizia):
         "Controlla questo copione di un cartone comico per adulti.\n"
         f"Fatti verificati: {json.dumps(notizia.get('fatti', []), ensure_ascii=False)}\n"
         f"Copione: {json.dumps(copione, ensure_ascii=False)}\n\n"
-        "Verifica: 1) tra 80 e 115 parole totali; 2) 6-9 battute solo di LIA e GINO; 3) nessun fatto inventato "
+        "Verifica: 1) tra 80 e 115 parole totali; 2) 6-10 battute di LIA e GINO, al massimo 2 di TINA; 3) nessun fatto inventato "
         "o sbagliato rispetto ai fatti verificati; 4) niente volgarita', offese, politica di parte o consigli medici; "
-        "5) il gancio iniziale e' forte e la chiusura fa sorridere; 6) titolo_schermo max 32 caratteri.\n"
+        "5) il gancio iniziale e' forte, il tono e' scherzoso e simpatico (non cinico) e la chiusura fa sorridere; "
+        "6) titolo_schermo max 32 caratteri; 7) ambientazione e accessori sono coerenti con la notizia.\n"
         'Rispondi SOLO con JSON: {"ok": true/false, "problemi": "elenco breve, vuoto se ok"}'
     )
     return gemini.generate(prompt, json_out=True, temperature=0.2)
@@ -112,6 +127,11 @@ def crea_copione(oggi, notizia, tentativi=3):
             copione = copione[0] if copione and isinstance(copione[0], dict) and "battute" in copione[0] \
                 else {"titolo_schermo": notizia.get("argomento", "")[:32], "battute": copione}
         copione.setdefault("titolo_schermo", notizia.get("argomento", "")[:32])
+        if copione.get("ambientazione") not in scenes.SCENE:
+            copione["ambientazione"] = "cucina"
+        acc = copione.get("accessori") or {}
+        copione["accessori"] = {k: [a for a in (v if isinstance(v, list) else [v]) if a in accessories.ACCESSORI][:2]
+                                for k, v in acc.items() if k in CAST}
         copione["battute"] = [b for b in copione["battute"] if b.get("chi") in CAST and b.get("testo")]
         esito = revisore(copione, notizia)
         if isinstance(esito, list):

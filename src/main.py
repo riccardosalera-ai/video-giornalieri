@@ -18,11 +18,14 @@ STORICO = os.path.join(ROOT, "data/storico.json")
 
 DEMO = {
     "titolo_schermo": "Oggi si consegnano i Nobel",
+    "ambientazione": "palco",
+    "accessori": {"GINO": ["papillon"], "LIA": ["corona"], "TINA": ["occhiali_tondi"]},
     "battute": [
         {"chi": "LIA", "testo": "Gino! Oggi a Stoccolma consegnano i premi Nobel!"},
         {"chi": "GINO", "testo": "Bello. E a me chi lo dà un premio per essermi svegliato alle sei?"},
         {"chi": "LIA", "testo": "Lo sai che Alfred Nobel aveva inventato la dinamite?"},
-        {"chi": "GINO", "testo": "Finalmente uno che capisce il mio umore la mattina."},
+        {"chi": "TINA", "testo": "Collegamento da Stoccolma: qui è tutto un luccichio!"},
+        {"chi": "GINO", "testo": "Io un premio lo vincerei. Categoria: pisolino."},
     ],
 }
 
@@ -60,7 +63,7 @@ def crea_voci(battute, out_dir):
         except Exception as e:
             print(f"Voce di {chi} non disponibile ({e}); uso il borbottio")
             for i in idx:
-                voci[i] = render.babble(battute[i]["testo"], 120 if chi == "GINO" else 260)
+                voci[i] = render.babble(battute[i]["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}.get(chi, 200))
     return voci
 
 
@@ -80,7 +83,7 @@ def main():
 
     if args.demo:
         notizia, copione = {"argomento": "Premi Nobel"}, DEMO
-        voci = [render.babble(b["testo"], 120 if b["chi"] == "GINO" else 260) for b in copione["battute"]]
+        voci = [render.babble(b["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}[b["chi"]]) for b in copione["battute"]]
         testi = {"titolo_youtube": "Demo #shorts", "didascalia": "Demo"}
     else:
         import gemini
