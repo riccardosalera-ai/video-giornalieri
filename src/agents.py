@@ -110,7 +110,8 @@ def sceneggiatore(oggi, notizia, note_revisione=None):
         "- Umorismo intelligente da adulti, mai volgare, mai offensivo verso persone o gruppi reali.\n"
         "- Niente battute su morte, morire, annegare, suicidio, malattie o violenza, nemmeno per scherzo.\n"
         "- Battute brevi e parlate, senza emoji, senza hashtag, senza didascalie o indicazioni di scena.\n"
-        "- Scrivi i numeri in lettere se aiutano la lettura ad alta voce."
+        "- Scrivi i numeri in lettere se aiutano la lettura ad alta voce.\n"
+        "- Scrivi in italiano corretto con TUTTI gli accenti e gli apostrofi (attività, più, è, dall'altro), mai l'apostrofo al posto dell'accento."
     )
     scene_txt = "\n".join(f"- {k}: {v[1]}" for k, v in scenes.SCENE.items())
     acc_txt = "\n".join(f"- {k}: {v[1]}" for k, v in accessories.ACCESSORI.items())
@@ -168,7 +169,7 @@ def social_manager(oggi, notizia, copione):
     prompt = (
         f"Video cartoon di oggi ({data_it(oggi)}) con Lia il cactus e Gino la moka.\n"
         f"Argomento: {notizia['argomento']}\nCopione: {json.dumps(copione['battute'], ensure_ascii=False)}\n\n"
-        "Scrivi i testi per pubblicarlo. Regole: italiano; niente promesse false o clickbait ingannevole; "
+        "Scrivi i testi per pubblicarlo. Regole: italiano corretto con tutti gli accenti (attività, più, è); niente promesse false o clickbait ingannevole; "
         "aggiungi alla didascalia la frase 'Video animato creato con l'aiuto dell'IA.'\n"
         'Rispondi SOLO con JSON: {"titolo_youtube": "max 90 caratteri, con #shorts alla fine", '
         '"didascalia": "2-3 frasi + 4-6 hashtag pertinenti, max 1500 caratteri"}'
