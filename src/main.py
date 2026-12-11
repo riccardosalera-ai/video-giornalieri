@@ -87,7 +87,16 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--proposte", action="store_true")
     ap.add_argument("--issue", type=int)
+    ap.add_argument("--playlist", help="aggiunge alla playlist il video YouTube con questo titolo ('ultimo' = l'ultimo pubblicato)")
     args = ap.parse_args()
+
+    if args.playlist:
+        import youtube_playlist
+        titolo = args.playlist
+        if titolo == "ultimo":
+            titolo = next(s["titolo"] for s in reversed(carica_storico()) if s.get("modalita") == "pubblica")
+        print(youtube_playlist.aggiungi(titolo, attesa=0))
+        return
 
     if args.proposte:
         return main_proposte()
@@ -166,6 +175,14 @@ def crea_video(args, scelta_notizia):
     if args.modalita != "nessuna" and not args.demo:
         import buffer_api
         esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"))
+        if args.modalita == "pubblica" and not str(esiti.get("youtube", "ERRORE")).startswith("ERRORE"):
+            import youtube_playlist
+            if youtube_playlist.configurato():
+                try:
+                    esiti["playlist"] = youtube_playlist.aggiungi(testi["titolo_youtube"])
+                except Exception as e:
+                    esiti["playlist"] = f"non aggiunto ({e})"
+                    print("Playlist:", e)
 
     if not args.demo:
         storico = carica_storico()

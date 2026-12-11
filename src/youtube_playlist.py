@@ -1,0 +1,84 @@
+"""Mette i video pubblicati (da Buffer) in una playlist dedicata del canale YouTube.
+
+Serve una chiave OAuth di YouTube nei secret: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
+Senza quei secret non fa nulla. La playlist si crea da sola la prima volta.
+"""
+import os, time
+import requests
+
+API = "https://www.googleapis.com/youtube/v3"
+NOME = os.environ.get("YT_PLAYLIST") or "Gino e Lia: la notizia del giorno"
+
+
+def configurato():
+    return all(os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+
+
+def _token():
+    r = requests.post("https://oauth2.googleapis.com/token", timeout=30, data={
+        "client_id": os.environ["YT_CLIENT_ID"], "client_secret": os.environ["YT_CLIENT_SECRET"],
+        "refresh_token": os.environ["YT_REFRESH_TOKEN"], "grant_type": "refresh_token"})
+    if r.status_code != 200:
+        raise RuntimeError(f"Chiave YouTube non valida: {r.text[:200]}")
+    return r.json()["access_token"]
+
+
+def _api(metodo, path, token, **kw):
+    r = requests.request(metodo, f"{API}/{path}", headers={"Authorization": f"Bearer {token}"}, timeout=30, **kw)
+    if r.status_code >= 300:
+        raise RuntimeError(f"YouTube {path}: {r.status_code} {r.text[:300]}")
+    return r.json()
+
+
+def playlist(token):
+    pagina = None
+    while True:
+        p = {"part": "snippet", "mine": "true", "maxResults": 50}
+        if pagina:
+            p["pageToken"] = pagina
+        r = _api("GET", "playlists", token, params=p)
+        for pl in r.get("items", []):
+            if pl["snippet"]["title"].strip().lower() == NOME.lower():
+                return pl["id"]
+        pagina = r.get("nextPageToken")
+        if not pagina:
+            break
+    r = _api("POST", "playlists", token, params={"part": "snippet,status"}, json={
+        "snippet": {"title": NOME, "description": "Ogni giorno una notizia positiva raccontata da Gino la moka e Lia il cactus.",
+                    "defaultLanguage": "it"},
+        "status": {"privacyStatus": "public"}})
+    print("Playlist creata:", NOME)
+    return r["id"]
+
+
+def _norm(t):
+    return " ".join((t or "").replace("#shorts", "").lower().split())
+
+
+def trova_video(token, titolo, attesa=900):
+    """Cerca tra gli ultimi caricamenti del canale il video con quel titolo (Buffer lo carica con un po' di ritardo)."""
+    uploads = _api("GET", "channels", token, params={"part": "contentDetails", "mine": "true"})["items"][0][
+        "contentDetails"]["relatedPlaylists"]["uploads"]
+    fine = time.time() + attesa
+    while True:
+        r = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": uploads, "maxResults": 15})
+        for it in r.get("items", []):
+            if _norm(it["snippet"]["title"]) == _norm(titolo):
+                return it["snippet"]["resourceId"]["videoId"]
+        if time.time() > fine:
+            return None
+        time.sleep(60)
+
+
+def aggiungi(titolo, attesa=900):
+    token = _token()
+    pl = playlist(token)
+    vid = trova_video(token, titolo, attesa)
+    if not vid:
+        raise RuntimeError(f"Video \"{titolo}\" non trovato sul canale")
+    gia = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": pl, "videoId": vid})
+    if not gia.get("items"):
+        _api("POST", "playlistItems", token, params={"part": "snippet"},
+             json={"snippet": {"playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": vid}}})
+    print(f"Video aggiunto alla playlist {NOME}: https://youtu.be/{vid}")
+    return f"https://www.youtube.com/playlist?list={pl}"

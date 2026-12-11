@@ -1,0 +1,29 @@
+name: Playlist YouTube
+
+# Prova della chiave YouTube: crea la playlist (se manca) e ci mette un video gia' pubblicato.
+on:
+  workflow_dispatch:
+    inputs:
+      titolo:
+        description: "Titolo del video su YouTube (ultimo = l'ultimo pubblicato)"
+        default: ultimo
+
+permissions:
+  contents: read
+
+jobs:
+  playlist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PLAYLIST: ${{ vars.YT_PLAYLIST }}
+          TITOLO: ${{ inputs.titolo }}
+        run: python src/main.py --playlist "$TITOLO"

@@ -61,6 +61,10 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
           GITHUB_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PLAYLIST: ${{ vars.YT_PLAYLIST }}
           COMMENTO: ${{ github.event.comment.body || inputs.scelta }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
           MODALITA_SCELTA: ${{ inputs.modalita || vars.MODALITA_SCELTA || 'pubblica' }}
