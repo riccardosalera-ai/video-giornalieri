@@ -3,11 +3,11 @@ import base64, io, json, os, re, time, wave
 import requests
 
 API = "https://generativelanguage.googleapis.com/v1beta"
-TEXT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+TEXT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # Modelli da provare in ordine se uno non ha quota gratuita (errore 429).
-# La ricerca Google gratuita (500 al giorno) vale per Gemini 2.5 Flash e Flash-Lite.
-SEARCH_MODELS = [m for m in os.environ.get("GEMINI_SEARCH_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite").split(",") if m]
-TEXT_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]))
+FALLBACK = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.5-flash"]
+SEARCH_MODELS = [m for m in os.environ.get("GEMINI_SEARCH_MODELS", ",".join(FALLBACK)).split(",") if m]
+TEXT_MODELS = list(dict.fromkeys([TEXT_MODEL] + FALLBACK))
 
 
 class QuotaError(RuntimeError):
@@ -28,8 +28,8 @@ def _post(url, body, tries=3):
         if r.status_code in (429, 500, 502, 503, 504) and i < tries - 1:
             time.sleep(15 * (i + 1))
             continue
-        if r.status_code == 429:
-            raise QuotaError(f"Gemini 429 (quota esaurita o modello non gratuito) su {url.split('/models/')[-1]}")
+        if r.status_code in (429, 404):
+            raise QuotaError(f"Gemini {r.status_code} (modello non disponibile o senza quota) su {url.split('/models/')[-1]}: {r.text[:200]}")
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {r.status_code}: {r.text[:800]}")
         return r.json()
