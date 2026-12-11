@@ -6,6 +6,7 @@ bocche) disegnati a risoluzione doppia e poi ridotti per avere bordi morbidi.
 from PIL import Image, ImageDraw
 
 SS = 2  # supersampling
+PAD = 230  # spazio sopra la testa per i cappelli
 OUT = (8, 6, 12, 255)  # contorno
 LW = 9  # spessore contorno (a risoluzione finale)
 
@@ -53,7 +54,8 @@ def eyes(w, h, centers, r, look=(0, 0), closed=False, lid=0.0, brow=None, lashes
         pr = r * 0.48
         px, py = cx + look[0] * r * 0.35, cy + look[1] * r * 0.35
         d.ellipse(_s([px - pr, py - pr, px + pr, py + pr]), fill=OUT)
-        d.ellipse(_s([px - pr * 0.35 + pr * 0.25, py - pr * 0.6, px + pr * 0.15 + pr * 0.25, py - pr * 0.1]), fill=(255, 255, 255, 255))
+        d.ellipse(_s([px - pr * 0.1, py - pr * 0.75, px + pr * 0.55, py - pr * 0.1]), fill=(255, 255, 255, 255))
+        d.ellipse(_s([px - pr * 0.6, py + pr * 0.2, px - pr * 0.25, py + pr * 0.55]), fill=(255, 255, 255, 255))
         if lid > 0:
             top = cy - r * 1.15
             d.chord(_s([cx - r, top, cx + r, cy + r * 1.15]), 180, 360, fill=None)
@@ -133,35 +135,85 @@ def gino_body():
     # caldaia (faccia)
     _poly(d, [(110, 440), (410, 440), (455, 735), (65, 735)], steel)
     d.polygon(_s([(130, 455), (185, 455), (150, 720), (95, 720)]), fill=steel_l)
-    # guance
-    for cx in (165, 355):
-        d.ellipse(_s([cx - 32, 630, cx + 32, 662]), fill=(240, 140, 150, 140))
+    # piedini con scarpe
+    for x in (165, 355):
+        d.rounded_rectangle(_s([x - 62, 722, x + 62, 756]), radius=20 * SS, fill=(200, 60, 60, 255), outline=OUT, width=LW * SS)
+    # braccine con guanti bianchi (una sulla pancia, una che saluta)
+    d.line(_s([(92, 610), (30, 650), (35, 690)]), fill=OUT, width=14 * SS, joint="curve")
+    _ell(d, [2, 668, 62, 726], (255, 255, 255, 255), lw=7)
+    d.line(_s([(430, 610), (490, 560), (485, 500)]), fill=OUT, width=14 * SS, joint="curve")
+    _ell(d, [455, 450, 517, 512], (255, 255, 255, 255), lw=7)
     return _down(img)
 
 
-GINO_EYES = [(205, 545), (320, 545)]
+GINO_EYES = [(200, 540), (322, 540)]
 
 
-def gino_parts():
-    base = gino_body()
-    parts = {"body": base}
-    parts["eyes_open"] = eyes(GINO_W, GINO_H, GINO_EYES, 40, look=(-0.3, 0.1), brow="grumpy")
-    parts["eyes_closed"] = eyes(GINO_W, GINO_H, GINO_EYES, 40, closed=True, brow="grumpy")
-    # palpebre pesanti: rettangoli color acciaio sopra la meta' alta dell'occhio
-    lid = _canvas(GINO_W, GINO_H)
-    d = ImageDraw.Draw(lid)
-    for cx, cy in GINO_EYES:
-        d.chord(_s([cx - 44, cy - 52, cx + 44, cy + 30]), 180, 360, fill=(150, 158, 172, 255), outline=OUT, width=7 * SS)
-    parts["lids"] = _down(lid)
+def mustache():
+    img = _canvas(GINO_W, GINO_H)
+    d = ImageDraw.Draw(img)
+    brown = (70, 40, 30, 255)
+    for sgn in (-1, 1):
+        cx = 262 + sgn * 52
+        d.ellipse(_s([cx - 58, 598, cx + 58, 640]), fill=brown, outline=OUT, width=6 * SS)
+        tip = 262 + sgn * 118
+        d.ellipse(_s([tip - 22, 566, tip + 22, 604]), fill=brown, outline=OUT, width=6 * SS)
+        d.ellipse(_s([tip - 10 - sgn * 8, 584, tip + 10 - sgn * 8, 600]), fill=(0, 0, 0, 0))
+    d.ellipse(_s([240, 596, 284, 628]), fill=brown)
+    return _down(img)
+
+
+GINO_ANCHORS = {"testa": (260, 92, 340), "occhi": GINO_EYES, "raggio": 50, "collo": (260, 418, 300), "medaglia": (330, 250, 0)}
+
+
+def sleepy_lids(w, h, centers, r, color):
+    img = _canvas(w, h)
+    d = ImageDraw.Draw(img)
+    for cx, cy in centers:
+        d.chord(_s([cx - r - 2, cy - r * 1.2, cx + r + 2, cy + r * 0.75]), 180, 360, fill=color, outline=OUT, width=7 * SS)
+    return _down(img)
+
+
+def gino_parts(accessori=()):
+    import accessories
+    parts = {"body": gino_body()}
+    parts["body"].alpha_composite(_cheeks(GINO_W, GINO_H, [(150, 640), (375, 640)], 40))
+    parts["eyes_open"] = eyes(GINO_W, GINO_H, GINO_EYES, 50, look=(0.15, 0.15), brow="happy")
+    parts["eyes_closed"] = eyes(GINO_W, GINO_H, GINO_EYES, 50, closed=True, brow="happy")
+    lids = sleepy_lids(GINO_W, GINO_H, GINO_EYES, 50, (160, 168, 182, 255))  # palpebre da pigrone
+    lids.alpha_composite(mustache())
+    parts["lids"] = lids
+    parts["over"] = mustache()  # il baffo resta anche quando chiude gli occhi
     for k, o in (("m0", 0.0), ("m1", 0.45), ("m2", 1.0)):
-        parts[k] = mouth(GINO_W, GINO_H, 262, 640, 110, o, smile=-0.6)
+        parts[k] = mouth(GINO_W, GINO_H, 262, 668, 100, o, smile=0.8)
+    parts["acc"] = accessories.layer(accessori, GINO_W, GINO_H + PAD, _shift(GINO_ANCHORS))
     return parts
+
+
+def _cheeks(w, h, centers, r):
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for cx, cy in centers:
+        d.ellipse([cx - r, cy - r * 0.6, cx + r, cy + r * 0.6], fill=(255, 120, 140, 150))
+    return img
 
 
 # --------------------------------------------------------------------------
 # LIA: cactus entusiasta e curiosissima
 # --------------------------------------------------------------------------
 LIA_W, LIA_H = 520, 800
+
+
+def lia_flower():
+    import math
+    img = _canvas(LIA_W, LIA_H)
+    d = ImageDraw.Draw(img)
+    for ang in range(0, 360, 60):
+        a = math.radians(ang)
+        cx, cy = 260 + 48 * math.cos(a), 95 + 48 * math.sin(a)
+        _ell(d, [cx - 38, cy - 38, cx + 38, cy + 38], (255, 110, 160, 255), lw=7)
+    _ell(d, [232, 67, 288, 123], (255, 210, 70, 255), lw=7)
+    return _down(img)
 
 
 def lia_body():
@@ -180,13 +232,6 @@ def lia_body():
     for x, y in [(150, 250), (370, 300), (160, 420), (365, 500), (250, 150), (300, 590), (60, 360), (460, 280)]:
         d.line(_s([x, y, x - 14, y - 14]), fill=OUT, width=4 * SS)
         d.line(_s([x, y, x + 14, y - 14]), fill=OUT, width=4 * SS)
-    # fiore
-    for ang in range(0, 360, 60):
-        import math
-        a = math.radians(ang)
-        cx, cy = 260 + 48 * math.cos(a), 95 + 48 * math.sin(a)
-        _ell(d, [cx - 38, cy - 38, cx + 38, cy + 38], (255, 110, 160, 255), lw=7)
-    _ell(d, [232, 67, 288, 123], (255, 210, 70, 255), lw=7)
     # vaso
     _poly(d, [(100, 600), (420, 600), (390, 790), (130, 790)], (214, 112, 70, 255))
     _rrect(d, [85, 585, 435, 650], 14, (232, 132, 86, 255))
@@ -196,26 +241,111 @@ def lia_body():
     return _down(img)
 
 
-LIA_EYES = [(210, 330), (310, 330)]
+LIA_EYES = [(205, 325), (315, 325)]
 
 
-def lia_parts():
-    parts = {"body": lia_body()}
-    parts["eyes_open"] = eyes(LIA_W, LIA_H, LIA_EYES, 44, look=(0.25, -0.1), brow="happy")
-    parts["eyes_closed"] = eyes(LIA_W, LIA_H, LIA_EYES, 44, closed=True, brow="happy")
+LIA_ANCHORS = {"testa": (260, 150, 270), "occhi": [(205, 325), (315, 325)], "raggio": 52, "collo": (260, 600, 330)}
+
+
+def lia_parts(accessori=()):
+    import accessories
+    body = lia_body()
+    if not set(accessori or ()) & accessories.CAPPELLI:
+        flower = lia_flower()
+        flower.alpha_composite(body)
+        body = flower
+    parts = {"body": body}
+    parts["eyes_open"] = eyes(LIA_W, LIA_H, LIA_EYES, 52, look=(-0.15, 0.05), brow="happy")
+    parts["eyes_closed"] = eyes(LIA_W, LIA_H, LIA_EYES, 52, closed=True, brow="happy")
+    fr = ImageDraw.Draw(parts["body"])
+    for x, y in [(180, 420), (196, 432), (172, 438), (340, 420), (324, 432), (348, 438)]:
+        fr.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(40, 110, 60, 255))
     parts["lids"] = None
     for k, o in (("m0", 0.0), ("m1", 0.5), ("m2", 1.0)):
         parts[k] = mouth(LIA_W, LIA_H, 260, 450, 100, o, smile=0.8)
+    parts["acc"] = accessories.layer(accessori, LIA_W, LIA_H + PAD, _shift(LIA_ANCHORS))
     return parts
+
+
+# --------------------------------------------------------------------------
+# TINA: tazzina da caffe', inviata speciale (compare solo in alcune notizie)
+# --------------------------------------------------------------------------
+TINA_W, TINA_H = 420, 520
+TINA_EYES = [(170, 300), (250, 300)]
+TINA_ANCHORS = {"testa": (210, 175, 300), "occhi": TINA_EYES, "raggio": 34, "collo": (210, 190, 280), "medaglia": (115, 365, 0)}
+
+
+def tina_body():
+    img = _canvas(TINA_W, TINA_H)
+    d = ImageDraw.Draw(img)
+    white, blue = (252, 252, 255, 255), (70, 130, 220, 255)
+    _ell(d, [20, 440, 400, 510], white)                                   # piattino
+    d.ellipse(_s([120, 455, 300, 495]), fill=(225, 230, 240, 255))
+    d.rounded_rectangle(_s([320, 240, 400, 360]), radius=40 * SS, fill=white, outline=OUT, width=LW * SS)  # manico
+    d.rounded_rectangle(_s([340, 265, 380, 335]), radius=20 * SS, fill=(0, 0, 0, 0), outline=OUT, width=LW * SS)
+    _poly(d, [(60, 180), (360, 180), (330, 450), (90, 450)], white)       # tazza
+    d.polygon(_s([(66, 230), (354, 230), (350, 262), (70, 262)]), fill=blue)
+    _ell(d, [55, 155, 365, 210], (110, 60, 35, 255))                      # caffe'
+    d.ellipse(_s([110, 168, 200, 190]), fill=(170, 110, 70, 255))
+    # microfono da inviata
+    d.line(_s([(70, 400), (20, 330)]), fill=OUT, width=12 * SS)
+    _ell(d, [-5, 270, 55, 335], (60, 60, 70, 255), lw=6)
+    _rrect(d, [10, 330, 50, 360], 6, (230, 60, 70, 255), lw=4)
+    for cx in (130, 290):
+        d.ellipse(_s([cx - 28, 345, cx + 28, 372]), fill=(255, 120, 150, 150))
+    return _down(img)
+
+
+def tina_parts(accessori=()):
+    import accessories
+    parts = {"body": tina_body()}
+    parts["eyes_open"] = eyes(TINA_W, TINA_H, TINA_EYES, 34, look=(-0.2, 0), brow="happy")
+    parts["eyes_closed"] = eyes(TINA_W, TINA_H, TINA_EYES, 34, closed=True, brow="happy")
+    parts["lids"] = None
+    for k, o in (("m0", 0.0), ("m1", 0.5), ("m2", 1.0)):
+        parts[k] = mouth(TINA_W, TINA_H, 210, 385, 70, o, smile=0.8)
+    parts["acc"] = accessories.layer(accessori, TINA_W, TINA_H + PAD, _shift(TINA_ANCHORS))
+    return parts
+
+
+def _shift(a):
+    extra = {"medaglia": (a["medaglia"][0], a["medaglia"][1] + PAD, 0)} if "medaglia" in a else {}
+    return {**extra, "testa": (a["testa"][0], a["testa"][1] + PAD, a["testa"][2]),
+            "occhi": [(x, y + PAD) for x, y in a["occhi"]], "raggio": a["raggio"],
+            "collo": (a["collo"][0], a["collo"][1] + PAD, a["collo"][2])}
+
+
+def compose(parts, mouth="m1", blink=False):
+    """Immagine completa del personaggio, con PAD pixel liberi sopra per i cappelli."""
+    body = parts["body"]
+    img = Image.new("RGBA", (body.width, body.height + PAD), (0, 0, 0, 0))
+    img.alpha_composite(body, (0, PAD))
+    img = _Off(img)
+    img.add(parts["eyes_closed" if blink else "eyes_open"])
+    if parts.get("lids") is not None and not blink:
+        img.add(parts["lids"])
+    if parts.get("over") is not None:
+        img.add(parts["over"])
+    img.add(parts[mouth])
+    out = img.img
+    if parts.get("acc") is not None:
+        out.alpha_composite(parts["acc"])
+    return out
+
+
+class _Off:
+    def __init__(self, img):
+        self.img = img
+
+    def add(self, layer):
+        self.img.alpha_composite(layer, (0, PAD))
 
 
 if __name__ == "__main__":
     import sys
     out = sys.argv[1] if len(sys.argv) > 1 else "cast.png"
-    g, l = gino_parts(), lia_parts()
-    sheet = Image.new("RGBA", (1200, 900), (255, 244, 225, 255))
-    for p, x in ((g, 60), (l, 640)):
-        for k in ("body", "eyes_open", "lids", "m1"):
-            if p.get(k) is not None:
-                sheet.alpha_composite(p[k], (x, 60))
+    sheet = Image.new("RGBA", (1560, 900), (255, 244, 225, 255))
+    sheet.alpha_composite(compose(gino_parts()), (40, 80))
+    sheet.alpha_composite(compose(lia_parts()), (560, 60))
+    sheet.alpha_composite(compose(tina_parts()), (1100, 340))
     sheet.save(out)

@@ -22,3 +22,10 @@ for t in ("CreatePostInput", "PostInputMetaData", "YoutubePostMetadataInput", "I
             print(f"\n{t}: " + ", ".join(f["name"] for f in tp["inputFields"] or []))
     except RuntimeError as e:
         print(f"{t}: {e}")
+
+tipi = b.gql("query { __schema { types { name kind } } }")["__schema"]["types"]
+for t in tipi:
+    if any(k in t["name"].lower() for k in ("youtube", "playlist")):
+        r = b.gql('query { __type(name: "%s") { name kind inputFields { name type { name kind ofType { name } } } fields { name } enumValues { name } } }' % t["name"])["__type"]
+        campi = [f["name"] for f in (r.get("inputFields") or r.get("fields") or r.get("enumValues") or [])]
+        print(f"\n{t['name']} ({t['kind']}): {', '.join(campi)}")

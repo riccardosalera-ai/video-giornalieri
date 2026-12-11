@@ -7,7 +7,9 @@ import io, math, os, random, re, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+import music
 import puppets
+import scenes
 from cast import CAST
 
 W, H, FPS, SR = 1080, 1920, 30, 24000
@@ -15,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(ROOT, "assets/fonts/Inter-ExtraBold.otf")
 FONT_B = os.path.join(ROOT, "assets/fonts/Inter-Bold.otf")
 INK = (8, 6, 12)
-GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 1.8, 59.0
+GAP, START, OUTRO, MAX_LEN = 0.25, 0.6, 2.4, 59.0
 
 
 # ------------------------------------------------------------------ audio
@@ -40,12 +42,15 @@ def trim_silence(a):
     return a
 
 
-def split_on_pauses(a, n):
-    """Divide una registrazione con n frasi nelle n frasi, tagliando nelle n-1 pause piu' lunghe."""
+def split_on_pauses(a, n, testi=None):
+    """Divide una registrazione con n frasi nelle n frasi, tagliando nelle n-1 pause piu' lunghe.
+    Se le pause non bastano, taglia in proporzione alla lunghezza dei testi nel punto piu' silenzioso vicino."""
     if n <= 1:
         return [trim_silence(a)]
     hop = int(0.02 * SR)
     energy = np.array([np.abs(a[i:i + hop]).mean() for i in range(0, len(a) - hop, hop)])
+    if not len(energy):
+        return None
     quiet = energy < max(0.01, np.percentile(energy, 90) * 0.06)
     loud_idx = np.where(~quiet)[0]
     if len(loud_idx) == 0:
@@ -57,12 +62,34 @@ def split_on_pauses(a, n):
             start = i
         elif not quiet[i] and start is not None:
             runs.append((i - start, start, i)); start = None
-    runs = [r for r in runs if r[0] * hop / SR >= 0.25]
-    if len(runs) < n - 1:
-        return None
-    cuts = sorted(((s + e) // 2) * hop for _, s, e in sorted(runs, reverse=True)[:n - 1])
-    pieces = np.split(a, cuts)
-    return [trim_silence(p) for p in pieces]
+    # per ogni taglio atteso (in proporzione alla lunghezza dei testi) scelgo la pausa vicina piu' lunga
+    w = np.array([len(t) for t in testi]) if testi else np.ones(n)
+    expected = first + (last - first) * np.cumsum(w)[:-1] / w.sum()
+    span = (last - first) / n
+    cuts, used = [], set()
+    for e in expected:
+        best, score = None, -1e9
+        for j, (ln, s0, e0) in enumerate(runs):
+            if j in used or ln * hop / SR < 0.12:
+                continue
+            mid = (s0 + e0) / 2
+            sc = ln * hop / SR - 1.5 * abs(mid - e) / max(span, 1)
+            if abs(mid - e) < span * 0.6 and sc > score:
+                best, score = j, sc
+        if best is None:
+            break
+        used.add(best)
+        cuts.append(((runs[best][1] + runs[best][2]) // 2) * hop)
+    if len(cuts) == n - 1:
+        return [trim_silence(p) for p in np.split(a, sorted(cuts))]
+    # ripiego: tagli proporzionali ai testi, spostati sul punto piu' silenzioso entro 0,4 s
+    pos = first + (last - first) * np.cumsum(w)[:-1] / w.sum()
+    win = int(0.4 * SR / hop)
+    cuts = []
+    for p in pos.astype(int):
+        lo, hi = max(first, p - win), min(last, p + win)
+        cuts.append((lo + int(np.argmin(energy[lo:hi + 1]))) * hop)
+    return [trim_silence(p) for p in np.split(a, sorted(cuts))]
 
 
 def babble(text, pitch):
@@ -99,17 +126,22 @@ def build_timeline(battute, voci):
         audio[i:i + len(a)] += a
     peak = np.abs(audio).max() or 1
     audio = audio / peak * 0.9
-    for ln in lines:  # tempi delle parole, proporzionali alla lunghezza
-        words = ln["testo"].split()
-        weights = np.array([len(w) + 2 for w in words], dtype=float)
-        cum = np.concatenate([[0], np.cumsum(weights)]) / weights.sum()
-        d = ln["end"] - ln["start"]
-        ln["words"] = [(w, ln["start"] + cum[i] * d) for i, w in enumerate(words)]
+    for ln in lines:
         # inviluppo del volume per la bocca (un valore per frame)
         a = np.abs(ln["audio"])
         hop = SR // FPS
         env = np.array([a[i:i + hop].mean() for i in range(0, len(a), hop)]) if len(a) else np.zeros(1)
         ln["env"] = env / (np.percentile(env, 95) or 1)
+        # tempi delle parole: distribuite solo sui tratti in cui la voce parla davvero
+        words = ln["testo"].split()
+        weights = np.array([len(w) + 1 for w in words], dtype=float)
+        cum = np.concatenate([[0], np.cumsum(weights)])[:-1] / weights.sum()
+        voiced = ln["env"] > 0.12
+        vcum = np.cumsum(voiced) / max(1, voiced.sum())
+        ln["words"] = []
+        for i, w in enumerate(words):
+            k = int(np.searchsorted(vcum, cum[i] + 1e-9))
+            ln["words"].append((w, ln["start"] + min(k, len(vcum) - 1) / FPS))
     return lines, audio, total
 
 
@@ -180,6 +212,11 @@ def subtitle(frame, ln, t):
         else:
             cur = test
     rows.append(cur)
+    box_w = max(d.textlength(r, font=f) for r in rows) + 70
+    back = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+    ImageDraw.Draw(back).rounded_rectangle([W // 2 - box_w / 2, 690, W // 2 + box_w / 2, 690 + 90 * len(rows)], 30, fill=(8, 6, 12, 150))
+    frame.alpha_composite(back)
+    d = ImageDraw.Draw(frame)
     for i, r in enumerate(rows):
         d.text((W // 2, 735 + i * 90), r, font=f, fill=(255, 255, 255), stroke_width=9, stroke_fill=INK, anchor="mm")
     d.rounded_rectangle([W // 2 - 110, 630, W // 2 + 110, 680], 25, fill=CAST[ln["chi"]]["colore"], outline=INK, width=5)
@@ -187,11 +224,7 @@ def subtitle(frame, ln, t):
 
 
 def puppet_frame(parts, mouth, blink, scale):
-    img = parts["body"].copy()
-    img.alpha_composite(parts["eyes_closed" if blink else "eyes_open"])
-    if parts.get("lids") is not None and not blink:
-        img.alpha_composite(parts["lids"])
-    img.alpha_composite(parts[f"m{mouth}"])
+    img = puppets.compose(parts, f"m{mouth}", blink)
     if scale != 1:
         img = img.resize((int(img.width * scale), int(img.height * scale)), Image.BILINEAR)
     return img
@@ -201,9 +234,19 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
     random.seed(date_label)
     lines, audio, total = build_timeline(copione["battute"], voci)
     wav_path = os.path.join(tmpdir, "voce.wav")
+    audio = music.mix(audio, len(audio) / SR, date_label + copione.get("titolo_schermo", ""))
+    audio = audio / max(1.0, float(np.abs(audio).max()) / 0.95)
     write_wav(wav_path, audio)
-    parts = {k: v["parts"]() for k, v in CAST.items()}
-    bg, hd = background(), header(copione["titolo_schermo"], date_label)
+    presenti = [k for k in CAST if not CAST[k].get("ospite") or any(b["chi"] == k for b in copione["battute"])]
+    acc = copione.get("accessori", {}) or {}
+    parts = {k: CAST[k]["parts"](acc.get(k, [])) for k in presenti}
+    # disposizione: centro (x) e scala di ogni personaggio
+    if len(presenti) == 3:
+        layout = {"GINO": (225, 0.82), "LIA": (865, 0.82), "TINA": (545, 0.78)}
+    else:
+        layout = {"GINO": (287, 0.95), "LIA": (807, 0.95)}
+    order = sorted(presenti, key=lambda k: CAST[k].get("ospite", False))  # l'ospite davanti
+    bg, hd = scenes.disegna(copione.get("ambientazione", "cucina"), date_label), header(copione["titolo_schermo"], date_label)
     shadow = Image.new("RGBA", (440, 60), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse([0, 0, 440, 60], fill=(0, 0, 0, 70))
     shadow = shadow.filter(ImageFilter.GaussianBlur(6))
@@ -214,42 +257,67 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
                            "-r", str(FPS), "-i", "-", "-i", wav_path, "-c:v", "libx264", "-preset", "medium",
                            "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "44100",
                            "-shortest", "-movflags", "+faststart", out_path], stdin=subprocess.PIPE)
-    zoom = 1.0
+    zoom, zcx = 1.0, float(W // 2)
+    state = {k: {"act": 0.0, "en": 0.0} for k in presenti}
+    f_end2 = ImageFont.truetype(FONT_B, 40)
+    margin = 90
     for fi in range(int(total * FPS)):
         t = fi / FPS
         cur = next((l for l in lines if l["start"] - 0.1 <= t <= l["end"] + 0.2), None)
         frame = bg.copy().convert("RGBA")
-        for who, c in CAST.items():
+        for who in order:
+            st = state[who]
             speaking = cur is not None and cur["chi"] == who
             m = mouth_level(cur, t) if speaking else 0
+            # inviluppo del volume ammorbidito: guida i movimenti del corpo senza scatti
+            raw = 0.0
+            if speaking:
+                i = int((t - cur["start"]) * FPS)
+                raw = float(min(1.2, cur["env"][i])) if 0 <= i < len(cur["env"]) else 0.0
+            st["en"] += (raw - st["en"]) * 0.18
+            st["act"] += ((1.0 if speaking else 0.0) - st["act"]) * 0.08
             blink = any(b <= t < b + 0.12 for b in blinks[who])
             k = min(1, t / 0.6)
             pop = 1 - math.exp(-6 * k) * math.cos(10 * k) if t < 0.6 else 1
-            breathe = 1 + 0.012 * math.sin(t * 2.2 + (0 if who == "GINO" else 1.5))
-            talk = 1 + (0.03 if m == 2 else 0.015 if m == 1 else 0)
-            s = 0.95 * breathe * talk * max(0.01, pop)
+            lazy = who == "GINO"  # il pigrone si muove piu' lento
+            breathe = 1 + 0.012 * math.sin(t * (1.6 if lazy else 2.2) + (0 if lazy else 1.5))
+            s = layout[who][1] * breathe * (1 + 0.018 * st["en"]) * max(0.01, pop)
             img = puppet_frame(parts[who], m, blink, s)
-            tilt = 3 * math.sin(t * 7) if speaking else (1.6 if who == "GINO" else -1.2)
-            img = img.rotate(tilt, resample=Image.BICUBIC, expand=True)
-            cx = c["x"] + int(0.95 * c["larghezza"] / 2)
-            hop = int(-18 * abs(math.sin(t * 9))) if speaking and m == 2 else 0
+            idle = 1.5 if lazy else -1.2
+            sway = (1.8 * math.sin(t * 2.3)) if lazy else (2.4 * math.sin(t * 3.4 + 1))
+            tilt = idle * (1 - st["act"]) + sway * st["act"]
+            # rotazione attorno ai piedi: il personaggio resta appoggiato a terra
+            padded = Image.new("RGBA", (img.width + 2 * margin, img.height + margin), (0, 0, 0, 0))
+            padded.alpha_composite(img, (margin, margin))
+            img = padded.rotate(tilt, resample=Image.BICUBIC, center=(padded.width / 2, padded.height))
+            cx = layout[who][0]
+            hop = -12 * st["en"] * st["act"]
             frame.alpha_composite(shadow, (cx - 220, 1540))
-            frame.alpha_composite(img, (cx - img.width // 2, 1580 - img.height + hop))
-        target = 1.06 if cur else 1.0
-        zoom += (target - zoom) * 0.08
-        if zoom > 1.001:
-            cx = W // 2 if not cur else (W // 2 - 120 if cur["chi"] == "GINO" else W // 2 + 120)
-            cw, ch = int(W / zoom), int(H / zoom)
-            x0 = min(max(0, cx - cw // 2), W - cw)
-            y0 = int((H - ch) * 0.55)
-            frame = frame.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR)
+            frame.alpha_composite(img, (int(round(cx - img.width / 2)), int(round(1580 - img.height + hop))))
+        target = (1.06 if len(presenti) == 2 else 1.03) if cur else 1.0
+        zoom += (target - zoom) * 0.05
+        tcx = W / 2 if not cur else W / 2 + (layout[cur["chi"]][0] - W / 2) * 0.45
+        zcx += (tcx - zcx) * 0.05
+        if zoom > 1.0005:  # zoom con coordinate decimali: nessun salto di pixel
+            cw, ch = W / zoom, H / zoom
+            x0 = min(max(0.0, zcx - cw / 2), W - cw)
+            y0 = (H - ch) * 0.55
+            frame = frame.transform((W, H), Image.AFFINE, (1 / zoom, 0, x0, 0, 1 / zoom, y0), resample=Image.BILINEAR)
         frame.alpha_composite(hd)
         if cur:
             subtitle(frame, cur, t)
-        if t > total - OUTRO + 0.2:
-            d = ImageDraw.Draw(frame)
-            d.rounded_rectangle([90, 640, W - 90, 830], 40, fill=(255, 200, 80), outline=INK, width=8)
-            d.text((W // 2, 735), "SEGUI PER DOMANI!", font=f_end, fill=INK, anchor="mm")
+        te = t - (total - OUTRO + 0.1)
+        if te > 0:
+            k = min(1.0, te / 0.35)
+            sc = 1 - math.exp(-5 * k) * math.cos(8 * k)
+            card = Image.new("RGBA", (W - 160, 230), (0, 0, 0, 0))
+            cd = ImageDraw.Draw(card)
+            cd.rounded_rectangle([4, 4, card.width - 4, card.height - 4], 44, fill=(255, 200, 80), outline=INK, width=8)
+            cd.text((card.width // 2, 92), "CI VEDIAMO DOMANI!", font=f_end, fill=INK, anchor="mm")
+            cd.text((card.width // 2, 165), "Segui Gino e Lia per la prossima notizia", font=f_end2, fill=INK, anchor="mm")
+            if sc > 0.02:
+                card = card.resize((max(1, int(card.width * sc)), max(1, int(card.height * sc))), Image.BILINEAR)
+                frame.alpha_composite(card, (W // 2 - card.width // 2, 750 - card.height // 2))
         ff.stdin.write(frame.convert("RGB").tobytes())
     ff.stdin.close()
     if ff.wait() != 0:

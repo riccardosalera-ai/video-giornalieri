@@ -1,10 +1,20 @@
 name: Video giornaliero
 
+# Parte quando Ricky risponde alla issue "Argomenti del giorno" (anche rispondendo all'email),
+# oppure a mano dalla scheda Actions.
 on:
-  schedule:
-    - cron: "0 6 * * *"   # ogni giorno alle 7:00 ora italiana (8:00 con l'ora legale)
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
+      issue:
+        description: "Numero della issue con le proposte (vuoto = argomento scelto dal redattore)"
+        required: false
+        default: ""
+      scelta:
+        description: "Risposta da usare con la issue: 1, 2, 3 o un argomento"
+        required: false
+        default: ""
       modalita:
         description: "bozza = in bozza su Buffer da approvare, pubblica = subito, nessuna = solo video"
         type: choice
@@ -13,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: video-giornaliero
@@ -20,6 +31,12 @@ concurrency:
 
 jobs:
   video:
+    # Con un commento: solo sulle issue aperte delle proposte e solo se scrive il proprietario del repository
+    if: >-
+      github.event_name != 'issue_comment' || (
+        github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+        contains(github.event.issue.labels.*.name, 'argomenti-del-giorno') &&
+        github.event.comment.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -43,7 +60,16 @@ jobs:
           BUFFER_SERVIZI: ${{ vars.BUFFER_SERVIZI || 'youtube,instagram,tiktok' }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
-        run: python src/main.py --modalita "${{ inputs.modalita || vars.MODALITA || 'bozza' }}"
+          GITHUB_TOKEN: ${{ github.token }}
+          COMMENTO: ${{ github.event.comment.body || inputs.scelta }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          MODALITA_SCELTA: ${{ inputs.modalita || vars.MODALITA_SCELTA || 'pubblica' }}
+        run: |
+          if [ -n "$ISSUE" ]; then
+            python src/main.py --issue "$ISSUE" --modalita "$MODALITA_SCELTA"
+          else
+            python src/main.py --modalita "$MODALITA_SCELTA"
+          fi
 
       - name: Salva il video tra gli artefatti
         if: always()

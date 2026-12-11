@@ -5,6 +5,8 @@ Uso:
   python src/main.py --modalita pubblica   # pubblica subito
   python src/main.py --modalita nessuna    # crea solo il video (prova)
   python src/main.py --demo                # nessuna API: copione di esempio e voce finta
+  python src/main.py --proposte            # apre la issue con i 3 argomenti del mattino (email a Ricky)
+  python src/main.py --issue 12 --modalita pubblica   # usa la risposta di Ricky (env COMMENTO) alla issue 12
 """
 import argparse, datetime, json, os, sys
 from zoneinfo import ZoneInfo
@@ -18,11 +20,14 @@ STORICO = os.path.join(ROOT, "data/storico.json")
 
 DEMO = {
     "titolo_schermo": "Oggi si consegnano i Nobel",
+    "ambientazione": "palco",
+    "accessori": {"GINO": ["papillon"], "LIA": ["corona"], "TINA": ["occhiali_tondi"]},
     "battute": [
         {"chi": "LIA", "testo": "Gino! Oggi a Stoccolma consegnano i premi Nobel!"},
         {"chi": "GINO", "testo": "Bello. E a me chi lo dà un premio per essermi svegliato alle sei?"},
         {"chi": "LIA", "testo": "Lo sai che Alfred Nobel aveva inventato la dinamite?"},
-        {"chi": "GINO", "testo": "Finalmente uno che capisce il mio umore la mattina."},
+        {"chi": "TINA", "testo": "Collegamento da Stoccolma: qui è tutto un luccichio!"},
+        {"chi": "GINO", "testo": "Io un premio lo vincerei. Categoria: pisolino."},
     ],
 }
 
@@ -38,29 +43,41 @@ def salva_storico(storico):
         json.dump(storico, f, ensure_ascii=False, indent=2)
 
 
+BORBOTTIO = []  # personaggi rimasti senza voce vera
+
+
 def crea_voci(battute, out_dir):
-    """Una sola richiesta TTS per personaggio (il piano gratuito ne consente poche al giorno),
-    poi la registrazione viene divisa nelle singole battute tagliando sulle pause."""
+    """Una registrazione per battuta (sincronia perfetta). Se le voci gratuite del giorno non bastano,
+    ripiega su una sola registrazione per personaggio divisa sulle pause."""
     import gemini
     voci = [None] * len(battute)
     for chi, c in CAST.items():
         idx = [i for i, b in enumerate(battute) if b["chi"] == chi]
         if not idx:
             continue
-        testo = "\n\n".join(battute[i]["testo"] for i in idx)
+        try:
+            for i in idx:
+                wav = gemini.speak(battute[i]["testo"], c["voce"], c["stile_voce"])
+                open(os.path.join(out_dir, f"battuta-{i + 1:02d}-{chi.lower()}.wav"), "wb").write(wav)
+                voci[i] = render.read_wav(wav)
+            continue
+        except Exception as e:
+            print(f"Voci per battuta non disponibili per {chi} ({e}); provo una registrazione unica")
+        mancanti = [i for i in idx if voci[i] is None]
+        testo = "\n\n".join(battute[i]["testo"] for i in mancanti)
         try:
             wav = gemini.speak(testo, c["voce"], c["stile_voce"] + ". Fai una pausa netta di un secondo tra una frase e l'altra")
             open(os.path.join(out_dir, f"voce-{chi.lower()}.wav"), "wb").write(wav)
-            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(idx))
+            pezzi = render.split_on_pauses(render.read_wav(wav, trim=False), len(mancanti), [battute[i]["testo"] for i in mancanti])
             if pezzi is None:
-                print(f"Non riesco a dividere la voce di {chi} nelle battute: la uso per intero sull'ultima battuta")
                 raise RuntimeError("divisione non riuscita")
-            for i, p in zip(idx, pezzi):
+            for i, p in zip(mancanti, pezzi):
                 voci[i] = p
         except Exception as e:
             print(f"Voce di {chi} non disponibile ({e}); uso il borbottio")
-            for i in idx:
-                voci[i] = render.babble(battute[i]["testo"], 120 if chi == "GINO" else 260)
+            BORBOTTIO.append(chi)
+            for i in mancanti:
+                voci[i] = render.babble(battute[i]["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}.get(chi, 200))
     return voci
 
 
@@ -68,7 +85,46 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modalita", default=os.environ.get("MODALITA", "bozza"), choices=["bozza", "pubblica", "nessuna"])
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--proposte", action="store_true")
+    ap.add_argument("--issue", type=int)
     args = ap.parse_args()
+
+    if args.proposte:
+        return main_proposte()
+    if args.issue:
+        import scelta
+        issue, lista = scelta.leggi_issue(args.issue)
+        numero, libero = scelta.interpreta(os.environ.get("COMMENTO", ""))
+        if numero and numero <= len(lista):
+            scelta_notizia = lista[numero - 1]
+        elif libero:
+            scelta_notizia = {"richiesta": libero}
+        else:
+            scelta.commenta(args.issue, "Non ho capito la scelta: rispondi solo con 1, 2 o 3, oppure scrivi un argomento.")
+            return
+        scelta.commenta(args.issue, f"Ricevuto! Creo il video su: **{scelta_notizia.get('argomento') or libero}**. "
+                        "Tra circa 10 minuti ti scrivo qui com'è andata.")
+        try:
+            esito = crea_video(args, scelta_notizia)
+            scelta.commenta(args.issue, esito)
+            scelta.chiudi(args.issue)
+        except Exception as e:
+            scelta.commenta(args.issue, f"Qualcosa non ha funzionato e il video non è uscito: `{str(e)[:300]}`. "
+                            "Puoi riprovare rispondendo di nuovo con il numero.")
+            raise
+        return
+    crea_video(args, None)
+
+
+def main_proposte():
+    import agents, scelta
+    oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    lista = agents.proposte(oggi, carica_storico())
+    print("Proposte:", json.dumps(lista, ensure_ascii=False, indent=1))
+    scelta.apri_proposte(f"{oggi.day} {agents.MESI[oggi.month - 1]}", lista)
+
+
+def crea_video(args, scelta_notizia):
 
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
     out_dir = os.path.join(ROOT, "output", oggi.isoformat())
@@ -80,12 +136,15 @@ def main():
 
     if args.demo:
         notizia, copione = {"argomento": "Premi Nobel"}, DEMO
-        voci = [render.babble(b["testo"], 120 if b["chi"] == "GINO" else 260) for b in copione["battute"]]
+        voci = [render.babble(b["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}[b["chi"]]) for b in copione["battute"]]
         testi = {"titolo_youtube": "Demo #shorts", "didascalia": "Demo"}
     else:
         import gemini
         storico = carica_storico()
-        notizia = agents.redattore(oggi, storico)
+        if scelta_notizia and scelta_notizia.get("richiesta"):
+            notizia = agents.redattore(oggi, storico, richiesta=scelta_notizia["richiesta"])
+        else:
+            notizia = scelta_notizia or agents.redattore(oggi, storico)
         print("Argomento:", json.dumps(notizia, ensure_ascii=False, indent=1))
         copione = agents.crea_copione(oggi, notizia)
         print("Copione:", json.dumps(copione, ensure_ascii=False, indent=1))
@@ -97,6 +156,13 @@ def main():
               open(os.path.join(out_dir, "dettagli.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
     esiti = None
+    if BORBOTTIO and args.modalita != "nessuna":
+        print("Voci gratuite finite: il video non viene pubblicato")
+        args.modalita = "nessuna"
+        avviso = ("Le voci gratuite di Gemini per oggi sono finite, quindi i personaggi borbottano: "
+                  "non l'ho pubblicato. Le voci tornano verso le 9:00, poi rispondi di nuovo con il numero.")
+    else:
+        avviso = None
     if args.modalita != "nessuna" and not args.demo:
         import buffer_api
         esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"))
@@ -116,7 +182,18 @@ def main():
                 f.write(f"- **{b['chi']}**: {b['testo']}\n")
             f.write(f"\n**Durata:** {durata:.1f} s · **Modalità:** {args.modalita} · **Buffer:** {esiti}\n")
     if esiti and any(str(v).startswith("ERRORE") for v in esiti.values()):
-        sys.exit(1)
+        raise RuntimeError(f"Pubblicazione non riuscita: {esiti}")
+    run = os.environ.get("GITHUB_RUN_ID")
+    link = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{run}" if run else ""
+    stato = {"pubblica": "Pubblicato sui canali", "bozza": "Messo in bozza su Buffer", "nessuna": "Solo creato, non pubblicato"}
+    if avviso:
+        raise RuntimeError(avviso)
+    righe = [f"**{stato[args.modalita]}**: {testi.get('titolo_youtube')} ({durata:.0f} secondi)."]
+    if esiti:
+        righe.append("\n".join(f"- {k}: {v}" for k, v in esiti.items()))
+    if link:
+        righe.append(f"Il video si scarica da qui: {link}")
+    return "\n\n".join(righe)
 
 
 if __name__ == "__main__":
