@@ -5,6 +5,8 @@ Uso:
   python src/main.py --modalita pubblica   # pubblica subito
   python src/main.py --modalita nessuna    # crea solo il video (prova)
   python src/main.py --demo                # nessuna API: copione di esempio e voce finta
+  python src/main.py --proposte            # apre la issue con i 3 argomenti del mattino (email a Ricky)
+  python src/main.py --issue 12 --modalita pubblica   # usa la risposta di Ricky (env COMMENTO) alla issue 12
 """
 import argparse, datetime, json, os, sys
 from zoneinfo import ZoneInfo
@@ -79,7 +81,46 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modalita", default=os.environ.get("MODALITA", "bozza"), choices=["bozza", "pubblica", "nessuna"])
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--proposte", action="store_true")
+    ap.add_argument("--issue", type=int)
     args = ap.parse_args()
+
+    if args.proposte:
+        return main_proposte()
+    if args.issue:
+        import scelta
+        issue, lista = scelta.leggi_issue(args.issue)
+        numero, libero = scelta.interpreta(os.environ.get("COMMENTO", ""))
+        if numero and numero <= len(lista):
+            scelta_notizia = lista[numero - 1]
+        elif libero:
+            scelta_notizia = {"richiesta": libero}
+        else:
+            scelta.commenta(args.issue, "Non ho capito la scelta: rispondi solo con 1, 2 o 3, oppure scrivi un argomento.")
+            return
+        scelta.commenta(args.issue, f"Ricevuto! Creo il video su: **{scelta_notizia.get('argomento') or libero}**. "
+                        "Tra circa 10 minuti ti scrivo qui com'è andata.")
+        try:
+            esito = crea_video(args, scelta_notizia)
+            scelta.commenta(args.issue, esito)
+            scelta.chiudi(args.issue)
+        except Exception as e:
+            scelta.commenta(args.issue, f"Qualcosa non ha funzionato e il video non è uscito: `{str(e)[:300]}`. "
+                            "Puoi riprovare rispondendo di nuovo con il numero.")
+            raise
+        return
+    crea_video(args, None)
+
+
+def main_proposte():
+    import agents, scelta
+    oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    lista = agents.proposte(oggi, carica_storico())
+    print("Proposte:", json.dumps(lista, ensure_ascii=False, indent=1))
+    scelta.apri_proposte(f"{oggi.day} {agents.MESI[oggi.month - 1]}", lista)
+
+
+def crea_video(args, scelta_notizia):
 
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
     out_dir = os.path.join(ROOT, "output", oggi.isoformat())
@@ -96,7 +137,10 @@ def main():
     else:
         import gemini
         storico = carica_storico()
-        notizia = agents.redattore(oggi, storico)
+        if scelta_notizia and scelta_notizia.get("richiesta"):
+            notizia = agents.redattore(oggi, storico, richiesta=scelta_notizia["richiesta"])
+        else:
+            notizia = scelta_notizia or agents.redattore(oggi, storico)
         print("Argomento:", json.dumps(notizia, ensure_ascii=False, indent=1))
         copione = agents.crea_copione(oggi, notizia)
         print("Copione:", json.dumps(copione, ensure_ascii=False, indent=1))
@@ -127,7 +171,16 @@ def main():
                 f.write(f"- **{b['chi']}**: {b['testo']}\n")
             f.write(f"\n**Durata:** {durata:.1f} s · **Modalità:** {args.modalita} · **Buffer:** {esiti}\n")
     if esiti and any(str(v).startswith("ERRORE") for v in esiti.values()):
-        sys.exit(1)
+        raise RuntimeError(f"Pubblicazione non riuscita: {esiti}")
+    run = os.environ.get("GITHUB_RUN_ID")
+    link = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{run}" if run else ""
+    stato = {"pubblica": "Pubblicato sui canali", "bozza": "Messo in bozza su Buffer", "nessuna": "Solo creato, non pubblicato"}
+    righe = [f"**{stato[args.modalita]}**: {testi.get('titolo_youtube')} ({durata:.0f} secondi)."]
+    if esiti:
+        righe.append("\n".join(f"- {k}: {v}" for k, v in esiti.items()))
+    if link:
+        righe.append(f"Il video si scarica da qui: {link}")
+    return "\n\n".join(righe)
 
 
 if __name__ == "__main__":

@@ -35,10 +35,7 @@ def data_it(d):
     return f"{d.day} {MESI[d.month - 1]} {d.year}"
 
 
-def redattore(oggi, storico):
-    """Sceglie l'argomento del giorno cercando su Google."""
-    recenti = [s.get("argomento", "") for s in storico[-60:]]
-    system = (
+SYSTEM_REDATTORE = (
         "Sei il caporedattore di un canale social italiano per adulti che racconta ogni giorno UNA notizia o "
         "curiosita' con un cartone animato comico e simpatico di massimo 50 secondi. Scegli SEMPRE notizie "
         "POSITIVE, curiose o che fanno sorridere: scoperte scientifiche, spazio, animali, record, invenzioni, "
@@ -46,6 +43,22 @@ def redattore(oggi, storico):
         "video con il sorriso. Usa SOLO fatti di cui sei certo o presenti nei titoli forniti. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
         "parte, malattie gravi, minori coinvolti in fatti di cronaca, argomenti medici con consigli di salute."
     )
+
+
+def redattore(oggi, storico, richiesta=None):
+    """Sceglie l'argomento del giorno (o approfondisce quello richiesto da Ricky)."""
+    recenti = [s.get("argomento", "") for s in storico[-60:]]
+    system = SYSTEM_REDATTORE
+    if richiesta:
+        prompt = (
+            f"Oggi e' {data_it(oggi)}. L'argomento del video di oggi lo ha scelto il produttore: \"{richiesta}\".\n"
+            "Se puoi, cerca su Google le informazioni piu' recenti. Raccogli fatti certi e verificati e uno spunto "
+            "comico positivo. Rispondi SOLO con JSON:\n"
+            '{"argomento": "titolo breve", "perche_oggi": "...", "fatti": ["3-5 fatti verificati e precisi"], '
+            '"fonti": ["url"], "spunto_comico": "..."}'
+        )
+        r = gemini.parse_json(gemini.generate(prompt, system=system, search=True, temperature=0.5))
+        return r[0] if isinstance(r, list) else r
     titoli = titoli_del_giorno()
     prompt = (
         f"Titoli reali delle notizie di oggi:\n{titoli}\n\n"
@@ -56,6 +69,27 @@ def redattore(oggi, storico):
         '"fonti": ["url"], "spunto_comico": "..."}'
     )
     return gemini.parse_json(gemini.generate(prompt, system=system, search=True, temperature=0.7))
+
+
+def proposte(oggi, storico, n=3):
+    """Tre argomenti diversi tra cui Ricky sceglie quello del giorno."""
+    recenti = [s.get("argomento", "") for s in storico[-60:]]
+    titoli = titoli_del_giorno()
+    prompt = (
+        f"Titoli reali delle notizie di oggi:\n{titoli}\n\n"
+        f"Oggi e' {data_it(oggi)}. Proponi {n} argomenti DIVERSI tra loro per il video di oggi (per esempio uno di "
+        "scienza o spazio, uno di animali, cibo o curiosita', uno di sport, spettacolo o una ricorrenza certa di oggi). "
+        "Scegli dai titoli qui sopra o da ricorrenze certe; se puoi, verifica su Google. "
+        f"Argomenti gia' fatti, da NON ripetere: {json.dumps(recenti, ensure_ascii=False)}.\n"
+        "Rispondi SOLO con JSON: {\"proposte\": [{\"argomento\": \"titolo breve\", \"perche_oggi\": \"...\", "
+        "\"fatti\": [\"3-5 fatti verificati e precisi\"], \"fonti\": [\"url\"], \"spunto_comico\": \"...\"}]}"
+    )
+    r = gemini.parse_json(gemini.generate(prompt, system=SYSTEM_REDATTORE, search=True, temperature=0.8))
+    lista = r.get("proposte", []) if isinstance(r, dict) else r
+    lista = [x for x in lista if isinstance(x, dict) and x.get("argomento")]
+    if len(lista) < n:
+        raise RuntimeError(f"Solo {len(lista)} proposte ricevute")
+    return lista[:n]
 
 
 def sceneggiatore(oggi, notizia, note_revisione=None):

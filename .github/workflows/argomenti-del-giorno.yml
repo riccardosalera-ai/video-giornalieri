@@ -1,0 +1,30 @@
+name: Argomenti del giorno
+
+# Ogni mattina apre una issue con 3 proposte e menziona Ricky: GitHub gli manda un'email.
+# Rispondendo all'email con 1, 2 o 3 parte il workflow "Video giornaliero".
+on:
+  schedule:
+    - cron: "0 6 * * *"   # 7:00 ora italiana (8:00 con l'ora legale)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  proposte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Proponi 3 argomenti
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python src/main.py --proposte
