@@ -1,6 +1,28 @@
 """Gli agenti: Redattore (argomento), Sceneggiatore (copione), Revisore, Social manager."""
-import json
+import json, re, xml.etree.ElementTree as ET
+import requests
 import gemini
+
+FEEDS = {
+    "Prima pagina": "https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it",
+    "Scienza e tecnologia": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=it&gl=IT&ceid=IT:it",
+    "Tecnologia": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=it&gl=IT&ceid=IT:it",
+    "Intrattenimento": "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=it&gl=IT&ceid=IT:it",
+}
+
+
+def titoli_del_giorno(per_feed=12):
+    """Titoli reali di oggi da Google News (gratis, senza chiave)."""
+    out = []
+    for nome, url in FEEDS.items():
+        try:
+            r = requests.get(url, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+            items = ET.fromstring(r.content).findall(".//item")[:per_feed]
+            out.append(f"[{nome}]")
+            out += [f"- {i.findtext('title')} ({i.findtext('link')})" for i in items]
+        except Exception as e:
+            print(f"Feed {nome} non disponibile: {e}")
+    return "\n".join(out)
 from cast import CAST
 
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
@@ -18,11 +40,13 @@ def redattore(oggi, storico):
         "Sei il caporedattore di un canale social italiano per adulti che racconta ogni giorno UNA notizia o "
         "curiosita' con un cartone animato comico di massimo 50 secondi. Scegli argomenti che incuriosiscono e "
         "fanno sorridere: scienza, tecnologia, cultura, ricorrenze e giornate mondiali, record, scoperte, "
-        "costume, economia quotidiana. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
+        "costume, economia quotidiana. Usa SOLO fatti di cui sei certo o presenti nei titoli forniti. EVITA: morti e tragedie, guerre, attentati, cronaca nera, politica di "
         "parte, malattie gravi, minori coinvolti in fatti di cronaca, argomenti medici con consigli di salute."
     )
+    titoli = titoli_del_giorno()
     prompt = (
-        f"Oggi e' {data_it(oggi)}. Cerca su Google le notizie e le ricorrenze di oggi (Italia e mondo) e scegli "
+        f"Titoli reali delle notizie di oggi:\n{titoli}\n\n"
+        f"Oggi e' {data_it(oggi)}. Scegli dai titoli qui sopra oppure da una ricorrenza certa di oggi. Se puoi, cerca su Google le notizie e le ricorrenze di oggi (Italia e mondo) e scegli "
         f"l'argomento migliore per il video di oggi. Argomenti gia' fatti, da NON ripetere: {json.dumps(recenti, ensure_ascii=False)}.\n"
         "Verifica i fatti con almeno una fonte. Rispondi SOLO con JSON:\n"
         '{"argomento": "titolo breve", "perche_oggi": "...", "fatti": ["3-5 fatti verificati e precisi"], '
@@ -42,6 +66,7 @@ def sceneggiatore(oggi, notizia, note_revisione=None):
         "- LIA porta i fatti veri (solo quelli forniti, niente invenzioni); GINO commenta con sarcasmo.\n"
         "- Ultima battuta: una chiusura comica di GINO.\n"
         "- Umorismo intelligente da adulti, mai volgare, mai offensivo verso persone o gruppi reali.\n"
+        "- Niente battute su morte, morire, annegare, suicidio, malattie o violenza, nemmeno per scherzo.\n"
         "- Battute brevi e parlate, senza emoji, senza hashtag, senza didascalie o indicazioni di scena.\n"
         "- Scrivi i numeri in lettere se aiutano la lettura ad alta voce."
     )
