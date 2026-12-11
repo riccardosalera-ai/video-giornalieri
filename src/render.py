@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 import puppets
+import scenes
 from cast import CAST
 
 W, H, FPS, SR = 1080, 1920, 30, 24000
@@ -203,7 +204,7 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
     wav_path = os.path.join(tmpdir, "voce.wav")
     write_wav(wav_path, audio)
     parts = {k: v["parts"]() for k, v in CAST.items()}
-    bg, hd = background(), header(copione["titolo_schermo"], date_label)
+    bg, hd = scenes.disegna(copione.get("ambientazione", "cucina"), date_label), header(copione["titolo_schermo"], date_label)
     shadow = Image.new("RGBA", (440, 60), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).ellipse([0, 0, 440, 60], fill=(0, 0, 0, 70))
     shadow = shadow.filter(ImageFilter.GaussianBlur(6))

@@ -53,7 +53,8 @@ def eyes(w, h, centers, r, look=(0, 0), closed=False, lid=0.0, brow=None, lashes
         pr = r * 0.48
         px, py = cx + look[0] * r * 0.35, cy + look[1] * r * 0.35
         d.ellipse(_s([px - pr, py - pr, px + pr, py + pr]), fill=OUT)
-        d.ellipse(_s([px - pr * 0.35 + pr * 0.25, py - pr * 0.6, px + pr * 0.15 + pr * 0.25, py - pr * 0.1]), fill=(255, 255, 255, 255))
+        d.ellipse(_s([px - pr * 0.1, py - pr * 0.75, px + pr * 0.55, py - pr * 0.1]), fill=(255, 255, 255, 255))
+        d.ellipse(_s([px - pr * 0.6, py + pr * 0.2, px - pr * 0.25, py + pr * 0.55]), fill=(255, 255, 255, 255))
         if lid > 0:
             top = cy - r * 1.15
             d.chord(_s([cx - r, top, cx + r, cy + r * 1.15]), 180, 360, fill=None)
@@ -133,29 +134,43 @@ def gino_body():
     # caldaia (faccia)
     _poly(d, [(110, 440), (410, 440), (455, 735), (65, 735)], steel)
     d.polygon(_s([(130, 455), (185, 455), (150, 720), (95, 720)]), fill=steel_l)
-    # guance
-    for cx in (165, 355):
-        d.ellipse(_s([cx - 32, 630, cx + 32, 662]), fill=(240, 140, 150, 140))
     return _down(img)
 
 
-GINO_EYES = [(205, 545), (320, 545)]
+GINO_EYES = [(200, 540), (322, 540)]
+
+
+def mustache():
+    img = _canvas(GINO_W, GINO_H)
+    d = ImageDraw.Draw(img)
+    brown = (70, 40, 30, 255)
+    for sgn in (-1, 1):
+        cx = 262 + sgn * 52
+        d.ellipse(_s([cx - 58, 598, cx + 58, 640]), fill=brown, outline=OUT, width=6 * SS)
+        tip = 262 + sgn * 118
+        d.ellipse(_s([tip - 22, 566, tip + 22, 604]), fill=brown, outline=OUT, width=6 * SS)
+        d.ellipse(_s([tip - 10 - sgn * 8, 584, tip + 10 - sgn * 8, 600]), fill=(0, 0, 0, 0))
+    d.ellipse(_s([240, 596, 284, 628]), fill=brown)
+    return _down(img)
 
 
 def gino_parts():
-    base = gino_body()
-    parts = {"body": base}
-    parts["eyes_open"] = eyes(GINO_W, GINO_H, GINO_EYES, 40, look=(-0.3, 0.1), brow="grumpy")
-    parts["eyes_closed"] = eyes(GINO_W, GINO_H, GINO_EYES, 40, closed=True, brow="grumpy")
-    # palpebre pesanti: rettangoli color acciaio sopra la meta' alta dell'occhio
-    lid = _canvas(GINO_W, GINO_H)
-    d = ImageDraw.Draw(lid)
-    for cx, cy in GINO_EYES:
-        d.chord(_s([cx - 44, cy - 52, cx + 44, cy + 30]), 180, 360, fill=(150, 158, 172, 255), outline=OUT, width=7 * SS)
-    parts["lids"] = _down(lid)
+    parts = {"body": gino_body()}
+    parts["body"].alpha_composite(_cheeks(GINO_W, GINO_H, [(150, 640), (375, 640)], 40))
+    parts["eyes_open"] = eyes(GINO_W, GINO_H, GINO_EYES, 50, look=(0.15, 0.05), brow="happy")
+    parts["eyes_closed"] = eyes(GINO_W, GINO_H, GINO_EYES, 50, closed=True, brow="happy")
+    parts["lids"] = mustache()  # disegnati sopra gli occhi: qui il baffo
     for k, o in (("m0", 0.0), ("m1", 0.45), ("m2", 1.0)):
-        parts[k] = mouth(GINO_W, GINO_H, 262, 640, 110, o, smile=-0.6)
+        parts[k] = mouth(GINO_W, GINO_H, 262, 668, 100, o, smile=0.8)
     return parts
+
+
+def _cheeks(w, h, centers, r):
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for cx, cy in centers:
+        d.ellipse([cx - r, cy - r * 0.6, cx + r, cy + r * 0.6], fill=(255, 120, 140, 150))
+    return img
 
 
 # --------------------------------------------------------------------------
@@ -196,13 +211,16 @@ def lia_body():
     return _down(img)
 
 
-LIA_EYES = [(210, 330), (310, 330)]
+LIA_EYES = [(205, 325), (315, 325)]
 
 
 def lia_parts():
     parts = {"body": lia_body()}
-    parts["eyes_open"] = eyes(LIA_W, LIA_H, LIA_EYES, 44, look=(0.25, -0.1), brow="happy")
-    parts["eyes_closed"] = eyes(LIA_W, LIA_H, LIA_EYES, 44, closed=True, brow="happy")
+    parts["eyes_open"] = eyes(LIA_W, LIA_H, LIA_EYES, 52, look=(-0.15, 0.05), brow="happy")
+    parts["eyes_closed"] = eyes(LIA_W, LIA_H, LIA_EYES, 52, closed=True, brow="happy")
+    fr = ImageDraw.Draw(parts["body"])
+    for x, y in [(180, 420), (196, 432), (172, 438), (340, 420), (324, 432), (348, 438)]:
+        fr.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(40, 110, 60, 255))
     parts["lids"] = None
     for k, o in (("m0", 0.0), ("m1", 0.5), ("m2", 1.0)):
         parts[k] = mouth(LIA_W, LIA_H, 260, 450, 100, o, smile=0.8)
