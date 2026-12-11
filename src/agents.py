@@ -95,6 +95,27 @@ def sceneggiatore(oggi, notizia, note_revisione=None):
     return gemini.generate(prompt, system=system, json_out=True)
 
 
+def regista(notizia, copione):
+    """Sceglie ambientazione e accessori in tema con la notizia."""
+    scene_txt = "\n".join(f"- {k}: {v[1]}" for k, v in scenes.SCENE.items())
+    acc_txt = "\n".join(f"- {k}: {v[1]}" for k, v in accessories.ACCESSORI.items() if k != "nessuno")
+    presenti = sorted({b["chi"] for b in copione["battute"]})
+    prompt = (
+        "Sei il regista di un cartone animato. Scegli la scena e i costumi per la puntata di oggi.\n"
+        f"Notizia: {notizia.get('argomento')}\nCopione: {json.dumps(copione['battute'], ensure_ascii=False)}\n\n"
+        f"AMBIENTAZIONI (scegli la piu' vicina all'argomento; 'cucina' solo per cibo o casa):\n{scene_txt}\n\n"
+        f"ACCESSORI:\n{acc_txt}\n\n"
+        f"Personaggi in scena: {', '.join(presenti)}. Dai a OGNUNO 1 o 2 accessori che richiamano la notizia o la "
+        "stagione (siamo a dicembre: sciarpa, berretto_lana o cappello_natale vanno bene se non c'e' di meglio). "
+        "Al massimo un cappello a testa, e non tutti lo stesso accessorio.\n"
+        'Rispondi SOLO con JSON: {"ambientazione": "nome", "accessori": {"NOME": ["accessorio"]}}'
+    )
+    r = gemini.generate(prompt, json_out=True, temperature=0.6)
+    if isinstance(r, list):
+        r = r[0] if r else {}
+    return r
+
+
 def revisore(copione, notizia):
     prompt = (
         "Controlla questo copione di un cartone comico per adulti.\n"
@@ -140,6 +161,16 @@ def crea_copione(oggi, notizia, tentativi=3):
             esito = esito[0] if esito else {"ok": True}
         print("Revisore:", esito)
         if esito.get("ok"):
-            return copione
+            break
         note = esito.get("problemi")
-    return copione  # ultima versione, anche se il revisore ha da ridire
+    try:
+        scelta = regista(notizia, copione)
+        print("Regista:", scelta)
+        if scelta.get("ambientazione") in scenes.SCENE:
+            copione["ambientazione"] = scelta["ambientazione"]
+        acc = scelta.get("accessori") or {}
+        copione["accessori"] = {k: [a for a in (v if isinstance(v, list) else [v]) if a in accessories.ACCESSORI][:2]
+                                for k, v in acc.items() if k in CAST}
+    except Exception as e:
+        print("Regista non disponibile:", e)
+    return copione
