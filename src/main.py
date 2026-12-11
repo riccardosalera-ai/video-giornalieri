@@ -43,6 +43,9 @@ def salva_storico(storico):
         json.dump(storico, f, ensure_ascii=False, indent=2)
 
 
+BORBOTTIO = []  # personaggi rimasti senza voce vera
+
+
 def crea_voci(battute, out_dir):
     """Una registrazione per battuta (sincronia perfetta). Se le voci gratuite del giorno non bastano,
     ripiega su una sola registrazione per personaggio divisa sulle pause."""
@@ -72,6 +75,7 @@ def crea_voci(battute, out_dir):
                 voci[i] = p
         except Exception as e:
             print(f"Voce di {chi} non disponibile ({e}); uso il borbottio")
+            BORBOTTIO.append(chi)
             for i in mancanti:
                 voci[i] = render.babble(battute[i]["testo"], {"GINO": 120, "LIA": 260, "TINA": 200}.get(chi, 200))
     return voci
@@ -152,6 +156,13 @@ def crea_video(args, scelta_notizia):
               open(os.path.join(out_dir, "dettagli.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
     esiti = None
+    if BORBOTTIO and args.modalita != "nessuna":
+        print("Voci gratuite finite: il video non viene pubblicato")
+        args.modalita = "nessuna"
+        avviso = ("Le voci gratuite di Gemini per oggi sono finite, quindi i personaggi borbottano: "
+                  "non l'ho pubblicato. Le voci tornano verso le 9:00, poi rispondi di nuovo con il numero.")
+    else:
+        avviso = None
     if args.modalita != "nessuna" and not args.demo:
         import buffer_api
         esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"))
@@ -175,6 +186,8 @@ def crea_video(args, scelta_notizia):
     run = os.environ.get("GITHUB_RUN_ID")
     link = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{run}" if run else ""
     stato = {"pubblica": "Pubblicato sui canali", "bozza": "Messo in bozza su Buffer", "nessuna": "Solo creato, non pubblicato"}
+    if avviso:
+        raise RuntimeError(avviso)
     righe = [f"**{stato[args.modalita]}**: {testi.get('titolo_youtube')} ({durata:.0f} secondi)."]
     if esiti:
         righe.append("\n".join(f"- {k}: {v}" for k, v in esiti.items()))
