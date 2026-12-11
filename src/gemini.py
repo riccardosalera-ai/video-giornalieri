@@ -3,7 +3,15 @@ import base64, io, json, os, re, time, wave
 import requests
 
 API = "https://generativelanguage.googleapis.com/v1beta"
-TEXT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+TEXT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+# Modelli da provare in ordine se uno non ha quota gratuita (errore 429).
+# La ricerca Google gratuita (500 al giorno) vale per Gemini 2.5 Flash e Flash-Lite.
+SEARCH_MODELS = [m for m in os.environ.get("GEMINI_SEARCH_MODELS", "gemini-2.5-flash,gemini-2.5-flash-lite").split(",") if m]
+TEXT_MODELS = list(dict.fromkeys([TEXT_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]))
+
+
+class QuotaError(RuntimeError):
+    pass
 TTS_MODEL = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
 
 
@@ -14,12 +22,14 @@ def _key():
     return k
 
 
-def _post(url, body, tries=4):
+def _post(url, body, tries=3):
     for i in range(tries):
         r = requests.post(url, json=body, headers={"x-goog-api-key": _key(), "Content-Type": "application/json"}, timeout=180)
         if r.status_code in (429, 500, 502, 503, 504) and i < tries - 1:
-            time.sleep(20 * (i + 1))
+            time.sleep(15 * (i + 1))
             continue
+        if r.status_code == 429:
+            raise QuotaError(f"Gemini 429 (quota esaurita o modello non gratuito) su {url.split('/models/')[-1]}")
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {r.status_code}: {r.text[:800]}")
         return r.json()
@@ -34,7 +44,21 @@ def generate(prompt, system=None, search=False, json_out=False, temperature=0.9)
         body["tools"] = [{"google_search": {}}]
     elif json_out:
         body["generationConfig"]["responseMimeType"] = "application/json"
-    data = _post(f"{API}/models/{TEXT_MODEL}:generateContent", body)
+    models = SEARCH_MODELS if search else TEXT_MODELS
+    data, last = None, None
+    for model in models:
+        try:
+            data = _post(f"{API}/models/{model}:generateContent", body)
+            print(f"Gemini: uso {model}{' con ricerca Google' if search else ''}")
+            break
+        except QuotaError as e:
+            print(e)
+            last = e
+    if data is None:
+        if search:  # ultima spiaggia: senza ricerca Google
+            print("Ricerca Google non disponibile, proseguo senza")
+            return generate(prompt, system=system, search=False, json_out=False, temperature=temperature)
+        raise last
     parts = data["candidates"][0]["content"]["parts"]
     text = "".join(p.get("text", "") for p in parts)
     return parse_json(text) if json_out else text
