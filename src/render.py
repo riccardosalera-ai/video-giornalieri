@@ -192,6 +192,11 @@ def subtitle(frame, ln, t):
         else:
             cur = test
     rows.append(cur)
+    box_w = max(d.textlength(r, font=f) for r in rows) + 70
+    back = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+    ImageDraw.Draw(back).rounded_rectangle([W // 2 - box_w / 2, 690, W // 2 + box_w / 2, 690 + 90 * len(rows)], 30, fill=(8, 6, 12, 150))
+    frame.alpha_composite(back)
+    d = ImageDraw.Draw(frame)
     for i, r in enumerate(rows):
         d.text((W // 2, 735 + i * 90), r, font=f, fill=(255, 255, 255), stroke_width=9, stroke_fill=INK, anchor="mm")
     d.rounded_rectangle([W // 2 - 110, 630, W // 2 + 110, 680], 25, fill=CAST[ln["chi"]]["colore"], outline=INK, width=5)

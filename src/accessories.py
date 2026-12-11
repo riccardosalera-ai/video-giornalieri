@@ -162,7 +162,7 @@ def papillon(p, a):
 
 
 def medaglia(p, a):
-    cx, y, w = a["collo"]
+    cx, y, w = a.get("medaglia", a["collo"])
     p.poly([(cx - 40, y - 20), (cx - 10, y - 20), (cx + 10, y + 60), (cx - 20, y + 60)], (60, 120, 230, 255), lw=4)
     p.poly([(cx + 40, y - 20), (cx + 10, y - 20), (cx - 10, y + 60), (cx + 20, y + 60)], (230, 60, 70, 255), lw=4)
     p.ell([cx - 38, y + 50, cx + 38, y + 126], (255, 205, 50, 255))

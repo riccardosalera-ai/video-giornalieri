@@ -163,7 +163,7 @@ def mustache():
     return _down(img)
 
 
-GINO_ANCHORS = {"testa": (260, 92, 340), "occhi": GINO_EYES, "raggio": 50, "collo": (260, 418, 300)}
+GINO_ANCHORS = {"testa": (260, 92, 340), "occhi": GINO_EYES, "raggio": 50, "collo": (260, 418, 300), "medaglia": (330, 250, 0)}
 
 
 def sleepy_lids(w, h, centers, r, color):
@@ -272,7 +272,7 @@ def lia_parts(accessori=()):
 # --------------------------------------------------------------------------
 TINA_W, TINA_H = 420, 520
 TINA_EYES = [(170, 300), (250, 300)]
-TINA_ANCHORS = {"testa": (210, 175, 300), "occhi": TINA_EYES, "raggio": 34, "collo": (210, 190, 280)}
+TINA_ANCHORS = {"testa": (210, 175, 300), "occhi": TINA_EYES, "raggio": 34, "collo": (210, 190, 280), "medaglia": (115, 365, 0)}
 
 
 def tina_body():
@@ -309,7 +309,8 @@ def tina_parts(accessori=()):
 
 
 def _shift(a):
-    return {"testa": (a["testa"][0], a["testa"][1] + PAD, a["testa"][2]),
+    extra = {"medaglia": (a["medaglia"][0], a["medaglia"][1] + PAD, 0)} if "medaglia" in a else {}
+    return {**extra, "testa": (a["testa"][0], a["testa"][1] + PAD, a["testa"][2]),
             "occhi": [(x, y + PAD) for x, y in a["occhi"]], "raggio": a["raggio"],
             "collo": (a["collo"][0], a["collo"][1] + PAD, a["collo"][2])}
 
