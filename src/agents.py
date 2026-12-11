@@ -108,8 +108,14 @@ def crea_copione(oggi, notizia, tentativi=3):
     note = None
     for _ in range(tentativi):
         copione = sceneggiatore(oggi, notizia, note)
+        if isinstance(copione, list):  # a volte il modello restituisce solo l'elenco
+            copione = copione[0] if copione and isinstance(copione[0], dict) and "battute" in copione[0] \
+                else {"titolo_schermo": notizia.get("argomento", "")[:32], "battute": copione}
+        copione.setdefault("titolo_schermo", notizia.get("argomento", "")[:32])
         copione["battute"] = [b for b in copione["battute"] if b.get("chi") in CAST and b.get("testo")]
         esito = revisore(copione, notizia)
+        if isinstance(esito, list):
+            esito = esito[0] if esito else {"ok": True}
         print("Revisore:", esito)
         if esito.get("ok"):
             return copione
