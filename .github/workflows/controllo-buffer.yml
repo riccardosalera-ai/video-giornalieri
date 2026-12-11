@@ -2,6 +2,9 @@ name: Controllo Buffer
 
 on:
   workflow_dispatch:
+  push:   # PROVA TEMPORANEA
+    branches: [nuovo-stile]
+    paths: [.github/workflows/controllo-buffer.yml]
 
 permissions:
   contents: read
