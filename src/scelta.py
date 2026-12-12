@@ -40,6 +40,11 @@ def chiudi_vecchie():
         _req("PATCH", f"/issues/{i['number']}", json={"state": "closed", "state_reason": "not_planned"})
 
 
+def gia_inviate(oggi_txt):
+    titolo = f"Argomenti del {oggi_txt}:"
+    return any(i["title"].startswith(titolo) for i in _req("GET", f"/issues?state=all&labels={ETICHETTA}&per_page=10"))
+
+
 def apri_proposte(oggi_txt, proposte):
     _assicura_etichetta()
     chiudi_vecchie()

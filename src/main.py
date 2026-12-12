@@ -128,6 +128,10 @@ def main():
 def main_proposte():
     import agents, scelta
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    oggi_txt = f"{oggi.day} {agents.MESI[oggi.month - 1]}"
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and scelta.gia_inviate(oggi_txt):
+        print("Proposte di oggi gia' inviate: niente da fare")
+        return
     lista = agents.proposte(oggi, carica_storico())
     print("Proposte:", json.dumps(lista, ensure_ascii=False, indent=1))
     scelta.apri_proposte(f"{oggi.day} {agents.MESI[oggi.month - 1]}", lista)
