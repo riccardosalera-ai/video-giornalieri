@@ -103,6 +103,9 @@ def main():
     if args.issue:
         import scelta
         issue, lista = scelta.leggi_issue(args.issue)
+        if issue.get("state") == "closed":  # video di oggi gia' fatto (es. due risposte di fila)
+            print("Proposte gia' chiuse: il video di oggi e' gia' stato fatto")
+            return
         numero, libero = scelta.interpreta(os.environ.get("COMMENTO", ""))
         if numero and numero <= len(lista):
             scelta_notizia = lista[numero - 1]
