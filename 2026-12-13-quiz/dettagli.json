@@ -3,8 +3,8 @@
   "formato": "quiz",
   "copione": {
     "formato": "quiz",
-    "titolo_schermo": "Super poteri animali",
-    "ambientazione": "laboratorio",
+    "titolo_schermo": "Curiosità animali",
+    "ambientazione": "studio_tv",
     "battute": [
       {
         "chi": "DADO",
@@ -13,12 +13,12 @@
       {
         "chi": "DADO",
         "mostra_quiz": true,
-        "testo": "Quale animale ha lepapille gustative sulle zampe?"
+        "testo": "Per quanto tempo può dormire un ghiro senza svegliarsi?"
       },
       {
         "chi": "DADO",
         "mostra_quiz": true,
-        "testo": "A: La mosca. B: Il gatto. Oppure C: Il polpo?"
+        "testo": "A: Fino a 3 mesi. B: Fino a 6 mesi. Oppure C: Fino a 9 mesi?"
       },
       {
         "chi": "DADO",
@@ -26,21 +26,21 @@
       }
     ],
     "quiz": {
-      "titolo_schermo": "Super poteri animali",
-      "domanda": "Quale animale ha lepapille gustative sulle zampe?",
+      "titolo_schermo": "Curiosità animali",
+      "domanda": "Per quanto tempo può dormire un ghiro senza svegliarsi?",
       "opzioni": [
-        "La mosca",
-        "Il gatto",
-        "Il polpo"
+        "Fino a 3 mesi",
+        "Fino a 6 mesi",
+        "Fino a 9 mesi"
       ],
-      "giusta": "A",
-      "spiegazione": "Sì, le mosche camminano sul cibo per sentirne il sapore con le zampe!"
+      "giusta": "B",
+      "spiegazione": "Il ghiro va in letargo e può dormire beato per circa sei mesi all'anno!"
     },
     "quiz_ieri": null
   },
   "testi": {
-    "titolo_youtube": "Sai quale animale ha le papille gustative sulle zampe? 🐾 #shorts",
-    "didascalia": "Scrivi A, B o C nei commenti e torna domani per scoprire la soluzione! Video animato creato con l'aiuto dell'IA. #Quiz #Curiosità #Animali #Indovinello #Cartoon"
+    "titolo_youtube": "Il quiz del giorno con Dado: quanto dorme un ghiro? #shorts",
+    "didascalia": "Quanto a lungo può dormire un ghiro senza mai svegliarsi? Scrivi A, B o C nei commenti e torna domani per scoprire se hai indovinato! Video animato creato con l'aiuto dell'IA. #animali #natura #curiosità #quiz #dormire #ghiro"
   },
-  "durata": 27.63008333333333
+  "durata": 30.22008333333333
 }
