@@ -135,5 +135,15 @@
       "instagram": "6b1e815ecc218f1d979e5b75",
       "playlist": "non aggiunto (Chiave YouTube non valida: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n})"
     }
+  },
+  {
+    "data": "2026-12-13",
+    "formato": "quiz",
+    "argomento": "Per quanto tempo può dormire un ghiro senza svegliarsi?",
+    "tipo": null,
+    "ambientazione": "studio_tv",
+    "titolo": "Il quiz del giorno con Dado: quanto dorme un ghiro? #shorts",
+    "modalita": "pubblica",
+    "buffer": "pubblicato (voce recuperata a mano)"
   }
 ]

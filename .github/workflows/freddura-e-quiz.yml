@@ -78,7 +78,4 @@ jobs:
         run: |
           git config user.name "video-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          git diff --cached --quiet && exit 0
-          git commit -m "Storico: video del $(date +%F)"
-          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
+          python scripts/salva_storico.py

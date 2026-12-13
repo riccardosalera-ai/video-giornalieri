@@ -1,0 +1,13 @@
+{
+  "titolo_schermo": "Curiosità animali",
+  "domanda": "Per quanto tempo può dormire un ghiro senza svegliarsi?",
+  "opzioni": [
+    "Fino a 3 mesi",
+    "Fino a 6 mesi",
+    "Fino a 9 mesi"
+  ],
+  "giusta": "B",
+  "spiegazione": "Il ghiro va in letargo e può dormire beato per circa sei mesi all'anno!",
+  "data": "2026-12-13",
+  "precedente": null
+}
