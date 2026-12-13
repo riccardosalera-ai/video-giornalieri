@@ -30,7 +30,8 @@ def _api(metodo, path, token, **kw):
     return r.json()
 
 
-def playlist(token):
+def playlist(token, nome=None):
+    nome = nome or NOME
     pagina = None
     while True:
         p = {"part": "snippet", "mine": "true", "maxResults": 50}
@@ -38,16 +39,16 @@ def playlist(token):
             p["pageToken"] = pagina
         r = _api("GET", "playlists", token, params=p)
         for pl in r.get("items", []):
-            if pl["snippet"]["title"].strip().lower() == NOME.lower():
+            if pl["snippet"]["title"].strip().lower() == nome.lower():
                 return pl["id"]
         pagina = r.get("nextPageToken")
         if not pagina:
             break
     r = _api("POST", "playlists", token, params={"part": "snippet,status"}, json={
-        "snippet": {"title": NOME, "description": "Ogni giorno una notizia positiva raccontata da Gino la moka e Lia il cactus.",
+        "snippet": {"title": nome, "description": "Ogni giorno un nuovo video animato: notizie positive, freddure e quiz.",
                     "defaultLanguage": "it"},
         "status": {"privacyStatus": "public"}})
-    print("Playlist creata:", NOME)
+    print("Playlist creata:", nome)
     time.sleep(10)
     return r["id"]
 
@@ -71,9 +72,9 @@ def trova_video(token, titolo, attesa=900):
         time.sleep(60)
 
 
-def aggiungi(titolo, attesa=900):
+def aggiungi(titolo, attesa=900, nome=None):
     token = _token()
-    pl = playlist(token)
+    pl = playlist(token, nome)
     vid = trova_video(token, titolo, attesa)
     if not vid:
         raise RuntimeError(f"Video \"{titolo}\" non trovato sul canale")
@@ -84,5 +85,5 @@ def aggiungi(titolo, attesa=900):
     if not gia:
         _api("POST", "playlistItems", token, params={"part": "snippet"},
              json={"snippet": {"playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": vid}}})
-    print(f"Video aggiunto alla playlist {NOME}: https://youtu.be/{vid}")
+    print(f"Video aggiunto alla playlist {nome or NOME}: https://youtu.be/{vid}")
     return f"https://www.youtube.com/playlist?list={pl}"

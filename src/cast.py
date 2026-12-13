@@ -40,4 +40,26 @@ CAST = {
             "Al massimo 2 battute, brevi e frizzanti."
         ),
     },
+    # ---- personaggi degli altri formati (non compaiono nella notizia)
+    "LAMPO": {
+        "parts": puppets.lampo_parts,
+        "formato": "freddura",
+        "colore": (255, 214, 80),
+        "voce": "Puck",
+        "stile_voce": "voce maschile giovane da comico di cabaret: brillante, ammiccante, con i tempi comici giusti",
+        "descrizione": "Lampo e' una lampadina comica: racconta la freddura del giorno e si accende quando arriva la battuta.",
+    },
+    "DADO": {
+        "parts": puppets.dado_parts,
+        "formato": "quiz",
+        "colore": (240, 240, 235),
+        "voce": "Fenrir",
+        "stile_voce": "voce maschile da presentatore di quiz televisivo: allegra, coinvolgente, con un pizzico di suspense",
+        "descrizione": "Dado e' un dado col papillon, presentatore del quiz del giorno.",
+    },
 }
+
+
+def del_formato(formato):
+    return {k: v for k, v in CAST.items() if v.get("formato", "notizia") == formato}
+

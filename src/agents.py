@@ -23,7 +23,8 @@ def titoli_del_giorno(per_feed=12):
         except Exception as e:
             print(f"Feed {nome} non disponibile: {e}")
     return "\n".join(out)
-from cast import CAST
+from cast import del_formato
+CAST = del_formato("notizia")
 import scenes
 import accessories
 
@@ -209,3 +210,81 @@ def crea_copione(oggi, notizia, tentativi=3):
     except Exception as e:
         print("Regista non disponibile:", e)
     return copione
+
+
+# ======================================================================
+# Altri formati: la freddura del giorno (Lampo) e il quiz del giorno (Dado)
+# ======================================================================
+def freddura(oggi, storico):
+    gia = [s.get("argomento", "") for s in storico if s.get("formato") == "freddura"][-80:]
+    prompt = (
+        f"Oggi e' {data_it(oggi)}. Sei Lampo, una lampadina comica di un cartone animato italiano per adulti. "
+        "Scrivi LA FREDDURA DEL GIORNO: una battuta breve, pulita e intelligente, di quelle che fanno sorridere e "
+        "sbuffare insieme (gioco di parole, doppio senso innocente, 'qual e' il colmo per...', 'sai perche'...'). "
+        "Deve funzionare letta ad alta voce in italiano. Se c'e' una ricorrenza o una stagione adatta (dicembre, "
+        "Natale, freddo) puoi usarla. Mai volgare, mai offensiva verso persone o gruppi, niente politica. "
+        f"Freddure gia' usate, da NON ripetere: {json.dumps(gia, ensure_ascii=False)}.\n"
+        "Rispondi SOLO con JSON: {\"titolo_schermo\": \"max 28 caratteri, incuriosisce senza svelare\", "
+        "\"domanda\": \"la preparazione della battuta, una frase\", \"risposta\": \"la battuta finale, breve\"}"
+    )
+    r = gemini.generate(prompt, json_out=True, temperature=1.0)
+    r = r[0] if isinstance(r, list) else r
+    copione = {
+        "formato": "freddura", "titolo_schermo": r["titolo_schermo"][:32], "ambientazione": "palco",
+        "battute": [
+            {"chi": "LAMPO", "testo": r["domanda"]},
+            {"chi": "LAMPO", "testo": r["risposta"], "pausa_prima": 1.4, "battuta_finale": True},
+        ],
+    }
+    return {"argomento": f"{r['domanda']} {r['risposta']}"}, copione
+
+
+def quiz(oggi, storico, ieri=None):
+    gia = [s.get("argomento", "") for s in storico if s.get("formato") == "quiz"][-80:]
+    prompt = (
+        f"Oggi e' {data_it(oggi)}. Prepara IL QUIZ DEL GIORNO per un cartone animato social italiano: una domanda di "
+        "cultura generale curiosa e divertente (animali, cibo, geografia, scienza, storia, lingua italiana, record), "
+        "con 3 risposte possibili di cui UNA SOLA giusta e certa. Le risposte sbagliate devono essere plausibili, cosi' "
+        "le persone discutono nei commenti. Domanda breve (max 90 caratteri), risposte brevissime (max 28 caratteri). "
+        "Niente politica, religione o temi tristi. "
+        f"Domande gia' fatte, da NON ripetere: {json.dumps(gia, ensure_ascii=False)}.\n"
+        "Rispondi SOLO con JSON: {\"titolo_schermo\": \"max 28 caratteri\", \"domanda\": \"...\", "
+        "\"opzioni\": [\"risposta A\", \"risposta B\", \"risposta C\"], \"giusta\": \"A\" o \"B\" o \"C\", "
+        "\"spiegazione\": \"una frase simpatica che spiega la risposta giusta\"}"
+    )
+    q = gemini.generate(prompt, json_out=True, temperature=0.9)
+    q = q[0] if isinstance(q, list) else q
+    q["opzioni"] = [str(o) for o in q["opzioni"]][:3]
+    q["giusta"] = str(q.get("giusta", "A")).strip().upper()[:1]
+    battute = []
+    if ieri:
+        idx = "ABC".index(ieri["giusta"])
+        battute.append({"chi": "DADO", "mostra_soluzione": True,
+                        "testo": f"Ieri vi ho chiesto: {ieri['domanda']} La risposta giusta era la {ieri['giusta']}: "
+                                 f"{ieri['opzioni'][idx]}! {ieri.get('spiegazione', '')}".strip()})
+        battute.append({"chi": "DADO", "testo": "E ora, il quiz di oggi!"})
+    else:
+        battute.append({"chi": "DADO", "testo": "Benvenuti al quiz del giorno! Pronti?"})
+    battute.append({"chi": "DADO", "mostra_quiz": True, "testo": q["domanda"]})
+    battute.append({"chi": "DADO", "mostra_quiz": True,
+                    "testo": f"A: {q['opzioni'][0]}. B: {q['opzioni'][1]}. Oppure C: {q['opzioni'][2]}?"})
+    battute.append({"chi": "DADO", "testo": "Scrivete A, B o C nei commenti e seguiteci: domani vi svelo la soluzione! Tempo!"})
+    copione = {"formato": "quiz", "titolo_schermo": q["titolo_schermo"][:32], "ambientazione": "scuola",
+               "battute": battute, "quiz": q, "quiz_ieri": ieri}
+    return {"argomento": q["domanda"], "quiz": q}, copione
+
+
+def social_formato(oggi, formato, copione):
+    if formato == "freddura":
+        b = copione["battute"]
+        prompt = (f"Video cartoon 'La freddura del giorno' con Lampo la lampadina. Battuta: {b[0]['testo']} / {b[1]['testo']}\n"
+                  "Scrivi titolo e didascalia senza svelare la battuta. Invita a taggare un amico. ")
+    else:
+        q = copione["quiz"]
+        prompt = (f"Video cartoon 'Il quiz del giorno' con Dado. Domanda: {q['domanda']} Opzioni: {q['opzioni']}\n"
+                  "Scrivi titolo e didascalia SENZA svelare la risposta; invita a scrivere A, B o C nei commenti e a tornare domani per la soluzione. ")
+    prompt += ("Italiano corretto con tutti gli accenti; aggiungi alla didascalia 'Video animato creato con l'aiuto dell'IA.'\n"
+               'Rispondi SOLO con JSON: {"titolo_youtube": "max 90 caratteri, con #shorts alla fine", '
+               '"didascalia": "1-2 frasi + 4-6 hashtag pertinenti"}')
+    r = gemini.generate(prompt, json_out=True, temperature=0.7)
+    return r[0] if isinstance(r, list) else r

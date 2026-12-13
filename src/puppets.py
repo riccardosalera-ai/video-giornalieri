@@ -308,6 +308,130 @@ def tina_parts(accessori=()):
     return parts
 
 
+# --------------------------------------------------------------------------
+# LAMPO: lampadina comica, racconta la freddura del giorno (si accende alla battuta)
+# --------------------------------------------------------------------------
+LAMPO_W, LAMPO_H = 480, 800
+LAMPO_EYES = [(190, 250), (290, 250)]
+LAMPO_ANCHORS = {"testa": (240, 70, 300), "occhi": LAMPO_EYES, "raggio": 46, "collo": (240, 560, 200), "medaglia": (240, 600, 0)}
+
+
+def lampo_body(acceso=False):
+    import math
+    img = _canvas(LAMPO_W, LAMPO_H)
+    d = ImageDraw.Draw(img)
+    vetro = (255, 236, 120, 255) if acceso else (255, 224, 96, 255)
+    if acceso:  # alone di luce
+        halo = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        hd = ImageDraw.Draw(halo)
+        for k in range(8, 0, -1):
+            r = 196 + k * 5
+            hd.ellipse(_s([240 - r, 230 - r, 240 + r, 230 + r]), fill=(255, 240, 150, 12))
+        for ang in range(0, 360, 30):
+            a = math.radians(ang)
+            hd.line(_s([240 + 208 * math.cos(a), 230 + 208 * math.sin(a), 240 + 236 * math.cos(a), 230 + 236 * math.sin(a)]),
+                    fill=(255, 215, 60, 255), width=12 * SS)
+        img.alpha_composite(halo)
+    # gambe e scarpe
+    for x in (190, 290):
+        d.line(_s([(x, 660), (x, 735)]), fill=OUT, width=14 * SS)
+        d.rounded_rectangle(_s([x - 52, 722, x + 48, 760]), radius=18 * SS, fill=(60, 120, 230, 255), outline=OUT, width=LW * SS)
+    # attacco a vite
+    for i, y in enumerate(range(530, 650, 30)):
+        _rrect(d, [160 + i * 4, y, 320 - i * 4, y + 34], 14, (170, 175, 190, 255) if i % 2 else (205, 210, 222, 255), lw=7)
+    _ell(d, [200, 638, 280, 680], (60, 60, 70, 255), lw=7)
+    # vetro: testa tonda + collo
+    _poly(d, [(150, 360), (330, 360), (305, 535), (175, 535)], vetro)
+    _ell(d, [45, 30, 435, 430], vetro)
+    d.polygon(_s([(160, 350), (320, 350), (300, 520), (180, 520)]), fill=vetro)
+    d.ellipse(_s([95, 80, 170, 200]), fill=(255, 250, 215, 255))  # riflesso
+    # filamento a ricciolo, come un ciuffo
+    d.arc(_s([200, 60, 250, 110]), 180, 360, fill=(200, 120, 30, 255), width=6 * SS)
+    d.arc(_s([240, 60, 290, 110]), 180, 360, fill=(200, 120, 30, 255), width=6 * SS)
+    # braccia con guanti, una tiene il microfono
+    d.line(_s([(110, 380), (55, 450), (70, 500)]), fill=OUT, width=14 * SS, joint="curve")
+    _ell(d, [40, 480, 100, 540], (255, 255, 255, 255), lw=7)
+    d.line(_s([(370, 380), (425, 440), (420, 470)]), fill=OUT, width=14 * SS, joint="curve")
+    d.line(_s([(420, 470), (440, 400)]), fill=OUT, width=10 * SS)
+    _ell(d, [415, 350, 470, 410], (60, 60, 70, 255), lw=6)
+    _ell(d, [390, 445, 450, 505], (255, 255, 255, 255), lw=7)
+    for cx in (150, 330):
+        d.ellipse(_s([cx - 32, 300, cx + 32, 334]), fill=(255, 140, 120, 150))
+    return _down(img)
+
+
+def lampo_parts(accessori=(), acceso=False):
+    import accessories
+    parts = {"body": lampo_body(acceso)}
+    parts["eyes_open"] = eyes(LAMPO_W, LAMPO_H, LAMPO_EYES, 46, look=(0.1, 0), brow="happy")
+    parts["eyes_closed"] = eyes(LAMPO_W, LAMPO_H, LAMPO_EYES, 46, closed=True, brow="happy")
+    parts["lids"] = None
+    for k, o in (("m0", 0.0), ("m1", 0.5), ("m2", 1.0)):
+        parts[k] = mouth(LAMPO_W, LAMPO_H, 240, 335, 95, o, smile=0.9)
+    parts["acc"] = accessories.layer(accessori, LAMPO_W, LAMPO_H + PAD, _shift(LAMPO_ANCHORS))
+    return parts
+
+
+# --------------------------------------------------------------------------
+# DADO: presentatore del quiz del giorno
+# --------------------------------------------------------------------------
+DADO_W, DADO_H = 520, 780
+DADO_EYES = [(205, 330), (315, 330)]
+DADO_ANCHORS = {"testa": (240, 120, 330), "occhi": DADO_EYES, "raggio": 46, "collo": (250, 545, 260), "medaglia": (330, 470, 0)}
+
+
+def dado_body():
+    img = _canvas(DADO_W, DADO_H)
+    d = ImageDraw.Draw(img)
+    white, top, side, red = (252, 250, 245, 255), (235, 232, 225, 255), (205, 200, 195, 255), (225, 50, 60, 255)
+    # gambe e scarpe
+    for x in (200, 300):
+        d.line(_s([(x, 600), (x, 720)]), fill=OUT, width=14 * SS)
+        d.rounded_rectangle(_s([x - 50, 708, x + 50, 748]), radius=18 * SS, fill=(40, 40, 50, 255), outline=OUT, width=LW * SS)
+    # cubo: lato, sopra, fronte
+    _poly(d, [(420, 200), (480, 140), (480, 520), (420, 590)], side)
+    _poly(d, [(80, 200), (140, 140), (480, 140), (420, 200)], top)
+    _rrect(d, [70, 190, 430, 600], 50, white)
+    for x, y in [(190, 160), (280, 170), (370, 160)]:          # puntini sopra
+        d.ellipse(_s([x - 14, y - 8, x + 14, y + 8]), fill=red)
+    for x, y in [(450, 260), (450, 470)]:                      # puntini di lato
+        d.ellipse(_s([x - 10, y - 18, x + 10, y + 18]), fill=red)
+    d.ellipse(_s([110, 225, 140, 255]), fill=red)               # un puntino in fronte, come un neo
+    # papillon
+    _poly(d, [(250, 600), (190, 570), (190, 640)], red, lw=7)
+    _poly(d, [(250, 600), (310, 570), (310, 640)], red, lw=7)
+    _ell(d, [232, 585, 268, 618], (180, 30, 40, 255), lw=6)
+    # braccia: una tiene il cartellino del quiz
+    d.line(_s([(75, 430), (25, 480), (40, 530)]), fill=OUT, width=14 * SS, joint="curve")
+    _rrect(d, [-5, 380, 70, 480], 10, (70, 120, 235, 255), lw=6)
+    d.text((18 * SS, 395 * SS), "?", fill=(255, 255, 255, 255), font=_font(70 * SS))
+    _ell(d, [10, 505, 70, 565], (255, 255, 255, 255), lw=7)
+    d.line(_s([(430, 430), (490, 380), (485, 330)]), fill=OUT, width=14 * SS, joint="curve")
+    _ell(d, [455, 280, 517, 342], (255, 255, 255, 255), lw=7)
+    for cx in (155, 365):
+        d.ellipse(_s([cx - 30, 415, cx + 30, 448]), fill=(255, 120, 140, 150))
+    return _down(img)
+
+
+def _font(size):
+    import os
+    from PIL import ImageFont
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets/fonts/Inter-ExtraBold.otf")
+    return ImageFont.truetype(p, size)
+
+
+def dado_parts(accessori=()):
+    import accessories
+    parts = {"body": dado_body()}
+    parts["eyes_open"] = eyes(DADO_W, DADO_H, DADO_EYES, 46, look=(0, 0.1), brow="happy")
+    parts["eyes_closed"] = eyes(DADO_W, DADO_H, DADO_EYES, 46, closed=True, brow="happy")
+    parts["lids"] = None
+    for k, o in (("m0", 0.0), ("m1", 0.5), ("m2", 1.0)):
+        parts[k] = mouth(DADO_W, DADO_H, 260, 470, 105, o, smile=0.9)
+    parts["acc"] = accessories.layer(accessori, DADO_W, DADO_H + PAD, _shift(DADO_ANCHORS))
+    return parts
+
+
 def _shift(a):
     extra = {"medaglia": (a["medaglia"][0], a["medaglia"][1] + PAD, 0)} if "medaglia" in a else {}
     return {**extra, "testa": (a["testa"][0], a["testa"][1] + PAD, a["testa"][2]),

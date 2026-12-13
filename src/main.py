@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--proposte", action="store_true")
     ap.add_argument("--issue", type=int)
+    ap.add_argument("--formato", choices=["notizia", "freddura", "quiz"], default="notizia")
     ap.add_argument("--playlist", help="aggiunge alla playlist il video YouTube con questo titolo ('ultimo' = l'ultimo pubblicato)")
     args = ap.parse_args()
 
@@ -125,7 +126,75 @@ def main():
                             "Puoi riprovare rispondendo di nuovo con il numero.")
             raise
         return
+    if args.formato != "notizia":
+        return crea_formato(args)
     crea_video(args, None)
+
+
+QUIZ = os.path.join(ROOT, "data/quiz.json")
+
+
+def crea_formato(args):
+    """La freddura del giorno (Lampo) o il quiz del giorno (Dado)."""
+    import agents, scenes
+    oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    storico = carica_storico()
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
+            s.get("data") == oggi.isoformat() and s.get("formato") == args.formato and s.get("modalita") != "nessuna"
+            for s in storico):
+        print(f"{args.formato} di oggi gia' fatto: niente da fare")
+        return
+    out_dir = os.path.join(ROOT, "output", f"{oggi.isoformat()}-{args.formato}")
+    os.makedirs(out_dir, exist_ok=True)
+    video = os.path.join(out_dir, f"{args.formato}-{oggi.isoformat()}.mp4")
+    date_label = f"{oggi.day} {agents.MESI[oggi.month - 1]}"
+    if args.formato == "freddura":
+        notizia, copione = agents.freddura(oggi, storico)
+    else:
+        ieri = json.load(open(QUIZ, encoding="utf-8")) if os.path.exists(QUIZ) else None
+        if ieri and ieri.get("data") == oggi.isoformat():
+            ieri = ieri.get("precedente")  # rifacendo il quiz di oggi, la soluzione resta quella di ieri
+        notizia, copione = agents.quiz(oggi, storico, ieri)
+    copione["ambientazione"] = scenes.scena_del_giorno(args.formato, oggi)
+    print("Copione:", json.dumps(copione, ensure_ascii=False, indent=1))
+    voci = crea_voci(copione["battute"], out_dir)
+    testi = agents.social_formato(oggi, args.formato, copione)
+    durata = render.render(copione, voci, date_label, video, tmpdir=out_dir)
+    json.dump({"data": oggi.isoformat(), "formato": args.formato, "copione": copione, "testi": testi, "durata": durata},
+              open(os.path.join(out_dir, "dettagli.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    if BORBOTTIO and args.modalita != "nessuna":
+        print("Voci gratuite finite: il video non viene pubblicato")
+        args.modalita = "nessuna"
+    esiti = None
+    if args.modalita != "nessuna":
+        import buffer_api
+        esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"))
+        if args.modalita == "pubblica" and not str(esiti.get("youtube", "ERRORE")).startswith("ERRORE"):
+            import youtube_playlist
+            if youtube_playlist.configurato():
+                nome = {"freddura": "Lampo: la freddura del giorno", "quiz": "Dado: il quiz del giorno"}[args.formato]
+                try:
+                    esiti["playlist"] = youtube_playlist.aggiungi(testi["titolo_youtube"], nome=nome)
+                except Exception as e:
+                    esiti["playlist"] = f"non aggiunto ({e})"
+    if args.formato == "quiz" and args.modalita != "nessuna":
+        prima = json.load(open(QUIZ, encoding="utf-8")) if os.path.exists(QUIZ) else None
+        json.dump({**copione["quiz"], "data": oggi.isoformat(),
+                   "precedente": prima if prima and prima.get("data") != oggi.isoformat() else (prima or {}).get("precedente")},
+                  open(QUIZ, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    storico = carica_storico()
+    storico.append({"data": oggi.isoformat(), "formato": args.formato, "argomento": notizia.get("argomento"),
+                    "titolo": testi.get("titolo_youtube"), "modalita": args.modalita, "buffer": esiti})
+    salva_storico(storico)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"## {args.formato}: {copione['titolo_schermo']}\n\n**Titolo:** {testi['titolo_youtube']}\n\n")
+            for b in copione["battute"]:
+                f.write(f"- **{b['chi']}**: {b['testo']}\n")
+            f.write(f"\n**Durata:** {durata:.1f} s · **Modalità:** {args.modalita} · **Buffer:** {esiti}\n")
+    if esiti and any(str(v).startswith("ERRORE") for v in esiti.values()):
+        sys.exit(1)
 
 
 def main_proposte():
