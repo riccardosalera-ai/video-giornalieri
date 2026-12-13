@@ -146,19 +146,58 @@ def build_timeline(battute, voci, coda=0.0):
     return lines, audio, total
 
 
+def _bp(x, lo, hi):
+    """Filtro passa-banda semplice nel dominio delle frequenze."""
+    f = np.fft.rfft(x); fr = np.fft.rfftfreq(len(x), 1 / SR)
+    f[(fr < lo) | (fr > hi)] = 0
+    return np.fft.irfft(f, len(x)).astype(np.float32)
+
+
+def _snare(rng, vel=1.0, dur=0.18):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    corpo = np.sin(2 * np.pi * 185 * tt) * np.exp(-tt * 30)
+    cordiera = _bp(rng.standard_normal(n), 1500, 9000) * np.exp(-tt * 22)
+    return (vel * (0.5 * corpo + 0.9 * cordiera)).astype(np.float32)
+
+
+def _tom(f0, dur=0.35):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    f = f0 * (1 + 0.5 * np.exp(-tt * 25))  # l'intonazione scende dopo il colpo, come una pelle vera
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) * np.exp(-tt * 9) + 0.15 * np.sin(2 * ph) * np.exp(-tt * 14)).astype(np.float32)
+
+
+def _piatto(rng, dur=1.8):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    metallo = np.zeros(n)
+    for f in (3150, 3620, 4210, 4890, 5530, 6370, 7110, 8240):  # parziali inarmoniche
+        metallo += np.sign(np.sin(2 * np.pi * f * tt + rng.uniform(0, 6)))
+    sig = _bp(metallo * 0.15 + rng.standard_normal(n) * 0.6, 3000, 12000)
+    att = np.minimum(1, tt / 0.004)
+    return (sig * att * (0.75 * np.exp(-tt * 3.0) + 0.25 * np.exp(-tt * 0.9))).astype(np.float32)
+
+
+def sfx_rullo(dur):
+    """Rullo di tamburo che cresce: accompagna la suspense prima della battuta."""
+    rng = np.random.default_rng(3)
+    out = np.zeros(int((dur + 0.3) * SR), dtype=np.float32)
+    t = 0.0
+    while t < dur:
+        k = t / dur
+        sn = _snare(rng, 0.25 + 0.55 * k + rng.uniform(-0.05, 0.05), 0.12)
+        i = int(t * SR); out[i:i + len(sn)] += sn[:len(out) - i]
+        t += 0.055 + rng.uniform(-0.006, 0.006)
+    return out * 0.8
+
+
 def sfx_badumtss():
-    """Ba-dum-tss del cabaret, sintetizzato."""
-    out = np.zeros(int(1.4 * SR), dtype=np.float32)
-    for t0, f in ((0.0, 190), (0.16, 140)):
-        n = int(0.22 * SR); tt = np.arange(n) / SR
-        hit = np.sin(2 * np.pi * f * tt * (1 - 0.3 * tt)) * np.exp(-tt * 14)
-        i = int(t0 * SR); out[i:i + n] += 0.8 * hit
-    n = int(1.0 * SR); tt = np.arange(n) / SR
+    """Ba-dum-tss del cabaret: due colpi di tom e il piatto."""
     rng = np.random.default_rng(7)
-    cym = rng.standard_normal(n) * np.exp(-tt * 3.2)
-    cym = np.diff(cym, prepend=0)  # piu' brillante
-    i = int(0.34 * SR); out[i:i + n] += 0.35 * cym.astype(np.float32)
-    return out
+    out = np.zeros(int(2.2 * SR), dtype=np.float32)
+    colpi = [(0.0, _tom(150)), (0.0, _snare(rng, 0.5)), (0.17, _tom(105) * 1.1), (0.36, _piatto(rng) * 0.9), (0.36, _snare(rng, 0.7))]
+    for t0, sig in colpi:
+        i = int(t0 * SR); out[i:i + len(sig)] += sig[:len(out) - i]
+    return out / max(1e-6, float(np.abs(out).max())) * 0.9
 
 
 def sfx_tick(acuto=False):
@@ -304,10 +343,14 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
     CONTO = 5.0 if formato == "quiz" else 0.0
     lines, audio, total = build_timeline(copione["battute"], voci, coda=CONTO)
     # effetti: ba-dum-tss dopo la battuta finale, tic del conto alla rovescia
-    for ln in lines:
+    for j, ln in enumerate(lines):
         if ln.get("battuta_finale"):
             sfx = sfx_badumtss(); i = int((ln["end"] + 0.15) * SR)
-            audio[i:i + len(sfx)] += sfx[:len(audio) - i] * 0.7
+            audio[i:i + len(sfx)] += sfx[:len(audio) - i] * 0.75
+            if j > 0:  # rullo di tamburo durante la pausa di suspense
+                t0 = lines[j - 1]["end"] + 0.15
+                rl = sfx_rullo(max(0.5, ln["start"] - t0 - 0.2)); i = int(t0 * SR)
+                audio[i:i + len(rl)] += rl[:len(audio) - i] * 0.5
     if CONTO:
         t_conto = lines[-1]["end"] + 0.3
         for k in range(5):
@@ -412,6 +455,14 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
             d.text((860, 1150), str(n), font=ImageFont.truetype(FONT, int(sz * 0.8)), fill=INK, anchor="mm")
         if cur and qc is None:
             subtitle(frame, cur, t)
+        for j, ln in enumerate(lines):
+            if ln.get("battuta_finale") and j > 0 and lines[j - 1]["end"] + 0.2 < t < ln["start"]:
+                d = ImageDraw.Draw(frame)
+                d.rounded_rectangle([W // 2 - 170, 700, W // 2 + 170, 820], 60, fill=(255, 255, 255), outline=INK, width=8)
+                for k in range(3):
+                    on = int((t - lines[j - 1]["end"]) * 3) % 4 > k
+                    r = 22 if on else 14
+                    d.ellipse([W // 2 - 90 + k * 90 - r, 760 - r, W // 2 - 90 + k * 90 + r, 760 + r], fill=INK if on else (190, 190, 200))
         te = t - (total - OUTRO + 0.1)
         if te > 0:
             k = min(1.0, te / 0.35)

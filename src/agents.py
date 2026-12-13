@@ -252,7 +252,7 @@ def freddura(oggi, storico):
         "formato": "freddura", "titolo_schermo": str(giudizio.get("titolo_schermo") or "La freddura")[:32], "ambientazione": "palco",
         "battute": [
             {"chi": "LAMPO", "testo": r["domanda"]},
-            {"chi": "LAMPO", "testo": r["risposta"], "pausa_prima": 1.4, "battuta_finale": True},
+            {"chi": "LAMPO", "testo": r["risposta"], "pausa_prima": 3.2, "battuta_finale": True},
         ],
     }
     return {"argomento": f"{r['domanda']} {r['risposta']}"}, copione
