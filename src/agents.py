@@ -271,8 +271,25 @@ def quiz(oggi, storico, ieri=None):
         "\"opzioni\": [\"risposta A\", \"risposta B\", \"risposta C\"], \"giusta\": \"A\" o \"B\" o \"C\", "
         "\"spiegazione\": \"una frase simpatica che spiega la risposta giusta\"}"
     )
-    q = gemini.generate(prompt, json_out=True, temperature=0.9)
-    q = q[0] if isinstance(q, list) else q
+    q = None
+    for _ in range(3):
+        c = gemini.generate(prompt, json_out=True, temperature=0.9)
+        c = c[0] if isinstance(c, list) else c
+        verifica = gemini.generate(
+            "Controlla questa domanda di un quiz a risposta multipla. Deve avere UNA sola risposta giusta, certa e "
+            "verificabile; le altre devono essere sicuramente sbagliate (niente casi ambigui o 'anche questa e' vera'); "
+            "italiano corretto senza errori di battitura.\n"
+            f"{json.dumps(c, ensure_ascii=False)}\n"
+            'Rispondi SOLO con JSON: {"ok": true/false, "problema": "breve", "domanda_corretta": "la domanda con eventuali refusi corretti"}',
+            json_out=True, temperature=0.1)
+        verifica = verifica[0] if isinstance(verifica, list) else verifica
+        print("Verifica quiz:", verifica)
+        if verifica.get("ok"):
+            q = c
+            if verifica.get("domanda_corretta"):
+                q["domanda"] = verifica["domanda_corretta"]
+            break
+        q = q or c
     q["opzioni"] = [str(o) for o in q["opzioni"]][:3]
     q["giusta"] = str(q.get("giusta", "A")).strip().upper()[:1]
     battute = []

@@ -458,11 +458,11 @@ def render(copione, voci, date_label, out_path, tmpdir="/tmp"):
         for j, ln in enumerate(lines):
             if ln.get("battuta_finale") and j > 0 and lines[j - 1]["end"] + 0.2 < t < ln["start"]:
                 d = ImageDraw.Draw(frame)
-                d.rounded_rectangle([W // 2 - 170, 700, W // 2 + 170, 820], 60, fill=(255, 255, 255), outline=INK, width=8)
+                d.rounded_rectangle([W // 2 - 170, 520, W // 2 + 170, 640], 60, fill=(255, 255, 255), outline=INK, width=8)
                 for k in range(3):
                     on = int((t - lines[j - 1]["end"]) * 3) % 4 > k
                     r = 22 if on else 14
-                    d.ellipse([W // 2 - 90 + k * 90 - r, 760 - r, W // 2 - 90 + k * 90 + r, 760 + r], fill=INK if on else (190, 190, 200))
+                    d.ellipse([W // 2 - 90 + k * 90 - r, 580 - r, W // 2 - 90 + k * 90 + r, 580 + r], fill=INK if on else (190, 190, 200))
         te = t - (total - OUTRO + 0.1)
         if te > 0:
             k = min(1.0, te / 0.35)
