@@ -1,0 +1,46 @@
+{
+  "data": "2026-12-13",
+  "formato": "quiz",
+  "copione": {
+    "formato": "quiz",
+    "titolo_schermo": "IL QUIZ DEL GIORNO",
+    "ambientazione": "laboratorio",
+    "battute": [
+      {
+        "chi": "DADO",
+        "testo": "Benvenuti al quiz del giorno! Pronti?"
+      },
+      {
+        "chi": "DADO",
+        "mostra_quiz": true,
+        "testo": "Perché i fenicotteri sono rosa?"
+      },
+      {
+        "chi": "DADO",
+        "mostra_quiz": true,
+        "testo": "A: Per il freddo. B: Per quello che mangiano. Oppure C: Per mimetizzarsi?"
+      },
+      {
+        "chi": "DADO",
+        "testo": "Scrivete A, B o C nei commenti e seguiteci: domani vi svelo la soluzione! Tempo!"
+      }
+    ],
+    "quiz": {
+      "titolo_schermo": "IL QUIZ DEL GIORNO",
+      "domanda": "Perché i fenicotteri sono rosa?",
+      "opzioni": [
+        "Per il freddo",
+        "Per quello che mangiano",
+        "Per mimetizzarsi"
+      ],
+      "giusta": "B",
+      "spiegazione": "Mangiano gamberetti pieni di pigmenti rosa che tingono le loro piume!"
+    },
+    "quiz_ieri": null
+  },
+  "testi": {
+    "titolo_youtube": "Il quiz del giorno con Dado: perché i fenicotteri sono rosa? #shorts",
+    "didascalia": "Mettiti alla prova con Dado e scopri il mistero del colore dei fenicotteri! Scrivi A, B o C nei commenti e torna domani per la soluzione. #Quiz #Animali #Curiosità #Dado #Video animato creato con l'aiuto dell'IA."
+  },
+  "durata": 26.819999999999997
+}
