@@ -3,24 +3,24 @@
   "formato": "freddura",
   "copione": {
     "formato": "freddura",
-    "titolo_schermo": "Il corriere sotto le feste",
-    "ambientazione": "caffetteria",
+    "titolo_schermo": "Il termometro sbrocca",
+    "ambientazione": "inverno",
     "battute": [
       {
         "chi": "LAMPO",
-        "testo": "Qual è il colmo per un corriere a dicembre?"
+        "testo": "Cosa dice un termometro a un termosifone in inverno?"
       },
       {
         "chi": "LAMPO",
-        "testo": "Avere sempre troppa... posta in gioco!",
+        "testo": "Calmati, non montarti la testa che qui siamo sotto zero!",
         "pausa_prima": 3.2,
         "battuta_finale": true
       }
     ]
   },
   "testi": {
-    "titolo_youtube": "La freddura con Lampo la lampadina! #shorts",
-    "didascalia": "Riuscirà Lampo a consegnare tutto in tempo per le feste? Tagga un amico che adora le battute pessime! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Umorismo #Dicembre #Risate"
+    "titolo_youtube": "Il termometro e il termosifone gelido! 🥶 La freddura di Lampo #shorts",
+    "didascalia": "Lampo la lampadina torna con una freddura glaciale che vi farà morire dal ridere! Taggate un amico che ha bisogno di scaldarsi un po'. Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #CartoniAnimati #Ridi #Umorismo"
   },
-  "durata": 12.682250000000002
+  "durata": 15.198291666666668
 }
