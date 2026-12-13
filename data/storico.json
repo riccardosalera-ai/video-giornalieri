@@ -120,5 +120,20 @@
     "titolo": "La freddura con Lampo la lampadina! #shorts",
     "modalita": "nessuna",
     "buffer": null
+  },
+  {
+    "data": "2026-12-13",
+    "formato": "freddura",
+    "argomento": "Cosa dice un termometro a un termosifone in inverno? Calmati, non montarti la testa che qui siamo sotto zero!",
+    "tipo": "cosa_dice",
+    "ambientazione": "inverno",
+    "titolo": "Il termometro e il termosifone gelido! 🥶 La freddura di Lampo #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b1e8152cc218f1d979e5b6a",
+      "tiktok": "6b1e81544e5641fbccb9f519",
+      "instagram": "6b1e815ecc218f1d979e5b75",
+      "playlist": "non aggiunto (Chiave YouTube non valida: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n})"
+    }
   }
 ]
