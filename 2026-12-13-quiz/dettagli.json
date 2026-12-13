@@ -3,7 +3,7 @@
   "formato": "quiz",
   "copione": {
     "formato": "quiz",
-    "titolo_schermo": "IL QUIZ DEL GIORNO",
+    "titolo_schermo": "Super poteri animali",
     "ambientazione": "laboratorio",
     "battute": [
       {
@@ -13,12 +13,12 @@
       {
         "chi": "DADO",
         "mostra_quiz": true,
-        "testo": "Perché i fenicotteri sono rosa?"
+        "testo": "Quale animale ha lepapille gustative sulle zampe?"
       },
       {
         "chi": "DADO",
         "mostra_quiz": true,
-        "testo": "A: Per il freddo. B: Per quello che mangiano. Oppure C: Per mimetizzarsi?"
+        "testo": "A: La mosca. B: Il gatto. Oppure C: Il polpo?"
       },
       {
         "chi": "DADO",
@@ -26,21 +26,21 @@
       }
     ],
     "quiz": {
-      "titolo_schermo": "IL QUIZ DEL GIORNO",
-      "domanda": "Perché i fenicotteri sono rosa?",
+      "titolo_schermo": "Super poteri animali",
+      "domanda": "Quale animale ha lepapille gustative sulle zampe?",
       "opzioni": [
-        "Per il freddo",
-        "Per quello che mangiano",
-        "Per mimetizzarsi"
+        "La mosca",
+        "Il gatto",
+        "Il polpo"
       ],
-      "giusta": "B",
-      "spiegazione": "Mangiano gamberetti pieni di pigmenti rosa che tingono le loro piume!"
+      "giusta": "A",
+      "spiegazione": "Sì, le mosche camminano sul cibo per sentirne il sapore con le zampe!"
     },
     "quiz_ieri": null
   },
   "testi": {
-    "titolo_youtube": "Il quiz del giorno con Dado: perché i fenicotteri sono rosa? #shorts",
-    "didascalia": "Mettiti alla prova con Dado e scopri il mistero del colore dei fenicotteri! Scrivi A, B o C nei commenti e torna domani per la soluzione. #Quiz #Animali #Curiosità #Dado #Video animato creato con l'aiuto dell'IA."
+    "titolo_youtube": "Sai quale animale ha le papille gustative sulle zampe? 🐾 #shorts",
+    "didascalia": "Scrivi A, B o C nei commenti e torna domani per scoprire la soluzione! Video animato creato con l'aiuto dell'IA. #Quiz #Curiosità #Animali #Indovinello #Cartoon"
   },
-  "durata": 26.819999999999997
+  "durata": 27.63008333333333
 }
