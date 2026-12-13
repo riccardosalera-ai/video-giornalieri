@@ -92,12 +92,20 @@ jobs:
         if: always()
         run: |
           [ -d output ] || exit 0
-          mkdir -p /tmp/anteprima && cp -r output/* /tmp/anteprima/
-          cd /tmp/anteprima && git init -q -b anteprima
-          git config user.name "video-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Anteprima del run ${{ github.run_number }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" anteprima
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          for i in 1 2 3; do
+            rm -rf /tmp/anteprima
+            git clone -q --depth 1 -b anteprima "$url" /tmp/anteprima 2>/dev/null || (mkdir -p /tmp/anteprima && cd /tmp/anteprima && git init -q -b anteprima)
+            cp -r output/* /tmp/anteprima/
+            cd /tmp/anteprima
+            # tengo solo le ultime 12 cartelle per non appesantire il branch
+            ls -d */ 2>/dev/null | sort | head -n -12 | xargs -r rm -rf
+            git config user.name "video-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -q -m "Anteprima del run ${{ github.run_number }}" || true
+            git push -q "$url" HEAD:anteprima && break
+            cd - >/dev/null; sleep 5
+          done
 
       - name: Aggiorna lo storico degli argomenti
         if: success()
@@ -105,4 +113,6 @@ jobs:
           git config user.name "video-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/storico.json data/quiz.json 2>/dev/null || git add data/storico.json
-          git diff --cached --quiet || (git commit -m "Storico: video del $(date +%F)" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Storico: video del $(date +%F)"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done

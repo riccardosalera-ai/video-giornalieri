@@ -217,20 +217,39 @@ def crea_copione(oggi, notizia, tentativi=3):
 # ======================================================================
 def freddura(oggi, storico):
     gia = [s.get("argomento", "") for s in storico if s.get("formato") == "freddura"][-80:]
+    esempi = (
+        "- Qual e' il colmo per un elettricista? Non fare scintille con la fidanzata.\n"
+        "- Sai perche' il pomodoro non riesce a dormire? Perche' l'insalata... russa!\n"
+        "- Cosa fa un gallo in chiesa? Il canto gregoriano... anzi, il chicchirichiesa.\n"
+        "- Qual e' il colmo per un giardiniere? Avere un figlio che... non vale un fico secco.\n"
+        "- Sai cosa dice una matita a un'altra matita? Sei temperata!\n"
+    )
     prompt = (
-        f"Oggi e' {data_it(oggi)}. Sei Lampo, una lampadina comica di un cartone animato italiano per adulti. "
-        "Scrivi LA FREDDURA DEL GIORNO: una battuta breve, pulita e intelligente, di quelle che fanno sorridere e "
-        "sbuffare insieme (gioco di parole, doppio senso innocente, 'qual e' il colmo per...', 'sai perche'...'). "
-        "Deve funzionare letta ad alta voce in italiano. Se c'e' una ricorrenza o una stagione adatta (dicembre, "
-        "Natale, freddo) puoi usarla. Mai volgare, mai offensiva verso persone o gruppi, niente politica. "
+        f"Oggi e' {data_it(oggi)}. Sei un autore di freddure italiane. Esempi dello stile che cerchiamo:\n{esempi}\n"
+        "Scrivi 6 freddure NUOVE (non queste e non famose), brevi, a domanda e risposta, adatte a un pubblico adulto e "
+        "pulite. La risposta deve basarsi su un VERO doppio senso o gioco di parole in italiano (una parola che ha due "
+        "significati, o che suona come un'altra), che si capisce al volo ascoltandola. Niente battute che sono solo "
+        "frasi normali. Se c'e' una stagione o ricorrenza adatta (dicembre, Natale, freddo) puoi usarla in qualcuna. "
+        "Mai volgare, mai offensiva, niente politica. "
         f"Freddure gia' usate, da NON ripetere: {json.dumps(gia, ensure_ascii=False)}.\n"
-        "Rispondi SOLO con JSON: {\"titolo_schermo\": \"max 28 caratteri, incuriosisce senza svelare\", "
-        "\"domanda\": \"la preparazione della battuta, una frase\", \"risposta\": \"la battuta finale, breve\"}"
+        "Rispondi SOLO con JSON: {\"freddure\": [{\"domanda\": \"...\", \"risposta\": \"...\", "
+        "\"doppio_senso\": \"la parola e i suoi due significati\"}]}"
     )
     r = gemini.generate(prompt, json_out=True, temperature=1.0)
-    r = r[0] if isinstance(r, list) else r
+    cand = r.get("freddure", []) if isinstance(r, dict) else r
+    cand = [c for c in cand if isinstance(c, dict) and c.get("domanda") and c.get("risposta")]
+    giudizio = gemini.generate(
+        "Sei un comico italiano esperto e severo. Tra queste freddure scegli quella che fa piu' ridere (o sbuffare) "
+        "un italiano adulto: il doppio senso deve essere chiaro, la risposta corta e a sorpresa, in italiano corretto.\n"
+        f"{json.dumps(cand, ensure_ascii=False)}\n"
+        "Rispondi SOLO con JSON: {\"indice\": numero da 0, \"titolo_schermo\": \"max 28 caratteri, incuriosisce senza svelare la battuta\"}",
+        json_out=True, temperature=0.2)
+    giudizio = giudizio[0] if isinstance(giudizio, list) else giudizio
+    i = int(giudizio.get("indice", 0)) if str(giudizio.get("indice", "0")).isdigit() else 0
+    r = cand[min(i, len(cand) - 1)]
+    print("Freddure candidate:", json.dumps(cand, ensure_ascii=False, indent=1), "\nScelta:", i)
     copione = {
-        "formato": "freddura", "titolo_schermo": r["titolo_schermo"][:32], "ambientazione": "palco",
+        "formato": "freddura", "titolo_schermo": str(giudizio.get("titolo_schermo") or "La freddura")[:32], "ambientazione": "palco",
         "battute": [
             {"chi": "LAMPO", "testo": r["domanda"]},
             {"chi": "LAMPO", "testo": r["risposta"], "pausa_prima": 1.4, "battuta_finale": True},
