@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-13",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il dramma di Capodanno",
+    "ambientazione": "caffetteria",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Qual e' il colmo per un orologiaio la notte di Capodanno?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Avere i minuti... contati!",
+        "pausa_prima": 1.4,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il colmo dell'orologiaio a Capodanno! ⏰💥 #shorts",
+    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi: riuscite a indovinare il colmo per un orologiaio la notte di Capodanno? Tagga un amico che ama le battute e guarda la fine per scoprire la verità! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLampadina #Capodanno #Battute #Risi #VideoAnimati"
+  },
+  "durata": 10.19
+}
