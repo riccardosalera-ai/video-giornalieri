@@ -242,7 +242,7 @@ def freddura(oggi, storico):
         "Sei un comico italiano esperto e severo. Tra queste freddure scegli quella che fa piu' ridere (o sbuffare) "
         "un italiano adulto: il doppio senso deve essere chiaro, la risposta corta e a sorpresa, in italiano corretto.\n"
         f"{json.dumps(cand, ensure_ascii=False)}\n"
-        "Rispondi SOLO con JSON: {\"indice\": numero da 0, \"titolo_schermo\": \"max 28 caratteri, incuriosisce senza svelare la battuta\"}",
+        "Rispondi SOLO con JSON: {\"indice\": numero da 0, \"titolo_schermo\": \"max 28 caratteri, incuriosisce senza svelare la battuta e senza la parola freddura\"}",
         json_out=True, temperature=0.2)
     giudizio = giudizio[0] if isinstance(giudizio, list) else giudizio
     i = int(giudizio.get("indice", 0)) if str(giudizio.get("indice", "0")).isdigit() else 0
@@ -267,7 +267,7 @@ def quiz(oggi, storico, ieri=None):
         "le persone discutono nei commenti. Domanda breve (max 90 caratteri), risposte brevissime (max 28 caratteri). "
         "Niente politica, religione o temi tristi. "
         f"Domande gia' fatte, da NON ripetere: {json.dumps(gia, ensure_ascii=False)}.\n"
-        "Rispondi SOLO con JSON: {\"titolo_schermo\": \"max 28 caratteri\", \"domanda\": \"...\", "
+        "Rispondi SOLO con JSON: {\"titolo_schermo\": \"il tema della domanda, max 28 caratteri, senza la parola quiz\", \"domanda\": \"...\", "
         "\"opzioni\": [\"risposta A\", \"risposta B\", \"risposta C\"], \"giusta\": \"A\" o \"B\" o \"C\", "
         "\"spiegazione\": \"una frase simpatica che spiega la risposta giusta\"}"
     )
