@@ -3,24 +3,24 @@
   "formato": "freddura",
   "copione": {
     "formato": "freddura",
-    "titolo_schermo": "Il dramma di Capodanno",
+    "titolo_schermo": "Il corriere sotto le feste",
     "ambientazione": "caffetteria",
     "battute": [
       {
         "chi": "LAMPO",
-        "testo": "Qual e' il colmo per un orologiaio la notte di Capodanno?"
+        "testo": "Qual è il colmo per un corriere a dicembre?"
       },
       {
         "chi": "LAMPO",
-        "testo": "Avere i minuti... contati!",
-        "pausa_prima": 1.4,
+        "testo": "Avere sempre troppa... posta in gioco!",
+        "pausa_prima": 3.2,
         "battuta_finale": true
       }
     ]
   },
   "testi": {
-    "titolo_youtube": "Il colmo dell'orologiaio a Capodanno! ⏰💥 #shorts",
-    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi: riuscite a indovinare il colmo per un orologiaio la notte di Capodanno? Tagga un amico che ama le battute e guarda la fine per scoprire la verità! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLampadina #Capodanno #Battute #Risi #VideoAnimati"
+    "titolo_youtube": "La freddura con Lampo la lampadina! #shorts",
+    "didascalia": "Riuscirà Lampo a consegnare tutto in tempo per le feste? Tagga un amico che adora le battute pessime! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Umorismo #Dicembre #Risate"
   },
-  "durata": 10.19
+  "durata": 12.682250000000002
 }
