@@ -215,8 +215,24 @@ def crea_copione(oggi, notizia, tentativi=3):
 # ======================================================================
 # Altri formati: la freddura del giorno (Lampo) e il quiz del giorno (Dado)
 # ======================================================================
+TIPI_FREDDURA = {
+    "colmo": "Qual e' il colmo per un/una ...? (il classico colmo)",
+    "perche": "Sai perche' ...? (domanda su un comportamento buffo di un oggetto, animale o cibo)",
+    "cosa_fa": "Cosa fa un/una ... quando/in ...? (situazione assurda con gioco di parole)",
+    "cosa_dice": "Cosa dice un/una ... a un/una ...? (dialogo tra due oggetti, animali o cibi)",
+    "come_si_chiama": "Come si chiama un/una ... che ...? (la risposta e' un nome o una parola inventata con un gioco di parole)",
+    "differenza": "Qual e' la differenza tra ... e ...? (la risposta ribalta le parole)",
+    "scenetta": "Mini barzelletta di due righe: 'Un ... entra in un ...' oppure 'Dottore, dottore...', con battuta finale",
+    "incontro": "Si incontrano un/una ... e un/una ... (cosa si dicono?)",
+}
+
+
 def freddura(oggi, storico):
-    gia = [s.get("argomento", "") for s in storico if s.get("formato") == "freddura"][-80:]
+    usate = [s for s in storico if s.get("formato") == "freddura"]
+    gia = [s.get("argomento", "") for s in usate][-80:]
+    recenti = [s.get("tipo") for s in usate[-5:]]
+    liberi = [t for t in TIPI_FREDDURA if t not in recenti] or list(TIPI_FREDDURA)
+    tipo = liberi[oggi.toordinal() % len(liberi)]
     esempi = (
         "- Qual e' il colmo per un elettricista? Non fare scintille con la fidanzata.\n"
         "- Sai perche' il pomodoro non riesce a dormire? Perche' l'insalata... russa!\n"
@@ -226,7 +242,9 @@ def freddura(oggi, storico):
     )
     prompt = (
         f"Oggi e' {data_it(oggi)}. Sei un autore di freddure italiane. Esempi dello stile che cerchiamo:\n{esempi}\n"
-        "Scrivi 6 freddure NUOVE (non queste e non famose), brevi, a domanda e risposta, adatte a un pubblico adulto e "
+        f"OGGI TUTTE e 6 devono avere questa forma: {TIPI_FREDDURA[tipo]}. Varia i soggetti (animali, cibi, mestieri, "
+        "oggetti di casa, sport, tecnologia).\n"
+        "Scrivi 6 freddure NUOVE (non queste e non famose), brevi, adatte a un pubblico adulto e "
         "pulite. La risposta deve basarsi su un VERO doppio senso o gioco di parole in italiano (una parola che ha due "
         "significati, o che suona come un'altra), che si capisce al volo ascoltandola. Niente battute che sono solo "
         "frasi normali. Se c'e' una stagione o ricorrenza adatta (dicembre, Natale, freddo) puoi usarla in qualcuna. "
@@ -255,7 +273,7 @@ def freddura(oggi, storico):
             {"chi": "LAMPO", "testo": r["risposta"], "pausa_prima": 3.2, "battuta_finale": True},
         ],
     }
-    return {"argomento": f"{r['domanda']} {r['risposta']}"}, copione
+    return {"argomento": f"{r['domanda']} {r['risposta']}", "tipo": tipo}, copione
 
 
 def quiz(oggi, storico, ieri=None):
@@ -324,3 +342,23 @@ def social_formato(oggi, formato, copione):
                '"didascalia": "1-2 frasi + 4-6 hashtag pertinenti"}')
     r = gemini.generate(prompt, json_out=True, temperature=0.7)
     return r[0] if isinstance(r, list) else r
+
+
+def scegli_scena(formato, copione, storico):
+    """Il regista sceglie l'ambientazione in tema con la freddura o il quiz, senza ripetere le ultime."""
+    import scenes
+    ultime = [x.get("ambientazione") for x in storico if x.get("formato") == formato][-4:]
+    scelte = {k: v[1] for k, v in scenes.SCENE.items() if k not in ultime}
+    testo = " ".join(b["testo"] for b in copione["battute"])
+    try:
+        r = gemini.generate(
+            f"Sei il regista di un cartone animato. Contenuto del video: {testo}\n"
+            f"Scegli l'ambientazione piu' in tema tra queste:\n{json.dumps(scelte, ensure_ascii=False, indent=1)}\n"
+            'Rispondi SOLO con JSON: {"ambientazione": "nome"}', json_out=True, temperature=0.4)
+        r = r[0] if isinstance(r, list) else r
+        if r.get("ambientazione") in scelte:
+            return r["ambientazione"]
+    except Exception as e:
+        print("Regista non disponibile:", e)
+    lista = [x for x in scenes.SCENE_FORMATO[formato] if x not in ultime]
+    return lista[0] if lista else scenes.scena_del_giorno(formato, copione.get("_oggi"))

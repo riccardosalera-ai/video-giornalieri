@@ -155,7 +155,7 @@ def crea_formato(args):
         if ieri and ieri.get("data") == oggi.isoformat():
             ieri = ieri.get("precedente")  # rifacendo il quiz di oggi, la soluzione resta quella di ieri
         notizia, copione = agents.quiz(oggi, storico, ieri)
-    copione["ambientazione"] = scenes.scena_del_giorno(args.formato, oggi)
+    copione["ambientazione"] = agents.scegli_scena(args.formato, copione, storico)
     print("Copione:", json.dumps(copione, ensure_ascii=False, indent=1))
     voci = crea_voci(copione["battute"], out_dir)
     testi = agents.social_formato(oggi, args.formato, copione)
@@ -184,6 +184,7 @@ def crea_formato(args):
                   open(QUIZ, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     storico = carica_storico()
     storico.append({"data": oggi.isoformat(), "formato": args.formato, "argomento": notizia.get("argomento"),
+                    "tipo": notizia.get("tipo"), "ambientazione": copione["ambientazione"],
                     "titolo": testi.get("titolo_youtube"), "modalita": args.modalita, "buffer": esiti})
     salva_storico(storico)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

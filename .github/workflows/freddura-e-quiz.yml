@@ -1,0 +1,84 @@
+name: Freddura e quiz
+
+# La freddura del giorno (Lampo) alle 13 e il quiz del giorno (Dado) alle 19, pubblicati senza approvazione.
+# GitHub a volte salta gli orari: piu' tentativi, e se il video del giorno e' gia' uscito non fa nulla.
+on:
+  schedule:
+    - cron: "7 12 * * *"    # 13:07 freddura (ora italiana, 14:07 con l'ora legale)
+    - cron: "37 12 * * *"   # 13:37 freddura
+    - cron: "7 18 * * *"    # 19:07 quiz
+    - cron: "37 18 * * *"   # 19:37 quiz
+  workflow_dispatch:
+    inputs:
+      formato:
+        type: choice
+        options: [freddura, quiz]
+        default: freddura
+      modalita:
+        type: choice
+        options: [pubblica, bozza, nessuna]
+        default: pubblica
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video-giornaliero
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa ffmpeg e librerie
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+      - name: Crea e pubblica il video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
+          BUFFER_SERVIZI: ${{ vars.BUFFER_SERVIZI || 'youtube,instagram,tiktok' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          FORMATO="${{ inputs.formato }}"
+          if [ -z "$FORMATO" ]; then case "$CRON" in *" 12 "*) FORMATO=freddura;; *) FORMATO=quiz;; esac; fi
+          python src/main.py --formato "$FORMATO" --modalita "${{ inputs.modalita || 'pubblica' }}"
+      - name: Pubblica l'anteprima nel branch "anteprima"
+        if: always()
+        run: |
+          [ -d output ] || exit 0
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          for i in 1 2 3; do
+            rm -rf /tmp/anteprima
+            git clone -q --depth 1 -b anteprima "$url" /tmp/anteprima 2>/dev/null || (mkdir -p /tmp/anteprima && cd /tmp/anteprima && git init -q -b anteprima)
+            cp -r output/* /tmp/anteprima/
+            cd /tmp/anteprima
+            ls -d */ 2>/dev/null | sort | head -n -12 | xargs -r rm -rf
+            git config user.name "video-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A && git commit -q -m "Anteprima del run ${{ github.run_number }}" || true
+            git push -q "$url" HEAD:anteprima && break
+            cd - >/dev/null; sleep 5
+          done
+      - name: Aggiorna lo storico
+        if: success()
+        run: |
+          git config user.name "video-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -m "Storico: video del $(date +%F)"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
