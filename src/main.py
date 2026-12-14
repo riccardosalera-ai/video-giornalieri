@@ -132,11 +132,26 @@ def main():
 
 
 QUIZ = os.path.join(ROOT, "data/quiz.json")
+# GitHub a volte fa partire gli orari programmati con ore di ritardo: fuori da queste fasce (ora italiana) non si fa nulla
+FASCE = {"proposte": (6, 12), "freddura": (13, 16), "quiz": (19, 22)}
+
+
+def fuori_orario(cosa):
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule":
+        return False
+    ora = datetime.datetime.now(ZoneInfo("Europe/Rome")).hour
+    da, a = FASCE[cosa]
+    if da <= ora < a:
+        return False
+    print(f"Orario programmato arrivato in ritardo ({ora}:00): {cosa} si fa solo tra le {da} e le {a}")
+    return True
 
 
 def crea_formato(args):
     """La freddura del giorno (Lampo) o il quiz del giorno (Dado)."""
     import agents, scenes
+    if fuori_orario(args.formato):
+        return
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
     storico = carica_storico()
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
@@ -200,6 +215,8 @@ def crea_formato(args):
 
 def main_proposte():
     import agents, scelta
+    if fuori_orario("proposte"):
+        return
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
     oggi_txt = f"{oggi.day} {agents.MESI[oggi.month - 1]}"
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and scelta.gia_inviate(oggi_txt):
