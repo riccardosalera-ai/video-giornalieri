@@ -29,3 +29,14 @@ for t in tipi:
         r = b.gql('query { __type(name: "%s") { name kind inputFields { name type { name kind ofType { name } } } fields { name } enumValues { name } } }' % t["name"])["__type"]
         campi = [f["name"] for f in (r.get("inputFields") or r.get("fields") or r.get("enumValues") or [])]
         print(f"\n{t['name']} ({t['kind']}): {', '.join(campi)}")
+
+# Stato dei post recenti (per capire se un video non e' uscito davvero)
+q = b.gql('query { __type(name: "Query") { fields { name args { name type { name kind ofType { name } } } } } }')["__type"]["fields"]
+print("\nQuery:", ", ".join(f["name"] + "(" + ",".join(a["name"] for a in f["args"]) + ")" for f in q))
+for nome in ("PostsInput", "PostsFiltersInput", "Post", "PostStatus", "PostError"):
+    try:
+        tp = b.gql('query { __type(name: "%s") { name kind inputFields { name } fields { name } enumValues { name } } }' % nome)["__type"]
+        if tp:
+            print(f"{nome}: " + ", ".join(x["name"] for x in (tp.get("inputFields") or tp.get("fields") or tp.get("enumValues") or [])))
+    except RuntimeError as e:
+        print(nome, e)
