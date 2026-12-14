@@ -1,0 +1,61 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "titolo": "Trailer",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  }
+ },
+ "battute": [
+  {
+   "id": "r01",
+   "chi": "TIC",
+   "testo": "Sul Notturno settantasette, il treno non si ferma mai."
+  },
+  {
+   "id": "r02",
+   "chi": "TIC",
+   "testo": "Dodici passeggeri. E ogni notte, a mezzanotte..."
+  },
+  {
+   "id": "r03",
+   "chi": "TIC",
+   "testo": "qualcuno sparisce."
+  },
+  {
+   "id": "r04",
+   "chi": "OMBRELLO",
+   "riusa": "pilota2:p04",
+   "testo": "Controllore... da quando sono salito, qualcuno mi segue."
+  },
+  {
+   "id": "r05",
+   "chi": "LENTE",
+   "riusa": "pilota2:p07",
+   "testo": "Strano... stanotte le stelle sono nel posto sbagliato. Ne manca una."
+  },
+  {
+   "id": "r06",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b15",
+   "testo": "Controllore... l'ha sentito? Qualcuno ha bucato un biglietto."
+  },
+  {
+   "id": "r07",
+   "chi": "TIC",
+   "testo": "Ogni notte un vagone. Ogni notte un indizio."
+  },
+  {
+   "id": "r08",
+   "chi": "TIC",
+   "testo": "Aiutatemi a trovare il colpevole."
+  },
+  {
+   "id": "r09",
+   "chi": "TIC",
+   "riusa": "pilota2:p03",
+   "testo": "Biglietti, prego!"
+  }
+ ]
+}

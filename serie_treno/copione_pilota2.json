@@ -1,0 +1,164 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 1,
+ "titolo": "Il vagone ristorante",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "OMBRELLO": {
+   "voce": "Iapetus",
+   "stile": "voce maschile distinta e gentile da vecchio signore elegante, un po' malinconica"
+  },
+  "PIUMA": {
+   "voce": "Gacrux",
+   "stile": "voce femminile matura e aristocratica, teatrale, un po' annoiata e sospettosa"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  },
+  "MESTOLO": {
+   "voce": "Algieba",
+   "stile": "voce maschile tonante da cuoco burbero ed energico, che urla dalla cucina"
+  },
+  "FONO": {
+   "voce": "Sadachbia",
+   "stile": "voce maschile allegra e teatrale da vecchio musicista di varieta', un po' gracchiante, con entusiasmo"
+  },
+  "LENTE": {
+   "voce": "Vindemiatrix",
+   "stile": "voce femminile calma, sognante e inquieta da astronoma, parla piano come se guardasse lontano"
+  }
+ },
+ "battute": [
+  {
+   "id": "p01",
+   "chi": "TIC",
+   "testo": "Mi chiamo Tic. Controllo i biglietti del Notturno settantasette da cent'anni."
+  },
+  {
+   "id": "p02",
+   "chi": "TIC",
+   "testo": "E stanotte, per la prima volta, ho perso un passeggero."
+  },
+  {
+   "id": "p03",
+   "chi": "TIC",
+   "testo": "Biglietti, prego!"
+  },
+  {
+   "id": "p04",
+   "chi": "OMBRELLO",
+   "testo": "Controllore... da quando sono salito, qualcuno mi segue."
+  },
+  {
+   "id": "p05",
+   "chi": "TIC",
+   "testo": "Nessuno la segue, signore. Siamo in dodici: li conto ogni sera."
+  },
+  {
+   "id": "p06",
+   "chi": "FONO",
+   "testo": "Musica, signori! L'ultimo valzer prima del buio!"
+  },
+  {
+   "id": "p07",
+   "chi": "LENTE",
+   "testo": "Strano... stanotte le stelle sono nel posto sbagliato. Ne manca una."
+  },
+  {
+   "id": "p08",
+   "chi": "TIC",
+   "testo": "A mezzanotte c'è la galleria del Silenzio: un minuto di buio. Niente di cui preoccuparsi."
+  },
+  {
+   "id": "p09",
+   "chi": "TOMO",
+   "riusa": "pilota:b07",
+   "testo": "Niente di cui preoccuparsi... si dice sempre così, all'inizio di un bel capitolo."
+  },
+  {
+   "id": "p10",
+   "chi": "MESTOLO",
+   "riusa": "pilota:b08",
+   "testo": "Zuppa di mezzanotte! Ultima chiamata, poi spengo i fornelli!"
+  },
+  {
+   "id": "p11",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b09",
+   "testo": "Psst! Controllore! C'è un passeggero senza biglietto!"
+  },
+  {
+   "id": "p12",
+   "chi": "TIC",
+   "testo": "Chi?"
+  },
+  {
+   "id": "p13",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b11",
+   "testo": "Io!"
+  },
+  {
+   "id": "p14",
+   "chi": "TIC",
+   "testo": "Una clandestina! Alla prossima fermata scendi!"
+  },
+  {
+   "id": "p15",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b13",
+   "testo": "Ma questo treno non si ferma mai!"
+  },
+  {
+   "id": "p16",
+   "chi": "OMBRELLO",
+   "riusa": "pilota:b14",
+   "testo": "Chi c'è? Chi mi tocca la spalla? Aiuto!"
+  },
+  {
+   "id": "p17",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b15",
+   "testo": "Controllore... l'ha sentito? Qualcuno ha bucato un biglietto."
+  },
+  {
+   "id": "p18",
+   "chi": "TIC",
+   "testo": "Dodici passeggeri... ne conto undici. Il signor Ombrello è sparito!"
+  },
+  {
+   "id": "p19",
+   "chi": "FIAMMETTA",
+   "testo": "Guardi! Sul tavolo c'è il suo biglietto!"
+  },
+  {
+   "id": "p20",
+   "chi": "TIC",
+   "testo": "Un buco a stella... Ma io non ho mai avuto un punzone così."
+  },
+  {
+   "id": "p21",
+   "chi": "FIAMMETTA",
+   "riusa": "pilota:b18",
+   "testo": "Controllore... guardi il finestrino."
+  },
+  {
+   "id": "p22",
+   "chi": "TIC",
+   "testo": "Uno... Vuol dire che non sarà l'ultimo."
+  },
+  {
+   "id": "p23",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. In questo vagone c'è una stella uguale a quel buco. Trovatela prima di mezzanotte."
+  }
+ ]
+}
