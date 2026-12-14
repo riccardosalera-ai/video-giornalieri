@@ -172,5 +172,20 @@
       "instagram": "6b1f9496cc218f1d97f19697",
       "playlist": "non aggiunto (Chiave YouTube non valida: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n})"
     }
+  },
+  {
+    "data": "2026-12-14",
+    "formato": "quiz",
+    "argomento": "Quanti cuori ha un polpo per sopravvivere negli abissi?",
+    "tipo": null,
+    "ambientazione": "spiaggia",
+    "titolo": "Quanti cuori ha un polpo? 🐙 Il quiz di Dado! #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b1f9f384e5641fbcc107055",
+      "tiktok": "6b1f9f39cc218f1d97f55710",
+      "instagram": "6b1f9f44bee0e9daae2da112",
+      "playlist": "non aggiunto (Chiave YouTube non valida: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n})"
+    }
   }
 ]
