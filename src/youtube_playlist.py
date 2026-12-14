@@ -54,7 +54,9 @@ def playlist(token, nome=None):
 
 
 def _norm(t):
-    return " ".join((t or "").replace("#shorts", "").lower().split())
+    import re
+    t = (t or "").lower().replace("#shorts", "")
+    return " ".join(re.sub(r"[^\w\s]", " ", t).split())
 
 
 def trova_video(token, titolo, attesa=900):
@@ -63,11 +65,13 @@ def trova_video(token, titolo, attesa=900):
         "contentDetails"]["relatedPlaylists"]["uploads"]
     fine = time.time() + attesa
     while True:
-        r = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": uploads, "maxResults": 15})
+        r = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": uploads, "maxResults": 50})
         for it in r.get("items", []):
-            if _norm(it["snippet"]["title"]) == _norm(titolo):
+            a, b = _norm(it["snippet"]["title"]), _norm(titolo)
+            if a == b or (len(a) > 20 and (a.startswith(b[:40]) or b.startswith(a[:40]))):
                 return it["snippet"]["resourceId"]["videoId"]
         if time.time() > fine:
+            print("Titoli sul canale:", [it["snippet"]["title"] for it in r.get("items", [])][:15])
             return None
         time.sleep(60)
 
