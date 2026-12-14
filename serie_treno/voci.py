@@ -2,7 +2,8 @@
 
 Per risparmiare la quota gratuita fa UNA richiesta per personaggio (tutte le sue
 battute, separate da pause) e salva serie_treno/voci_.../<PERSONAGGIO>.wav.
-La divisione in battute si fa poi al montaggio. Se il file c'e' gia', lo salta.
+La divisione in battute si fa poi al montaggio. Se il file c'e' gia', lo salta. Le battute con "riusa" prendono la voce da un
+altro copione e non si registrano.
 
     python serie_treno/voci.py serie_treno/copione_pilota.json serie_treno/voci_pilota
 """
@@ -21,7 +22,7 @@ def main(copione, out_dir):
         if os.path.exists(path):
             print(f"{chi}: gia' registrato")
             continue
-        battute = [b["testo"] for b in c["battute"] if b["chi"] == chi]
+        battute = [b["testo"] for b in c["battute"] if b["chi"] == chi and not b.get("riusa")]
         if not battute:
             continue
         testo = "\n\n".join(battute)

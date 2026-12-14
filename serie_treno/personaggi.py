@@ -611,6 +611,15 @@ def tomo(posa):
     p.rrect(-40, y0 + 34, 70, y0 + 66, 4, GOLD, lw=4)
     for i in range(5):
         p.line([(-28 + i * 20, y0 + 50), (-18 + i * 20, y0 + 50)], LEATHER_D, 4, caps=False)
+    # la stella d'oro sulla copertina (l'indizio nascosto della Notte 1)
+    if not posa.get("senza_stella"):
+        sx, sy = 70, y1 - 60
+        pts = []
+        for i in range(10):
+            ang = math.radians(-90 + 36 * i)
+            rr = 22 if i % 2 == 0 else 9
+            pts.append((sx + rr * math.cos(ang), sy + rr * math.sin(ang)))
+        p.poly(pts, (255, 214, 90, 255), lw=4)
     # segnalibro
     sway = 6 * math.sin(t * 2)
     p.poly([(60, y0 - 4), (76, y0 - 4), (78 + sway, y0 - 50), (68 + sway, y0 - 40), (58 + sway, y0 - 50)], (200, 40, 50, 255), lw=4)
@@ -673,5 +682,98 @@ def bortolo(posa):
     return _finish(p, posa, ox, oy)
 
 
+# ------------------------------------------------------------------ MAESTRO FONO', il grammofono
+WOOD = (150, 90, 48, 255)
+WOOD_D = (104, 60, 30, 255)
+
+
+def fono(posa):
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 460, 760, 230, 740
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 2.0, 3)
+    suona = posa.get("suona", True)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-40, a2, k2), (40, a1, k1)):
+        gamba(p, hx, -150, 64, 62, a, k, (60, 40, 30, 255), (30, 22, 20, 255), w=18)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -110, -300 + br, 64, 58, sa1, sg1, WOOD_D, GLOVE, w=18, r_mano=17)
+    tilt = posa.get("inclina", 0) + (4 * math.sin(t * 3.2) if suona else 1.5 * math.sin(t))
+    p.push(rot=tilt, px=0, py=-160)
+    # cassa di legno (faccia)
+    p.rrect(-112, -380 + br, 112, -150, 14, WOOD)
+    p.rrect(-96, -366 + br, 96, -166, 10, None, lw=4, outline=WOOD_D)
+    for x in (-112, 112):
+        p.ell(x, -380 + br, 10, 10, GOLD, lw=4)
+    occhi(p, [(-38, -300 + br), (38, -300 + br)], 22, 26, posa, WOOD, brow_th=9)
+    # baffi a manubrio
+    for s_ in (-1, 1):
+        p.line([(0, -250 + br), (s_ * 26, -256 + br), (s_ * 50, -250 + br), (s_ * 56, -266 + br)], (40, 26, 20, 255), 8)
+    bocca(p, 0, -222 + br, 40, posa)
+    # manovella che gira
+    ca = t * 6 if suona else 0
+    p.line([(112, -260 + br), (140, -260 + br)], (180, 180, 190, 255), 8)
+    p.line([(140, -260 + br), (140 + 34 * math.cos(ca), -260 + br + 34 * math.sin(ca))], (180, 180, 190, 255), 8)
+    p.ell(140 + 34 * math.cos(ca), -260 + br + 34 * math.sin(ca), 9, 9, (200, 40, 40, 255), lw=4)
+    # piatto con il disco
+    p.ell(0, -386 + br, 104, 18, (40, 30, 30, 255), lw=6)
+    p.ell(0, -390 + br, 30, 6, (200, 40, 50, 255), lw=0)
+    # tromba d'ottone (il "cappello")
+    p.push(rot=-18 + 3 * math.sin(t * 2.5), px=40, py=-395 + br)
+    p.poly([(28, -395 + br), (52, -395 + br), (60, -470 + br), (120, -600 + br), (-30, -650 + br), (20, -470 + br)], BRASS)
+    p.ell(45, -625 + br, 78, 30, BRASS_L, lw=7)
+    p.ell(45, -625 + br, 54, 18, (120, 80, 30, 255), lw=4)
+    p.pop()
+    if suona:
+        for i in range(3):
+            ph = (t * 0.7 + i / 3) % 1
+            nx, ny = 120 + 120 * ph, -680 + br - 120 * ph + 20 * math.sin(t * 4 + i)
+            p.ell(nx, ny, 12, 9, (250, 232, 190, int(255 * (1 - ph))), lw=0)
+            p.line([(nx + 10, ny), (nx + 10, ny - 34)], (250, 232, 190, int(255 * (1 - ph))), 4, caps=False)
+    p.pop()
+    braccio(p, 110, -300 + br, 64, 58, sa2, sg2, WOOD_D, GLOVE, w=18, r_mano=17)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
+# ------------------------------------------------------------------ ASTRONOMA LENTE, il cannocchiale
+def lente(posa):
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 440, 800, 220, 780
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    br = respiro(posa, 1.7, 3)
+    ph = posa.get("cammina")
+    # treppiede (tre gambe che si alternano camminando)
+    for i, base in enumerate((-70, 0, 70)):
+        sw = 22 * math.sin((ph or 0) + i * 2.1) if ph is not None else 0
+        p.line([(base * 0.3, -170), (base + sw, -4)], (120, 84, 50, 255), 18)
+        p.line([(base * 0.3, -170), (base + sw, -4)], (160, 118, 70, 255), 10, caps=False)
+        p.ell(base + sw, -4, 14, 8, INK, lw=0)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, 0)
+    purple = (70, 50, 130, 255)
+    braccio(p, -64, -380 + br, 66, 60, sa1, sg1, purple, (250, 240, 236, 255), w=16, r_mano=16)
+    tilt = posa.get("inclina", 0) + 2 * math.sin(t * 1.2)
+    p.push(rot=tilt, px=0, py=-170)
+    # mantella stellata
+    p.poly([(-90, -170), (90, -170), (60, -420 + br), (-60, -420 + br)], purple)
+    for x, y in ((-50, -220), (30, -260), (-20, -330), (50, -200), (0, -190)):
+        p.poly([(x, y - 9), (x + 3, y - 3), (x + 9, y), (x + 3, y + 3), (x, y + 9), (x - 3, y + 3), (x - 9, y), (x - 3, y - 3)], (255, 230, 140, 255), lw=0)
+    # tubo d'ottone (corpo e testa)
+    p.rrect(-62, -640 + br, 62, -400 + br, 20, BRASS)
+    for y in (-600, -470):
+        p.rrect(-68, y + br, 68, y + 22 + br, 6, BRASS_L, lw=5)
+    # obiettivo (in cima, come un cappello)
+    p.rrect(-80, -700 + br, 80, -640 + br, 14, (60, 70, 100, 255))
+    p.ell(0, -700 + br, 80, 16, (150, 210, 255, 255), lw=6)
+    occhi(p, [(-26, -535 + br), (26, -535 + br)], 19, 23, posa, BRASS, ciglia=True, brow_th=6)
+    # una lente da ingrandimento sull'occhio destro
+    p.ell(26, -535 + br, 30, 30, None, lw=6, outline=(60, 70, 100, 255))
+    bocca(p, 0, -488 + br, 32, posa, labbra=(160, 40, 80, 255))
+    p.pop()
+    braccio(p, 64, -380 + br, 66, 60, sa2, sg2, purple, (250, 240, 236, 255), w=16, r_mano=16)
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
-              "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo}
+              "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente}
