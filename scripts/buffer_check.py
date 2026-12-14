@@ -54,3 +54,18 @@ print("\nUltimi post:")
 for e in r["posts"]["edges"]:
     n = e["node"]
     print(f"  {n['channelService']:9} {n['status']:8} {n.get('sentAt') or n.get('dueAt')} {n.get('externalLink') or ''} {n.get('error') or ''} | {(n.get('text') or '')[:50]}")
+
+for nome in ("PostError", "DailyPostingLimitsInput", "DailyPostingLimit", "DailyPostingLimitStatus"):
+    try:
+        tp = b.gql('query { __type(name: "%s") { kind inputFields { name } fields { name type { name kind ofType { name } } } } }' % nome)["__type"]
+        print(nome, json.dumps(tp)[:600])
+    except RuntimeError as e:
+        print(nome, e)
+yt = [c["id"] for c in b.channels(org) if c["service"] == "youtube"]
+try:
+    r = b.gql('query($i: PostsInput!) { posts(first: 10, input: $i) { edges { node { id status channelService dueAt error { message } } } } }',
+              {"i": {"organizationId": org, "filter": {"status": ["error"]}}})
+    for e in r["posts"]["edges"]:
+        print("ERRORE:", e["node"])
+except RuntimeError as e:
+    print("errori:", e)
