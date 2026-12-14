@@ -17,6 +17,11 @@ Ogni funzione restituisce (immagine RGBA, (x, y) dei piedi nell'immagine).
 import math
 from PIL import Image, ImageDraw
 
+import stile
+
+GOMMA = True      # stile "pupazzo di gomma"
+GROSSO = 1.45     # braccia e gambe piu' paffute
+
 SS = 2
 INK = (14, 10, 22, 255)
 LW = 7
@@ -181,6 +186,7 @@ def bocca(p, cx, cy, mw, posa, labbra=None):
 
 def gamba(p, hx, hy, l1, l2, a, piega, col, scarpa, w=20, scarpa_w=34):
     """a: angolo della coscia (gradi, 0 = verticale, positivo in avanti)."""
+    w, scarpa_w = w * GROSSO, scarpa_w * (1 + (GROSSO - 1) * 0.5)
     ar = math.radians(a)
     kx, ky = hx + l1 * math.sin(ar), hy + l1 * math.cos(ar)
     br = math.radians(a - piega)
@@ -192,6 +198,7 @@ def gamba(p, hx, hy, l1, l2, a, piega, col, scarpa, w=20, scarpa_w=34):
 
 def braccio(p, sx, sy, l1, l2, a, gomito, col, mano, w=18, r_mano=19):
     """a: angolo della spalla (0 = giu', positivo = in avanti/su)."""
+    w, r_mano = w * GROSSO, r_mano * (1 + (GROSSO - 1) * 0.5)
     ar = math.radians(a)
     ex, ey = sx + l1 * math.sin(ar), sy + l1 * math.cos(ar)
     br = math.radians(a + gomito)
@@ -253,6 +260,8 @@ def pose_braccia(posa, swing):
 
 def _finish(p, posa, ox, oy):
     im = p.done()
+    if GOMMA:
+        im = stile.gomma(im, p.k)
     if posa.get("verso", 1) < 0:
         im = im.transpose(Image.FLIP_LEFT_RIGHT)
         ox = im.width / p.k - ox
@@ -504,6 +513,16 @@ def mestolo(posa):
     p.rrect(-64, cy - 112, 64, cy - 80, 8, (250, 250, 250, 255), lw=6)
     for x, y, r in ((-46, cy - 140, 34), (0, cy - 162, 42), (46, cy - 140, 34), (-20, cy - 130, 30), (24, cy - 128, 30)):
         p.ell(x, y, r, r, (252, 252, 252, 255), lw=6)
+    # INDIZIO NASCOSTO della Notte 1: una formina da biscotti a stella infilata nel cappello
+    if not posa.get("senza_formina"):
+        fx_, fy_ = 50, cy - 100
+        pts = []
+        for i in range(10):
+            ang = math.radians(-80 + 36 * i)
+            rr = 26 if i % 2 == 0 else 11
+            pts.append((fx_ + rr * math.cos(ang), fy_ + rr * math.sin(ang)))
+        p.poly(pts, None, lw=9, outline=(170, 120, 40, 255))
+        p.poly(pts, None, lw=4, outline=(255, 214, 90, 255))
     p.pop()
     hx, hy = braccio(p, 80, -322 + br, 74, 66, sa2, sg2, (245, 245, 240, 255), STEEL, w=26, r_mano=20)
     if posa.get("braccia") == "mescola":
@@ -611,8 +630,8 @@ def tomo(posa):
     p.rrect(-40, y0 + 34, 70, y0 + 66, 4, GOLD, lw=4)
     for i in range(5):
         p.line([(-28 + i * 20, y0 + 50), (-18 + i * 20, y0 + 50)], LEATHER_D, 4, caps=False)
-    # la stella d'oro sulla copertina (l'indizio nascosto della Notte 1)
-    if not posa.get("senza_stella"):
+    # una stella d'oro sulla copertina (spenta: era troppo rivelatrice)
+    if posa.get("stella"):
         sx, sy = 70, y1 - 60
         pts = []
         for i in range(10):

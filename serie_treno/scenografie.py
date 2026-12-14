@@ -203,10 +203,15 @@ class VagoneRistorante:
     FINESTRE = [380, 960, 1560, 2100, 2640]
     LAMPADE = [380, 960, 1560, 2100, 2640, 3060]
 
-    def __init__(self):
+    def __init__(self, gomma=True):
         self.parete, self.mask = self._parete()
         self.primo_piano = self._tavoli()
         self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
 
     def _parete(self):
         w, h = self.WW, self.HH

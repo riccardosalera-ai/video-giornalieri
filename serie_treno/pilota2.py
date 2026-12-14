@@ -823,11 +823,13 @@ def scena_missione(t, dur):
     f = S.grad(W, H, (10, 8, 26), (46, 24, 66)).convert("RGBA")
     d = ImageDraw.Draw(f)
     a = min(1, t / 0.4)
-    testo_ombra(d, (W // 2, 330), "LA TUA MISSIONE", font(F_TIT, 112), (255, 206, 90), stroke=10)
-    box = [70, 420, W - 70, 900]
+    testo_ombra(d, (W // 2, 250), "LA TUA MISSIONE", font(F_TIT, 112), (255, 206, 90), stroke=10)
+    pul = 1 + 0.04 * math.sin(t * 6)
+    testo_ombra(d, (W // 2, 365), "RIGUARDA LA PUNTATA!", font(F_SUB, int(70 * pul)), (255, 90, 80), stroke=8)
+    box = [70, 430, W - 70, 900]
     d.rounded_rectangle(box, 30, fill=(244, 230, 186), outline=(214, 166, 62), width=8)
-    righe = [("In questo vagone c'è una", INK), ("STELLA uguale al buco", (170, 30, 40)), ("nel biglietto.", INK),
-             ("Riguarda la puntata:", INK), ("DOVE l'hai vista?", (170, 30, 40))]
+    righe = [("In questo vagone è nascosto", INK), ("l'INDIZIO 2: una STELLA", (170, 30, 40)), ("uguale al buco nel biglietto.", INK),
+             ("L'hai vista? Dove?", INK), ("Domani ti diamo un aiuto.", (110, 90, 70))]
     y = 495
     for i, (rg, col) in enumerate(righe):
         if t > 0.3 + i * 0.35:
@@ -836,7 +838,7 @@ def scena_missione(t, dur):
     if t > 1.8:
         f.alpha_composite(lineup(), (0, 930))
     if t > 2.4:
-        testo_ombra(d, (W // 2, 1560), "Scrivilo nei commenti!", font(F_SUB, 62), (255, 255, 255), stroke=7)
+        testo_ombra(d, (W // 2, 1560), "Scrivi DOVE nei commenti!", font(F_SUB, 62), (255, 255, 255), stroke=7)
     if t > dur - 4.0:
         testo_ombra(d, (W // 2, 1680), "NOTTE 2 · IL VAGONE LETTO · DOMANI ALLE 13", font(F_TYPE, 40), (255, 200, 110), stroke=5)
     f.alpha_composite(r.vig)
