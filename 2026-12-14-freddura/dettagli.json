@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-14",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il dramma del pavimento",
+    "ambientazione": "salotto",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Sai perché la scopa si è arrabbiata con il pavimento?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Perché lo trova sempre troppo... tirato!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Una lite spazzale! 🧹 La freddura di Lampo la lampadina #shorts",
+    "didascalia": "Lampo ha una domanda impossibile per voi: chi l'avrebbe mai detto che le pulizie di casa potessero scatenare una tale rabbia? Tagga un amico che si arrabbia sempre troppo! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #BattuteDivertenti #Umorismo #CaffèConIronia"
+  },
+  "durata": 12.834
+}
