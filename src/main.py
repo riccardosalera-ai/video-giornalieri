@@ -221,7 +221,8 @@ def crea_formato(args):
             for b in copione["battute"]:
                 f.write(f"- **{b['chi']}**: {b['testo']}\n")
             f.write(f"\n**Durata:** {durata:.1f} s · **Modalità:** {args.modalita} · **Buffer:** {esiti}\n")
-    if esiti and any(str(v).startswith("ERRORE") for v in esiti.values()):
+    canali = {k: v for k, v in (esiti or {}).items() if k != "playlist"}
+    if canali and all(str(v).startswith("ERRORE") for v in canali.values()):
         sys.exit(1)
 
 
@@ -304,7 +305,8 @@ def crea_video(args, scelta_notizia):
             for b in copione["battute"]:
                 f.write(f"- **{b['chi']}**: {b['testo']}\n")
             f.write(f"\n**Durata:** {durata:.1f} s · **Modalità:** {args.modalita} · **Buffer:** {esiti}\n")
-    if esiti and any(str(v).startswith("ERRORE") for v in esiti.values()):
+    canali = {k: v for k, v in (esiti or {}).items() if k != "playlist"}
+    if canali and all(str(v).startswith("ERRORE") for v in canali.values()):
         raise RuntimeError(f"Pubblicazione non riuscita: {esiti}")
     run = os.environ.get("GITHUB_RUN_ID")
     link = f"https://github.com/{os.environ.get('GITHUB_REPOSITORY')}/actions/runs/{run}" if run else ""
