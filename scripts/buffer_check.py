@@ -40,3 +40,17 @@ for nome in ("PostsInput", "PostsFiltersInput", "Post", "PostStatus", "PostError
             print(f"{nome}: " + ", ".join(x["name"] for x in (tp.get("inputFields") or tp.get("fields") or tp.get("enumValues") or [])))
     except RuntimeError as e:
         print(nome, e)
+
+org = orgs[0]["id"]
+try:
+    tp = b.gql('query { __type(name: "PostError") { fields { name } } }')["__type"]
+    campi_err = " ".join(f["name"] for f in tp["fields"]) if tp else ""
+except RuntimeError:
+    campi_err = ""
+err = "error { " + campi_err + " }" if campi_err else ""
+r = b.gql('query($i: PostsInput!) { posts(first: 30, input: $i) { edges { node { id status channelService sentAt dueAt externalLink %s text } } } }' % err,
+          {"i": {"organizationId": org, "sort": [{"field": "dueAt", "direction": "desc"}]}})
+print("\nUltimi post:")
+for e in r["posts"]["edges"]:
+    n = e["node"]
+    print(f"  {n['channelService']:9} {n['status']:8} {n.get('sentAt') or n.get('dueAt')} {n.get('externalLink') or ''} {n.get('error') or ''} | {(n.get('text') or '')[:50]}")
