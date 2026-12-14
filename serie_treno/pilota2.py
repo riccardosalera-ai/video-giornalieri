@@ -59,7 +59,7 @@ SCALETTA = [
      "cam": {"chi": ["OMBRELLO"], "z": 1.8}},
     {"id": "p05", "set": {"TIC": {"espr": "felice", "braccia": "fianchi", "biglietto": False}, "OMBRELLO": {"espr": "preoccupato"}},
      "cam": {"chi": ["TIC", "OMBRELLO"], "z": 1.45}},
-    {"id": "p06", "set": {"TIC": {"va": 1180, "braccia": "giu", "espr": "neutro"}, "FONO": {"espr": "felice", "braccia": "alza"}},
+    {"id": "p06", "set": {"TIC": {"braccia": "giu", "espr": "neutro", "a": "FONO"}, "FONO": {"espr": "felice", "braccia": "alza"}},
      "cam": {"chi": ["FONO"], "z": 1.7}, "dopo": {1.6: {"FONO": {"braccia": "giu"}}}},
     {"id": "p07", "set": {"LENTE": {"espr": "preoccupato", "braccia": "pensa", "sguardo": (0.3, -0.9)}, "TIC": {"va": 1330, "a": "LENTE"}},
      "cam": {"chi": ["LENTE"], "z": 1.8, "z_fine": 2.2}},
@@ -970,7 +970,7 @@ def fotogramma(fr, items):
         f = scena_finale(ts, dur)
     if sc in ("ristorante", "buio", "luce") and ora:
         intestazione(f, ora, t, allarme=(ora == "23:59"))
-    if sc not in ("esterno", "freddo", "sigla") or it.get("id"):
+    if sc not in ("esterno", "freddo", "sigla", "missione") or (it.get("id") and sc != "missione"):
         sottotitoli(f, it, t)
     return f.convert("RGB")
 
