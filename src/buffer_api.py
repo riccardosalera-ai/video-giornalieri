@@ -107,9 +107,17 @@ def create_post(channel, asset_id, testo, titolo, bozza):
     raise RuntimeError(f"Post non creato su {channel['service']}: {ultimo}")
 
 
-def pubblica(video_path, testi, bozza=True):
+def stato_post(post_id):
+    try:
+        n = gql('query($i: PostInput!) { post(input: $i) { status error { message } } }', {"i": {"id": post_id}})["post"]
+        return n.get("status"), (n.get("error") or {}).get("message")
+    except Exception as e:
+        return None, str(e)
+
+
+def pubblica(video_path, testi, bozza=True, servizi=None):
     org = organization_id()
-    servizi = [s.strip() for s in os.environ.get("BUFFER_SERVIZI", "youtube,instagram,tiktok").split(",")]
+    servizi = servizi or [s.strip() for s in os.environ.get("BUFFER_SERVIZI", "youtube,instagram,tiktok").split(",")]
     chans = [c for c in channels(org) if c["service"] in servizi]
     if not chans:
         raise RuntimeError("Nessun canale YouTube/Instagram/TikTok collegato a Buffer")
@@ -123,4 +131,19 @@ def pubblica(video_path, testi, bozza=True):
         except RuntimeError as e:
             esiti[c["service"]] = f"ERRORE: {e}"
             print(e)
+    # Buffer accetta il post e poi puo' rifiutarlo (es. limite giornaliero di YouTube): controllo l'esito vero
+    if not bozza:
+        import time
+        for _ in range(12):
+            attesa = [k for k, v in esiti.items() if not str(v).startswith("ERRORE") and stato_post(v)[0] in ("sending", "scheduled", None)]
+            if not attesa:
+                break
+            time.sleep(15)
+        for k, v in list(esiti.items()):
+            if str(v).startswith("ERRORE"):
+                continue
+            st, err = stato_post(v)
+            if st == "error":
+                esiti[k] = f"ERRORE: {err}"
+                print(f"{k}: {err}")
     return esiti

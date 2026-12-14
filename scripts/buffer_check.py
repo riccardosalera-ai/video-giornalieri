@@ -78,3 +78,7 @@ for c in b.channels(org):
         print("LIMITE", c["service"], r["dailyPostingLimits"])
     except RuntimeError as e:
         print("LIMITE", c["service"], e)
+
+arg = [a for f in q if f["name"] == "post" for a in f["args"]]
+print("ARG post:", arg)
+print("STATO di prova:", b.stato_post("6b1f9f384e5641fbcc107055"))

@@ -194,7 +194,8 @@ def crea_formato(args):
     esiti = None
     if args.modalita != "nessuna":
         import buffer_api
-        esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"))
+        servizi = [x.strip() for x in os.environ.get(f"SERVIZI_{args.formato.upper()}", "tiktok,instagram").split(",")]
+        esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"), servizi=servizi)
         if args.modalita == "pubblica" and not str(esiti.get("youtube", "ERRORE")).startswith("ERRORE"):
             import youtube_playlist
             if youtube_playlist.configurato():

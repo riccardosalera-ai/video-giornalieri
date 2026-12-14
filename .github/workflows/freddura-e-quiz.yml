@@ -52,6 +52,9 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           CRON: ${{ github.event.schedule }}
+          # Buffer su YouTube fa passare solo 2 video al giorno (uno e' della musica): freddura e quiz vanno su TikTok e Instagram
+          SERVIZI_FREDDURA: ${{ vars.SERVIZI_FREDDURA || 'tiktok,instagram' }}
+          SERVIZI_QUIZ: ${{ vars.SERVIZI_QUIZ || 'tiktok,instagram' }}
         run: |
           FORMATO="${{ inputs.formato }}"
           if [ -z "$FORMATO" ]; then case "$CRON" in *" 12 "*) FORMATO=freddura;; *) FORMATO=quiz;; esac; fi
