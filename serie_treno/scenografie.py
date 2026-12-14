@@ -195,7 +195,7 @@ def galleria(w=W, h=H):
 class VagoneRistorante:
     WW, HH = 3300, 1920
     PAV = 1560           # dove inizia il pavimento
-    SEDUTI = 1475        # piedi dei personaggi seduti (nascosti dal tavolo)
+    SEDUTI = 1385        # piedi dei personaggi seduti (nascosti dal tavolo)
     CORRIDOIO = 1790     # piedi di chi cammina nel corridoio
     TAVOLI = {"A": 640, "B": 1290, "C": 2330}
     BORTOLO = 1830
@@ -307,8 +307,8 @@ class VagoneRistorante:
         for x in range(bx - 300, bx + 140, 110):
             d.rounded_rectangle([x, 1240, x + 90, 1540], 10, fill=(126, 66, 36, 255), outline=(80, 40, 20, 255), width=5)
         # pentolone
-        d.rounded_rectangle([bx - 250, 1060, bx - 70, 1166], 16, fill=(90, 96, 110, 255), outline=INK, width=7)
-        d.rectangle([bx - 262, 1052, bx - 58, 1072], fill=(130, 136, 150, 255), outline=INK, width=6)
+        d.rounded_rectangle([bx + 10, 1060, bx + 150, 1166], 16, fill=(90, 96, 110, 255), outline=INK, width=7)
+        d.rectangle([bx - 2, 1052, bx + 162, 1072], fill=(130, 136, 150, 255), outline=INK, width=6)
         return img
 
     def _lampada(self):

@@ -279,7 +279,7 @@ def tic(posa):
     br = respiro(posa, 2.2, 3)
     p.push(dy=bob)
     # gambe
-    for hx, a, k in ((-30, a2, k2), (30, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-30, a2, k2), (30, a1, k1)):
         gamba(p, hx, -170, 88, 86, a, k, (30, 34, 60, 255), (20, 18, 26, 255), w=22)
     # braccio dietro
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
@@ -367,7 +367,7 @@ def fiammetta(posa):
     hop = posa.get("salto", 0)
     br = respiro(posa, 3.0, 3)
     p.push(dy=bob * 1.4 - hop)
-    for hx, a, k in ((-22, a2, k2), (22, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-22, a2, k2), (22, a1, k1)):
         gamba(p, hx, -86, 44, 42, a, k, (60, 50, 60, 255), (210, 50, 50, 255), w=16, scarpa_w=24)
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
     braccio(p, -62, -196 + br, 52, 46, sa1, sg1, TIN, (220, 60, 56, 255), w=15, r_mano=15)
@@ -418,7 +418,7 @@ def ombrello(posa):
     br = respiro(posa, 1.6, 3)
     seduto = posa.get("seduto")
     p.push(dy=bob)
-    for hx, a, k in ((-18, a2, k2), (18, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-18, a2, k2), (18, a1, k1)):
         gamba(p, hx, -150, 76, 74, a, k, (40, 40, 48, 255), (230, 230, 225, 255), w=14, scarpa_w=26)
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
     braccio(p, -54, -430 + br, 80, 70, sa1, sg1, (34, 36, 46, 255), GLOVE, w=14, r_mano=16)
@@ -475,7 +475,7 @@ def mestolo(posa):
     a1, a2, k1, k2, bob, swing = passo(posa)
     br = respiro(posa, 2.4, 3)
     p.push(dy=bob)
-    for hx, a, k in ((-26, a2, k2), (26, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-26, a2, k2), (26, a1, k1)):
         gamba(p, hx, -160, 80, 78, a, k, (60, 60, 70, 255), (20, 20, 26, 255), w=22)
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
     braccio(p, -80, -322 + br, 74, 66, sa1, sg1, (245, 245, 240, 255), STEEL, w=26, r_mano=20)
@@ -524,7 +524,7 @@ def piuma(posa):
     a1, a2, k1, k2, bob, swing = passo(posa)
     br = respiro(posa, 1.8, 3)
     p.push(dy=bob)
-    for hx, a, k in ((-34, a2, k2), (34, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-34, a2, k2), (34, a1, k1)):
         gamba(p, hx, -150, 70, 70, a, k, (240, 210, 200, 255), (150, 30, 70, 255), w=13, scarpa_w=22)
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
     braccio(p, -110, -290 + br, 66, 60, sa1, sg1, VELVET, (250, 240, 236, 255), w=16, r_mano=16)
@@ -590,7 +590,7 @@ def tomo(posa):
     a1, a2, k1, k2, bob, swing = passo(posa)
     br = respiro(posa, 1.5, 3)
     p.push(dy=bob)
-    for hx, a, k in ((-40, a2, k2), (40, a1, k1)):
+    for hx, a, k in () if posa.get("seduto") else ((-40, a2, k2), (40, a1, k1)):
         gamba(p, hx, -150, 74, 72, a, k, (70, 60, 56, 255), (60, 36, 24, 255), w=18)
     (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
     braccio(p, -110, -330 + br, 70, 64, sa1, sg1, LEATHER_D, (246, 236, 216, 255), w=18, r_mano=17)
