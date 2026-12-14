@@ -69,3 +69,12 @@ try:
         print("ERRORE:", e["node"])
 except RuntimeError as e:
     print("errori:", e)
+
+import datetime
+for c in b.channels(org):
+    try:
+        r = b.gql('query($i: DailyPostingLimitsInput!) { dailyPostingLimits(input: $i) { channelId isAtLimit limit scheduled sent } }',
+                  {"i": {"channelIds": [c["id"]], "date": datetime.date.today().isoformat()}})
+        print("LIMITE", c["service"], r["dailyPostingLimits"])
+    except RuntimeError as e:
+        print("LIMITE", c["service"], e)
