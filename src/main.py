@@ -94,6 +94,17 @@ def main():
     if args.playlist:
         import youtube_playlist
         titolo = args.playlist
+        if titolo == "tutti":  # rimette in playlist tutti i video pubblicati che non ci sono finiti
+            nomi = {"freddura": "Lampo: la freddura del giorno", "quiz": "Dado: il quiz del giorno"}
+            for v in carica_storico():
+                pl = str((v.get("buffer") or {}).get("playlist", "")) if isinstance(v.get("buffer"), dict) else ""
+                if v.get("modalita") != "pubblica" or not v.get("titolo") or pl.startswith("https://"):
+                    continue
+                try:
+                    print(youtube_playlist.aggiungi(v["titolo"], attesa=0, nome=nomi.get(v.get("formato"))))
+                except Exception as e:
+                    print(f"Non aggiunto: {v['titolo']} ({e})")
+            return
         if titolo == "ultimo":
             titolo = next(s["titolo"] for s in reversed(carica_storico()) if s.get("modalita") == "pubblica")
         print(youtube_playlist.aggiungi(titolo, attesa=0))
