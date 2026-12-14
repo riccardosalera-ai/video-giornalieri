@@ -1,0 +1,321 @@
+"""Scenografie della serie: il cielo notturno, il treno visto da fuori, la galleria
+e gli interni dei vagoni (per ora il vagone ristorante).
+
+Gli interni sono panorami larghi (il "mondo") su cui la telecamera si muove.
+I finestrini sono trasparenti: dietro scorre il paesaggio notturno.
+"""
+import math, random
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+INK = (14, 10, 22, 255)
+W, H = 1080, 1920
+
+
+def grad(w, h, top, bottom):
+    a = np.linspace(0, 1, h)[:, None, None]
+    col = np.array(top)[None, None, :] * (1 - a) + np.array(bottom)[None, None, :] * a
+    return Image.fromarray(np.repeat(col, w, axis=1).astype("uint8"))
+
+
+def glow(r, color, strength=1.0):
+    """Alone luminoso radiale (RGBA) di raggio r."""
+    yy, xx = np.mgrid[-r:r, -r:r]
+    d = np.sqrt(xx ** 2 + yy ** 2) / r
+    a = np.clip(1 - d, 0, 1) ** 2 * 255 * strength
+    img = np.zeros((2 * r, 2 * r, 4), dtype=np.uint8)
+    img[..., :3] = color
+    img[..., 3] = np.clip(a, 0, 255).astype(np.uint8)
+    return Image.fromarray(img)
+
+
+# ------------------------------------------------------------------ cielo e paesaggio
+def cielo(w, h, seed=1, luna=(780, 330, 120)):
+    rng = random.Random(seed)
+    img = grad(w, h, (12, 14, 46), (70, 40, 104)).convert("RGBA")
+    d = ImageDraw.Draw(img)
+    for _ in range(int(w * h / 4000)):
+        x, y = rng.randrange(w), rng.randrange(int(h * 0.8))
+        r = rng.choice([1, 1, 2, 2, 3])
+        c = rng.randint(180, 255)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(c, c, 255, 255))
+    if luna:
+        lx, ly, lr = luna
+        g = glow(int(lr * 3), (200, 210, 255), 0.55)
+        img.alpha_composite(g, (lx - g.width // 2, ly - g.height // 2))
+        d = ImageDraw.Draw(img)
+        d.ellipse([lx - lr, ly - lr, lx + lr, ly + lr], fill=(250, 244, 214, 255))
+        for dx, dy, r in ((-40, -20, 26), (30, 40, 18), (45, -45, 12), (-20, 55, 14)):
+            d.ellipse([lx + dx - r, ly + dy - r, lx + dx + r, ly + dy + r], fill=(232, 222, 186, 255))
+    return img
+
+
+def montagne(w, h, base, alt, col, seed, neve=False, n=7):
+    """Striscia di montagne ripetibile in orizzontale (RGBA)."""
+    rng = random.Random(seed)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    peaks = [(i * w / n + rng.uniform(-40, 40), base - alt * rng.uniform(0.55, 1.0)) for i in range(n)]
+    peaks.append((w + peaks[0][0], peaks[0][1]))
+    pts = [(0, h)]
+    prev = (peaks[-1][0] - w, peaks[-1][1])
+    pts.append((0, (prev[1] + peaks[0][1]) / 2))
+    for i in range(len(peaks) - 1):
+        (x0, y0), (x1, y1) = peaks[i], peaks[i + 1]
+        pts.append((x0, y0))
+        pts.append(((x0 + x1) / 2, base - alt * 0.25 + rng.uniform(-20, 20)))
+    pts.append((w, (peaks[-2][1] + peaks[-1][1]) / 2))
+    pts.append((w, h))
+    d.polygon(pts, fill=col)
+    if neve:
+        for x, y in peaks[:-1] + [(peaks[0][0] + w, peaks[0][1])]:
+            d.polygon([(x - 46, y + 58), (x, y), (x + 46, y + 58), (x + 20, y + 46), (x, y + 64), (x - 22, y + 48)], fill=(222, 226, 246, 255))
+    return img
+
+
+class Paesaggio:
+    """Il paesaggio che scorre dietro i finestrini: piu' strati a velocita' diverse."""
+
+    def __init__(self, w, h, seed=3):
+        self.w, self.h = w, h
+        self.sky = cielo(w, h, seed, luna=(int(w * 0.62), 330, 70))
+        self.layers = [
+            (montagne(2400, h, 760, 360, (52, 46, 98, 255), seed + 1, neve=True), 40),
+            (montagne(2400, h, 880, 220, (34, 30, 70, 255), seed + 2), 140),
+            (montagne(2400, h, 980, 120, (22, 20, 46, 255), seed + 3, n=11), 420),
+        ]
+        pali = Image.new("RGBA", (900, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(pali)
+        d.rectangle([420, 300, 446, h], fill=(10, 8, 18, 255))
+        d.rectangle([360, 340, 506, 356], fill=(10, 8, 18, 255))
+        self.layers.append((pali, 2600))
+
+    def frame(self, t, speed=1.0):
+        img = self.sky.copy()
+        for layer, v in self.layers:
+            off = int(t * v * speed) % layer.width
+            x = -off
+            while x < self.w:
+                img.alpha_composite(layer, (x, 0))
+                x += layer.width
+        return img
+
+
+# ------------------------------------------------------------------ treno visto da fuori
+def treno_sagoma(n_vagoni=5, t=0.0, luci=1.0):
+    """Treno di profilo (RGBA) lungo; luci 0..1 accende i finestrini."""
+    car_w, gap = 520, 24
+    w = 620 + n_vagoni * (car_w + gap) + 40
+    h = 400
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body, dark = (34, 30, 56, 255), (20, 18, 34, 255)
+    win = tuple(int(c) for c in (np.array([40, 34, 60]) * (1 - luci) + np.array([255, 206, 110]) * luci)) + (255,)
+    # vagoni (a sinistra) e locomotiva (a destra)
+    x = 20
+    for i in range(n_vagoni):
+        d.rounded_rectangle([x, 120, x + car_w, 320], 22, fill=body, outline=INK, width=6)
+        d.rounded_rectangle([x - 6, 100, x + car_w + 6, 140], 18, fill=dark, outline=INK, width=6)
+        for k in range(5):
+            wx = x + 30 + k * 98
+            d.rounded_rectangle([wx, 160, wx + 66, 236], 10, fill=win, outline=INK, width=5)
+        d.rectangle([x + 10, 262, x + car_w - 10, 270], fill=(170, 130, 60, 255))
+        for wx in (x + 80, x + 150, x + car_w - 150, x + car_w - 80):
+            rot = t * 14
+            d.ellipse([wx - 34, 290, wx + 34, 358], fill=dark, outline=INK, width=6)
+            d.line([wx, 324, wx + 28 * math.cos(rot), 324 + 28 * math.sin(rot)], fill=(120, 110, 140, 255), width=5)
+        x += car_w + gap
+        d.rectangle([x - gap, 250, x, 270], fill=dark)
+    # locomotiva
+    lx = x
+    d.rounded_rectangle([lx, 150, lx + 520, 330], 30, fill=(24, 22, 44, 255), outline=INK, width=6)
+    d.rounded_rectangle([lx, 60, lx + 190, 230], 16, fill=body, outline=INK, width=6)
+    d.rounded_rectangle([lx + 40, 90, lx + 150, 160], 10, fill=win, outline=INK, width=5)
+    d.rectangle([lx + 360, 60, lx + 420, 160], fill=dark, outline=INK, width=6)
+    d.ellipse([lx + 350, 40, lx + 430, 80], fill=dark, outline=INK, width=6)
+    d.ellipse([lx + 470, 190, lx + 540, 260], fill=(255, 240, 180, 255), outline=INK, width=6)
+    d.polygon([(lx + 520, 300), (lx + 600, 340), (lx + 520, 340)], fill=dark, outline=INK)
+    for wx in (lx + 90, lx + 230, lx + 370):
+        rot = t * 10
+        d.ellipse([wx - 56, 268, wx + 56, 380], fill=(120, 30, 40, 255), outline=INK, width=7)
+        d.line([wx, 324, wx + 46 * math.cos(rot), 324 + 46 * math.sin(rot)], fill=INK, width=8)
+    d.line([lx + 90 + 46 * math.cos(t * 10), 324 + 46 * math.sin(t * 10), lx + 370 + 46 * math.cos(t * 10), 324 + 46 * math.sin(t * 10)], fill=(200, 200, 210, 255), width=10)
+    return img, (lx + 390, 40), (lx + 505, 225)
+
+
+def viadotto(w, y, h=900):
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    col = (44, 34, 64, 255)
+    d.rectangle([0, 0, w, 60], fill=col)
+    d.rectangle([0, 0, w, 14], fill=(70, 56, 94, 255))
+    for x in range(-80, w + 200, 260):
+        d.rectangle([x, 60, x + 50, h], fill=col)
+        d.chord([x + 50, -60, x + 260, 300], 0, 180, fill=(0, 0, 0, 0))
+        d.rectangle([x + 50, 60, x + 260, 120], fill=col)
+        d.ellipse([x + 50, 100, x + 260, 400], fill=(0, 0, 0, 0))
+    return img
+
+
+def galleria(w=W, h=H):
+    """Il fianco della montagna con l'imbocco della galleria del Silenzio."""
+    img = cielo(w, h, 9, luna=(820, 260, 80))
+    d = ImageDraw.Draw(img)
+    rock = (40, 34, 66, 255)
+    d.polygon([(0, 420), (260, 300), (520, 360), (760, 220), (1080, 340), (1080, h), (0, h)], fill=rock)
+    rng = random.Random(4)
+    for _ in range(60):
+        x, y = rng.randrange(w), rng.randrange(420, h)
+        r = rng.randint(20, 70)
+        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(48, 42, 78, 255))
+    # imbocco
+    cx, top, bot, rw = 540, 900, 1560, 330
+    d.rectangle([cx - rw - 60, top + 120, cx + rw + 60, bot], fill=(70, 62, 96, 255))
+    d.ellipse([cx - rw - 60, top - 60, cx + rw + 60, top + 300], fill=(70, 62, 96, 255))
+    for i in range(13):
+        a = math.radians(180 + 15 * i)
+        x0, y0 = cx + (rw + 30) * math.cos(a), top + 120 + (rw - 60) * math.sin(a) * 0.9
+        d.line([cx + rw * math.cos(a), top + 120 + (rw - 90) * math.sin(a) * 0.9, x0, y0], fill=INK, width=6)
+    d.rectangle([cx - rw, top + 120, cx + rw, bot], fill=(4, 3, 8, 255))
+    d.ellipse([cx - rw, top - 30 + 30, cx + rw, top + 270], fill=(4, 3, 8, 255))
+    # targa
+    d.rounded_rectangle([cx - 230, top - 150, cx + 230, top - 70], 10, fill=(200, 184, 140, 255), outline=INK, width=6)
+    # binari
+    d.polygon([(cx - rw + 40, bot), (cx + rw - 40, bot), (cx + 420, h), (cx - 420, h)], fill=(30, 26, 40, 255))
+    for k in range(8):
+        y = bot + (h - bot) * (k / 8) ** 1.4
+        ww = rw - 40 + (420 - rw + 40) * (y - bot) / (h - bot)
+        d.line([cx - ww, y, cx + ww, y], fill=(90, 70, 60, 255), width=8 + k * 2)
+    for s in (-1, 1):
+        d.line([cx + s * (rw - 120), bot, cx + s * 260, h], fill=(170, 170, 190, 255), width=10)
+    return img, (cx, top - 110)
+
+
+# ------------------------------------------------------------------ vagone ristorante
+class VagoneRistorante:
+    WW, HH = 3300, 1920
+    PAV = 1560           # dove inizia il pavimento
+    SEDUTI = 1475        # piedi dei personaggi seduti (nascosti dal tavolo)
+    CORRIDOIO = 1790     # piedi di chi cammina nel corridoio
+    TAVOLI = {"A": 640, "B": 1290, "C": 2330}
+    BORTOLO = 1830
+    BANCONE = 2880
+    FINESTRE = [380, 960, 1560, 2100, 2640]
+    LAMPADE = [380, 960, 1560, 2100, 2640, 3060]
+
+    def __init__(self):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._tavoli()
+        self.lampada = self._lampada()
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (120, 30, 40, 255))
+        d = ImageDraw.Draw(img)
+        # carta da parati damascata
+        for y in range(240, 1010, 70):
+            for x in range(-20 + (y // 70 % 2) * 45, w, 90):
+                d.polygon([(x, y - 22), (x + 14, y), (x, y + 22), (x - 14, y)], fill=(150, 44, 54, 255))
+                d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(200, 140, 70, 255))
+        # soffitto
+        d.rectangle([0, 0, w, 230], fill=(60, 30, 26, 255))
+        for x in range(0, w, 160):
+            d.rectangle([x, 0, x + 18, 230], fill=(90, 50, 34, 255))
+        d.rectangle([0, 200, w, 246], fill=(190, 140, 60, 255), outline=INK, width=6)
+        # boiserie
+        d.rectangle([0, 1000, w, self.PAV], fill=(96, 44, 26, 255))
+        d.rectangle([0, 990, w, 1024], fill=(150, 90, 50, 255), outline=INK, width=6)
+        for x in range(20, w, 220):
+            d.rounded_rectangle([x, 1060, x + 190, 1500], 10, fill=(110, 54, 32, 255), outline=(70, 32, 18, 255), width=6)
+        # pavimento: tappeto
+        d.rectangle([0, self.PAV, w, h], fill=(110, 26, 34, 255))
+        d.rectangle([0, self.PAV, w, self.PAV + 26], fill=(60, 22, 20, 255))
+        for x in range(0, w, 120):
+            d.polygon([(x, 1700), (x + 60, 1660), (x + 120, 1700), (x + 60, 1740)], fill=(150, 44, 50, 255), outline=(210, 160, 80, 255))
+        d.line([0, 1630, w, 1630], fill=(210, 160, 80, 255), width=6)
+        d.line([0, 1770, w, 1770], fill=(210, 160, 80, 255), width=6)
+        # finestrini (buchi trasparenti)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        for x in self.FINESTRE:
+            box = [x - 170, 380, x + 170, 860]
+            d.rounded_rectangle([box[0] - 28, box[1] - 28, box[2] + 28, box[3] + 28], 120, fill=(70, 36, 20, 255), outline=INK, width=8)
+            md.rounded_rectangle(box, 100, fill=0)
+            d.rounded_rectangle(box, 100, outline=(200, 150, 70, 255), width=6)
+            # tende
+            for s in (-1, 1):
+                cx = x + s * 205
+                d.polygon([(cx - 40, 330), (cx + 40, 330), (cx + 30 - s * 30, 700), (cx + 50 * s, 960), (cx - 30 * s, 960), (cx - 34, 700)], fill=(170, 30, 44, 255), outline=INK)
+                d.ellipse([cx - 22 - s * 12, 680, cx + 22 - s * 12, 720], fill=(220, 170, 70, 255), outline=INK, width=4)
+            # appliques
+        for x in [(a + b) // 2 for a, b in zip(self.FINESTRE, self.FINESTRE[1:])]:
+            d.rectangle([x - 8, 640, x + 8, 700], fill=(190, 140, 60, 255), outline=INK, width=4)
+            d.ellipse([x - 26, 580, x + 26, 650], fill=(255, 220, 140, 255), outline=INK, width=5)
+        # portaoggetti sopra i finestrini
+        d.rectangle([0, 300, w, 316], fill=(190, 140, 60, 255))
+        for x in range(0, w, 40):
+            d.line([x, 316, x + 20, 340], fill=(190, 140, 60, 255), width=4)
+        # porte alle estremita'
+        for x0 in (20, w - 250):
+            d.rounded_rectangle([x0, 300, x0 + 230, self.PAV], 14, fill=(80, 40, 22, 255), outline=INK, width=8)
+            d.ellipse([x0 + 55, 420, x0 + 175, 540], fill=(30, 30, 60, 255), outline=(200, 150, 70, 255), width=8)
+            d.ellipse([x0 + 180, 900, x0 + 206, 926], fill=(220, 170, 70, 255), outline=INK, width=4)
+        # sedili imbottiti dietro i tavoli
+        for x in self.TAVOLI.values():
+            for s in (-1, 1):
+                sx = x + s * 230
+                d.rounded_rectangle([sx - 80, 1000, sx + 80, 1500], 40, fill=(150, 34, 46, 255), outline=INK, width=7)
+                for k in range(3):
+                    d.ellipse([sx - 6, 1080 + k * 110, sx + 6, 1092 + k * 110], fill=(100, 20, 30, 255))
+            d.rounded_rectangle([x - 150, 1050, x + 150, 1500], 40, fill=(140, 30, 42, 255), outline=INK, width=7)
+        # bancone della cucina con fornelli e mensole
+        bx = self.BANCONE
+        d.rectangle([bx - 320, 420, bx + 150, 900], fill=(80, 40, 24, 255), outline=INK, width=6)
+        for yy in (560, 720):
+            d.rectangle([bx - 320, yy, bx + 150, yy + 18], fill=(160, 100, 50, 255), outline=INK, width=4)
+            rng = random.Random(yy)
+            for k in range(7):
+                xx = bx - 290 + k * 62
+                c = rng.choice([(60, 120, 80), (140, 40, 50), (200, 160, 60), (80, 90, 150)])
+                d.rounded_rectangle([xx, yy - 90, xx + 34, yy], 8, fill=c + (255,), outline=INK, width=4)
+                d.rectangle([xx + 10, yy - 112, xx + 24, yy - 90], fill=c + (255,), outline=INK, width=3)
+        img.putalpha(mask)
+        return img, mask
+
+    def _tavoli(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for name, x in self.TAVOLI.items():
+            d.rectangle([x - 14, 1380, x + 14, 1600], fill=(70, 34, 20, 255), outline=INK, width=6)
+            d.ellipse([x - 90, 1580, x + 90, 1616], fill=(70, 34, 20, 255), outline=INK, width=6)
+            d.polygon([(x - 260, 1280), (x + 260, 1280), (x + 280, 1440), (x + 230, 1460), (x + 150, 1440), (x + 60, 1462), (x - 40, 1442), (x - 140, 1462), (x - 230, 1440), (x - 280, 1440)], fill=(246, 244, 236, 255), outline=INK)
+            d.line([(x - 260, 1280), (x + 260, 1280), (x + 280, 1440), (x + 230, 1460), (x + 150, 1440), (x + 60, 1462), (x - 40, 1442), (x - 140, 1462), (x - 230, 1440), (x - 280, 1440), (x - 260, 1280)], fill=INK, width=7, joint="curve")
+            d.rectangle([x - 262, 1270, x + 262, 1290], fill=(250, 250, 246, 255), outline=INK, width=6)
+            # lumino da tavolo
+            d.rectangle([x + 150, 1200, x + 162, 1272], fill=(190, 140, 60, 255), outline=INK, width=4)
+            d.polygon([(x + 120, 1210), (x + 192, 1210), (x + 176, 1160), (x + 136, 1160)], fill=(220, 70, 60, 255), outline=INK)
+            # vaso e piatti
+            d.rounded_rectangle([x - 190, 1210, x - 160, 1272], 8, fill=(140, 200, 220, 255), outline=INK, width=4)
+            d.line([x - 175, 1210, x - 182, 1160], fill=(60, 120, 60, 255), width=5)
+            d.ellipse([x - 196, 1140, x - 168, 1168], fill=(240, 80, 110, 255), outline=INK, width=3)
+            d.ellipse([x - 90, 1258, x + 20, 1282], fill=(255, 255, 255, 255), outline=INK, width=4)
+        # bancone davanti a Chef Mestolo
+        bx = self.BANCONE
+        d.rectangle([bx - 330, 1180, bx + 160, 1580], fill=(110, 56, 30, 255), outline=INK, width=8)
+        d.rectangle([bx - 350, 1160, bx + 180, 1200], fill=(170, 110, 60, 255), outline=INK, width=7)
+        for x in range(bx - 300, bx + 140, 110):
+            d.rounded_rectangle([x, 1240, x + 90, 1540], 10, fill=(126, 66, 36, 255), outline=(80, 40, 20, 255), width=5)
+        # pentolone
+        d.rounded_rectangle([bx - 250, 1060, bx - 70, 1166], 16, fill=(90, 96, 110, 255), outline=INK, width=7)
+        d.rectangle([bx - 262, 1052, bx - 58, 1072], fill=(130, 136, 150, 255), outline=INK, width=6)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 300], fill=(190, 140, 60, 255), width=6)
+        d.polygon([(40, 380), (160, 380), (130, 300), (70, 300)], fill=(230, 200, 120, 255), outline=INK)
+        d.line([(40, 380), (160, 380), (130, 300), (70, 300), (40, 380)], fill=INK, width=6)
+        d.ellipse([84, 370, 116, 402], fill=(255, 246, 200, 255), outline=INK, width=4)
+        return img

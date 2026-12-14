@@ -1,0 +1,33 @@
+{
+  "serie": "L'ultimo treno per Fondovalle",
+  "notte": 1,
+  "titolo": "Il vagone ristorante",
+  "cast": {
+    "TIC": {"voce": "Charon", "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"},
+    "FIAMMETTA": {"voce": "Leda", "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"},
+    "OMBRELLO": {"voce": "Iapetus", "stile": "voce maschile distinta e gentile da vecchio signore elegante, un po' malinconica"},
+    "PIUMA": {"voce": "Gacrux", "stile": "voce femminile matura e aristocratica, teatrale, un po' annoiata e sospettosa"},
+    "TOMO": {"voce": "Enceladus", "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"},
+    "MESTOLO": {"voce": "Algieba", "stile": "voce maschile tonante da cuoco burbero ed energico, che urla dalla cucina"}
+  },
+  "battute": [
+    {"id": "b01", "chi": "TIC", "testo": "Mi chiamo Tic. Da cent'anni controllo i biglietti del Notturno settantasette."},
+    {"id": "b02", "chi": "TIC", "testo": "E in cent'anni, questo treno non si è mai fermato. Nemmeno una volta."},
+    {"id": "b03", "chi": "TIC", "testo": "Biglietti, prego!"},
+    {"id": "b04", "chi": "OMBRELLO", "testo": "Ecco a lei. Scusi il gocciolio: sono sempre bagnato, anche quando non piove."},
+    {"id": "b05", "chi": "PIUMA", "testo": "Controllore, perché stanotte tutti guardano l'orologio?"},
+    {"id": "b06", "chi": "TIC", "testo": "A mezzanotte entriamo nella galleria del Silenzio, signora. Un minuto di buio. Niente di cui preoccuparsi."},
+    {"id": "b07", "chi": "TOMO", "testo": "Niente di cui preoccuparsi... si dice sempre così, all'inizio di un bel capitolo."},
+    {"id": "b08", "chi": "MESTOLO", "testo": "Zuppa di mezzanotte! Ultima chiamata, poi spengo i fornelli!"},
+    {"id": "b09", "chi": "FIAMMETTA", "testo": "Psst! Controllore! C'è un passeggero senza biglietto!"},
+    {"id": "b10", "chi": "TIC", "testo": "Chi?"},
+    {"id": "b11", "chi": "FIAMMETTA", "testo": "Io!"},
+    {"id": "b12", "chi": "TIC", "testo": "Una clandestina! Alla prossima fermata scendi!"},
+    {"id": "b13", "chi": "FIAMMETTA", "testo": "Ma questo treno non si ferma mai!"},
+    {"id": "b14", "chi": "OMBRELLO", "testo": "Chi c'è? Chi mi tocca la spalla? Aiuto!"},
+    {"id": "b15", "chi": "FIAMMETTA", "testo": "Controllore... l'ha sentito? Qualcuno ha bucato un biglietto."},
+    {"id": "b16", "chi": "TIC", "testo": "Il signor Ombrello... è sparito!"},
+    {"id": "b17", "chi": "TIC", "testo": "E questo buco a stella... io non ho mai avuto un punzone così."},
+    {"id": "b18", "chi": "FIAMMETTA", "testo": "Controllore... guardi il finestrino."}
+  ]
+}

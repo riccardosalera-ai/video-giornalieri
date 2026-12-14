@@ -1,0 +1,38 @@
+name: Serie treno - voci di prova
+
+# Solo per le prove della serie "L'ultimo treno per Fondovalle": registra le voci
+# del copione e le salva nel branch serie-treno. Non pubblica nulla.
+on:
+  push:
+    branches: [serie-treno]
+    paths: ["serie_treno/copione_*.json"]
+
+permissions:
+  contents: write
+
+jobs:
+  voci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Registra le voci
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
+        run: |
+          for f in serie_treno/copione_*.json; do
+            n=$(basename "$f" .json); n=${n#copione_}
+            python serie_treno/voci.py "$f" "serie_treno/voci_$n"
+          done
+      - name: Salva le voci nel branch
+        run: |
+          git config user.name "video-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add serie_treno/voci_*
+          git commit -m "Voci di prova della serie treno" || exit 0
+          git push
