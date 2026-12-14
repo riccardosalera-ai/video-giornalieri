@@ -145,5 +145,20 @@
     "titolo": "Il quiz del giorno con Dado: quanto dorme un ghiro? #shorts",
     "modalita": "pubblica",
     "buffer": "pubblicato (voce recuperata a mano)"
+  },
+  {
+    "data": "2026-12-14",
+    "formato": "freddura",
+    "argomento": "Sai perché la scopa si è arrabbiata con il pavimento? Perché lo trova sempre troppo... tirato!",
+    "tipo": "perche",
+    "ambientazione": "salotto",
+    "titolo": "Una lite spazzale! 🧹 La freddura di Lampo la lampadina #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b1f660f4e5641fbcc002c66",
+      "tiktok": "6b1f66125f81751efe47a0ae",
+      "instagram": "6b1f661c5764005428b94e89",
+      "playlist": "non aggiunto (Chiave YouTube non valida: {\n  \"error\": \"invalid_grant\",\n  \"error_description\": \"Token has been expired or revoked.\"\n})"
+    }
   }
 ]
