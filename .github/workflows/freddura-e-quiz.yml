@@ -1,18 +1,20 @@
-name: Freddura e quiz
+name: Serie e freddura
 
-# La freddura del giorno (Lampo) alle 13 e il quiz del giorno (Dado) alle 19, pubblicati senza approvazione.
+# Alle 13 l'episodio del giorno della serie "L'ultimo treno per Fondovalle" (video pronti in speciali/<data>-serie/),
+# alle 19 la freddura del giorno (Lampo). Un video in speciali/<data>-<formato>/ prende il posto di quello generato.
+# Il quiz (Dado) non e' piu' in programma: si puo' ancora lanciare a mano.
 # GitHub a volte salta gli orari: piu' tentativi, e se il video del giorno e' gia' uscito non fa nulla.
 on:
   schedule:
-    - cron: "7 12 * * *"    # 13:07 freddura (ora italiana, 14:07 con l'ora legale)
-    - cron: "37 12 * * *"   # 13:37 freddura
-    - cron: "7 18 * * *"    # 19:07 quiz
-    - cron: "37 18 * * *"   # 19:37 quiz
+    - cron: "7 12 * * *"    # 13:07 serie (ora italiana, 14:07 con l'ora legale)
+    - cron: "37 12 * * *"   # 13:37 serie
+    - cron: "7 18 * * *"    # 19:07 freddura
+    - cron: "37 18 * * *"   # 19:37 freddura
   workflow_dispatch:
     inputs:
       formato:
         type: choice
-        options: [freddura, quiz]
+        options: [serie, freddura, quiz]
         default: freddura
       modalita:
         type: choice
@@ -55,9 +57,10 @@ jobs:
           # Buffer su YouTube fa passare solo 2 video al giorno (uno e' della musica): freddura e quiz vanno su TikTok e Instagram
           SERVIZI_FREDDURA: ${{ vars.SERVIZI_FREDDURA || 'tiktok,instagram' }}
           SERVIZI_QUIZ: ${{ vars.SERVIZI_QUIZ || 'tiktok,instagram' }}
+          SERVIZI_SERIE: ${{ vars.SERVIZI_SERIE || 'tiktok,instagram' }}
         run: |
           FORMATO="${{ inputs.formato }}"
-          if [ -z "$FORMATO" ]; then case "$CRON" in *" 12 "*) FORMATO=freddura;; *) FORMATO=quiz;; esac; fi
+          if [ -z "$FORMATO" ]; then case "$CRON" in *" 12 "*) FORMATO=serie;; *) FORMATO=freddura;; esac; fi
           python src/main.py --formato "$FORMATO" --modalita "${{ inputs.modalita || 'pubblica' }}"
       - name: Pubblica l'anteprima nel branch "anteprima"
         if: always()

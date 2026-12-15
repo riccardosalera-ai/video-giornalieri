@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--proposte", action="store_true")
     ap.add_argument("--issue", type=int)
-    ap.add_argument("--formato", choices=["notizia", "freddura", "quiz"], default="notizia")
+    ap.add_argument("--formato", choices=["notizia", "freddura", "quiz", "serie"], default="notizia")
     ap.add_argument("--playlist", help="aggiunge alla playlist il video YouTube con questo titolo ('ultimo' = l'ultimo pubblicato)")
     args = ap.parse_args()
 
@@ -144,7 +144,8 @@ def main():
 
 QUIZ = os.path.join(ROOT, "data/quiz.json")
 # GitHub a volte fa partire gli orari programmati con ore di ritardo: fuori da queste fasce (ora italiana) non si fa nulla
-FASCE = {"proposte": (6, 12), "freddura": (13, 16), "quiz": (19, 22)}
+FASCE = {"proposte": (6, 12), "serie": (13, 16), "freddura": (19, 22), "quiz": (19, 22)}
+SPECIALI = os.path.join(ROOT, "speciali")
 
 
 def fuori_orario(cosa):
@@ -158,6 +159,29 @@ def fuori_orario(cosa):
     return True
 
 
+def pubblica_speciale(args, oggi, cartella):
+    """Video gia' pronto (es. un episodio della serie del treno) in speciali/<data>-<formato>/: video.mp4 + testi.json."""
+    video = os.path.join(cartella, "video.mp4")
+    testi = json.load(open(os.path.join(cartella, "testi.json"), encoding="utf-8"))
+    print(f"Video pronto per oggi: {cartella} ({testi['titolo_youtube']})")
+    esiti = None
+    if args.modalita != "nessuna":
+        import buffer_api
+        servizi = [x.strip() for x in os.environ.get(f"SERVIZI_{args.formato.upper()}", "tiktok,instagram").split(",")]
+        esiti = buffer_api.pubblica(video, testi, bozza=(args.modalita == "bozza"), servizi=servizi)
+    storico = carica_storico()
+    storico.append({"data": oggi.isoformat(), "formato": args.formato, "argomento": os.path.basename(cartella),
+                    "tipo": "speciale", "titolo": testi.get("titolo_youtube"), "modalita": args.modalita, "buffer": esiti})
+    salva_storico(storico)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write(f"## {args.formato}: video pronto\n\n**Titolo:** {testi['titolo_youtube']}\n\n**Buffer:** {esiti}\n")
+    canali = {k: v for k, v in (esiti or {}).items() if k != "playlist"}
+    if canali and all(str(v).startswith("ERRORE") for v in canali.values()):
+        sys.exit(1)
+
+
 def crea_formato(args):
     """La freddura del giorno (Lampo) o il quiz del giorno (Dado)."""
     import agents, scenes
@@ -165,10 +189,21 @@ def crea_formato(args):
         return
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
     storico = carica_storico()
+    speciale = os.path.join(SPECIALI, f"{oggi.isoformat()}-{args.formato}")
+    if os.path.exists(os.path.join(speciale, "video.mp4")):
+        # un video pronto ha la precedenza (anche se oggi questo formato e' gia' uscito con l'orario vecchio)
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
+                s.get("argomento") == os.path.basename(speciale) and s.get("modalita") != "nessuna" for s in storico):
+            print(f"{os.path.basename(speciale)} gia' pubblicato: niente da fare")
+            return
+        return pubblica_speciale(args, oggi, speciale)
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
             s.get("data") == oggi.isoformat() and s.get("formato") == args.formato and s.get("modalita") != "nessuna"
             for s in storico):
         print(f"{args.formato} di oggi gia' fatto: niente da fare")
+        return
+    if args.formato == "serie":
+        print(f"Nessun episodio della serie pronto per oggi in {speciale}: niente da pubblicare")
         return
     out_dir = os.path.join(ROOT, "output", f"{oggi.isoformat()}-{args.formato}")
     os.makedirs(out_dir, exist_ok=True)
