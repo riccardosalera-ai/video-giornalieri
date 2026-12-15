@@ -182,6 +182,47 @@ def pubblica_speciale(args, oggi, cartella):
         sys.exit(1)
 
 
+TRAILER_SERIE = "2026-12-15-freddura"  # il trailer e' uscito su TikTok e Instagram al posto della freddura
+PLAYLIST_SERIE = "L'ultimo treno per Fondovalle"
+
+
+def serie_youtube(args, oggi):
+    """Su YouTube la serie esce con un giorno di ritardo, nello spazio che era della notizia (Buffer: max 2 video al giorno).
+    Ogni giorno va su YouTube il primo video della serie (trailer, poi gli episodi in ordine) uscito su TikTok/Instagram
+    in un giorno precedente e non ancora pubblicato su YouTube: uno al giorno, e se un giorno salta si recupera dopo."""
+    if args.modalita != "pubblica" or "youtube" not in os.environ.get("SERIE_YOUTUBE", "youtube"):
+        return
+    storico = carica_storico()
+    if any(s.get("data") == oggi.isoformat() and s.get("formato") == "serie-youtube" for s in storico):
+        print("Serie su YouTube: oggi gia' pubblicata")
+        return
+    fatti = {s.get("argomento") for s in storico if s.get("formato") == "serie-youtube"
+             and not str((s.get("buffer") or {}).get("youtube", "")).startswith("ERRORE")}  # se fallisce, ci riprova domani
+    cartelle = [TRAILER_SERIE] + sorted(c for c in os.listdir(SPECIALI) if c.endswith("-serie"))
+    prossimo = next((c for c in cartelle if c[:10] < oggi.isoformat() and c not in fatti
+                     and os.path.exists(os.path.join(SPECIALI, c, "video.mp4"))), None)
+    if not prossimo:
+        print("Serie su YouTube: nessun video in attesa")
+        return
+    cartella = os.path.join(SPECIALI, prossimo)
+    testi = json.load(open(os.path.join(cartella, "testi.json"), encoding="utf-8"))
+    print(f"Serie su YouTube: {prossimo} ({testi['titolo_youtube']})")
+    import buffer_api
+    esiti = buffer_api.pubblica(os.path.join(cartella, "video.mp4"), testi, bozza=False, servizi=["youtube"])
+    if not str(esiti.get("youtube", "ERRORE")).startswith("ERRORE"):
+        import youtube_playlist
+        if youtube_playlist.configurato():
+            try:
+                esiti["playlist"] = youtube_playlist.aggiungi(testi["titolo_youtube"], nome=PLAYLIST_SERIE)
+            except Exception as e:
+                esiti["playlist"] = f"ERRORE: {e}"
+    storico = carica_storico()
+    storico.append({"data": oggi.isoformat(), "formato": "serie-youtube", "argomento": prossimo, "tipo": "speciale",
+                    "titolo": testi.get("titolo_youtube"), "modalita": "pubblica", "buffer": esiti})
+    salva_storico(storico)
+    print("Serie su YouTube:", esiti)
+
+
 def crea_formato(args):
     """La freddura del giorno (Lampo) o il quiz del giorno (Dado)."""
     import agents, scenes
@@ -195,8 +236,15 @@ def crea_formato(args):
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
                 s.get("argomento") == os.path.basename(speciale) and s.get("modalita") != "nessuna" for s in storico):
             print(f"{os.path.basename(speciale)} gia' pubblicato: niente da fare")
+            if args.formato == "serie":
+                serie_youtube(args, oggi)
             return
-        return pubblica_speciale(args, oggi, speciale)
+        pubblica_speciale(args, oggi, speciale)
+        if args.formato == "serie":
+            serie_youtube(args, oggi)
+        return
+    if args.formato == "serie":
+        serie_youtube(args, oggi)
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
             s.get("data") == oggi.isoformat() and s.get("formato") == args.formato and s.get("modalita") != "nessuna"
             for s in storico):
@@ -204,7 +252,7 @@ def crea_formato(args):
         return
     if args.formato == "serie":
         print(f"Nessun episodio della serie pronto per oggi in {speciale}: niente da pubblicare")
-        return
+        return serie_youtube(args, oggi)
     out_dir = os.path.join(ROOT, "output", f"{oggi.isoformat()}-{args.formato}")
     os.makedirs(out_dir, exist_ok=True)
     video = os.path.join(out_dir, f"{args.formato}-{oggi.isoformat()}.mp4")

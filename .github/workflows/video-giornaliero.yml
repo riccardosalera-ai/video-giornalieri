@@ -62,7 +62,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
-          BUFFER_SERVIZI: ${{ vars.BUFFER_SERVIZI || 'youtube,instagram,tiktok' }}
+          BUFFER_SERVIZI: ${{ vars.BUFFER_SERVIZI || 'instagram,tiktok' }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts' }}
           GITHUB_TOKEN: ${{ github.token }}
