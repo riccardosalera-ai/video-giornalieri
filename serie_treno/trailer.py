@@ -29,21 +29,24 @@ E.SCALETTA = [
              "FIAMMETTA": {"visibile": True, "x": 1880, "va": 1880, "espr": "spaventato", "braccia": "lanterna", "verso": -1}},
      "cam": {"chi": ["FIAMMETTA"], "z": 2.2, "taglio": True}},
     {"pausa": 0.5, "sfx": [(0.0, "clac", 1.0)]},
-    {"scena": "testo", "pausa": 2.0, "testo": ["Dodici passeggeri.", "Un colpevole."], "sfx": [(0.0, "riser", 0.6)]},
+    {"scena": "testo", "pausa": 2.4, "testo": ["Dodici passeggeri.", "Ogni notte, uno di meno."], "sfx": [(0.0, "riser", 0.6)]},
     {"scena": "ristorante", "id": "r04", "set": {"OMBRELLO": {"espr": "preoccupato", "sguardo": (0.6, 0.2)}, "TIC": {"x": 1100, "va": 1100}, "FIAMMETTA": {"visibile": False}},
      "cam": {"chi": ["OMBRELLO"], "z": 2.1, "taglio": True}},
     {"id": "r05", "set": {"LENTE": {"espr": "preoccupato", "braccia": "pensa", "sguardo": (0.3, -0.9)}},
      "cam": {"chi": ["LENTE"], "z": 2.2, "taglio": True}},
-    {"scena": "sospetti", "pausa": 2.6, "sfx": [(0.0, "riser", 0.8)]},
+    {"scena": "testo", "pausa": 2.2, "testo": ["Tutti hanno un segreto."], "sfx": [(0.0, "battito", 1.0), (0.8, "battito", 1.0)]},
+    {"scena": "sospetti", "pausa": 3.6, "sfx": [(0.0, "riser", 0.8)]},
     {"scena": "buio", "id": "r06", "set": {"FIAMMETTA": {"visibile": True, "x": 1880, "va": 1880, "a": "TIC", "espr": "spaventato", "braccia": "lanterna"}, "TIC": {"x": 1700, "va": 1700, "a": "FIAMMETTA", "espr": "spaventato", "braccia": "difesa"}},
      "cam": {"chi": ["TIC", "FIAMMETTA"], "z": 1.75, "taglio": True}},
     {"scena": "biglietto", "pausa": 1.3, "sfx": [(0.0, "braam", 1.0), (0.9, "timbro", 1.0)]},
-    {"scena": "lampi", "id": "r07", "sfx": [(0.0, "riser", 1.0)]},
-    {"scena": "nero", "pausa": 1.1},
+    {"scena": "testo", "pausa": 2.6, "testo": ["20 notti. 20 indizi.", "Un solo colpevole."], "sfx": [(0.0, "braam", 0.9)]},
+    {"scena": "lampi", "id": "r07", "sfx": [(0.0, "riser", 1.0)] + [(0.15 + q * 0.42 * 0.9 ** q, "battito", 0.9) for q in range(9)]},
+    {"scena": "nero", "pausa": 1.3},
+    {"scena": "testo", "pausa": 2.4, "testo": ["Riuscirai a scoprire", "chi è?"]},
     {"scena": "primissimo", "id": "r08", "set": {"TIC": {"espr": "preoccupato", "a": None, "braccia": "giu"}, "FIAMMETTA": {"visibile": False}},
      "cam": {"chi": ["TIC"], "z": 3.2, "taglio": True}},
     {"pausa": 0.5},
-    {"scena": "logo", "pausa": 3.6, "sfx": [(0.0, "braam", 1.3), (1.0, "clac", 1.0)]},
+    {"scena": "logo", "pausa": 4.2, "sfx": [(0.0, "braam", 1.3), (1.0, "clac", 1.0)]},
     {"scena": "nero", "pausa": 0.5},
     {"scena": "dopo", "id": "r09", "set": {"TIC": {"espr": "felice", "braccia": "punzona", "a": None}}, "cam": {"chi": ["TIC"], "z": 1.6, "taglio": True}},
     {"pausa": 0.8, "sfx": [(0.1, "clac", 1.0)]},
@@ -102,8 +105,8 @@ def scena_logo(t, dur):
     f = E.logo(t > 0.9).copy()
     d = ImageDraw.Draw(f)
     if t > 1.2:
-        testo_ombra(d, (W // 2, 1480), "UNA NUOVA SERIE", font(F_TYPE, 60), (255, 255, 255), stroke=6)
-        testo_ombra(d, (W // 2, 1570), "OGNI GIORNO ALLE 13", font(F_TYPE, 70), (255, 206, 90), stroke=7)
+        testo_ombra(d, (W // 2, 1460), "STAGIONE 1", font(F_TIT, 84), (255, 255, 255), stroke=8)
+        testo_ombra(d, (W // 2, 1570), "OGNI GIORNO ALLE 13", font(F_TYPE, 66), (255, 206, 90), stroke=7)
     f.alpha_composite(risorse().vig)
     return f
 

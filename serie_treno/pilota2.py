@@ -17,6 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import personaggi as P  # noqa: E402
 import scenografie as S  # noqa: E402
+import stile  # noqa: E402
 import suono as A  # noqa: E402
 import dividi  # noqa: E402
 from render import read_wav  # noqa: E402
@@ -44,7 +45,7 @@ GANCIO_ESTERNO = False
 # ------------------------------------------------------------------ regia
 SCALETTA = [
     {"scena": "freddo", "pausa": 3.8, "sfx": [(0.2, "battito", 0.9), (1.1, "battito", 0.9), (3.3, "clac", 1.0), (3.3, "colpo", 0.8)]},
-    {"scena": "sigla", "pausa": 6.6},
+    {"scena": "sigla", "pausa": 8 * 0.95 + 2.6},
     {"scena": "esterno", "pausa": 1.4},
     {"id": "p01"},
     {"pausa": 0.3},
@@ -117,7 +118,7 @@ SCALETTA = [
     {"pausa": 0.6},
     {"scena": "missione", "pausa": 0.8, "sfx": [(0.0, "clac", 0.8)]},
     {"id": "p23"},
-    {"pausa": 4.2},
+    {"pausa": 7.0},
 ]
 
 INIZIALE = {
@@ -550,8 +551,20 @@ def scena_esterno(t, dur):
         od = ImageDraw.Draw(ov)
         testo_ombra(od, (W // 2, 520), "L'ULTIMO TRENO", font(F_TIT, 118), (250, 232, 190), stroke=10)
         testo_ombra(od, (W // 2, 650), "PER FONDOVALLE", font(F_TIT, 118), (250, 232, 190), stroke=10)
+        testo_ombra(od, (W // 2, 400), STAGIONE, font(F_TYPE, 50), (255, 255, 255), stroke=6)
         testo_ombra(od, (W // 2, 770), "NOTTE 1  ·  IL VAGONE RISTORANTE", font(F_TYPE, 44), (255, 200, 110), stroke=6)
         ov.putalpha(ov.getchannel("A").point(lambda v: int(v * al)))
+        f.alpha_composite(ov)
+    if 6.2 < t < 11.6:
+        a3 = min(1, (t - 6.2) / 0.4) * min(1, (11.6 - t) / 0.4)
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        od = ImageDraw.Draw(ov)
+        od.rounded_rectangle([90, 380, W - 90, 760], 40, fill=(20, 14, 34, 225), outline=(255, 206, 90), width=8)
+        testo_ombra(od, (W // 2, 455), "ATTENZIONE!", font(F_TIT, 84), (255, 206, 90), stroke=8)
+        testo_ombra(od, (W // 2, 560), "In questo episodio è nascosto", font(F_SUB, 54), (255, 255, 255), stroke=6)
+        testo_ombra(od, (W // 2, 630), "un INDIZIO.", font(F_SUB, 54), (255, 255, 255), stroke=6)
+        testo_ombra(od, (W // 2, 700), "Guarda bene ogni dettaglio!", font(F_SUB, 50), (255, 230, 170), stroke=6)
+        ov.putalpha(ov.getchannel("A").point(lambda v: int(v * a3)))
         f.alpha_composite(ov)
     gancio = "Ogni notte, a mezzanotte, sparisce un passeggero."
     if GANCIO_ESTERNO and 1.0 < t < 6.0:
@@ -697,8 +710,12 @@ def silhouette(im, rim=(255, 200, 110)):
 
 _CARTE = {}
 SIGLA = [("TIC", "il controllore", (38, 54, 118), False), ("FIAMMETTA", "la clandestina", (170, 70, 30), False),
-         ("MESTOLO", "?", (90, 20, 30), True), ("PIUMA", "?", (60, 30, 90), True), ("FONO", "?", (80, 50, 20), True),
-         ("LENTE", "?", (30, 30, 90), True), ("BORTOLO", "?", (50, 40, 20), True), ("TOMO", "?", (20, 60, 40), True)]
+         ("MESTOLO", "Cosa bolle in pentola?", (90, 20, 30), True), ("PIUMA", "Non dorme mai.", (60, 30, 90), True),
+         ("FONO", "Sente tutto.", (80, 50, 20), True), ("LENTE", "Guarda le stelle.", (30, 30, 90), True),
+         ("BORTOLO", "Nessuno l'ha mai visto aperto.", (50, 40, 20), True), ("TOMO", "Sa troppe cose.", (20, 60, 40), True)]
+SIGLA_T = 0.95   # secondi per carta
+NOME["BORTOLO"] = "BORTOLO"
+STAGIONE = "STAGIONE 1  ·  EPISODIO 1"
 
 
 def carta(i):
@@ -708,16 +725,16 @@ def carta(i):
     bg = S.grad(W, H, tuple(int(c * 0.35) for c in col), col).convert("RGBA")
     g = S.glow(700, (255, 230, 180), 0.35)
     bg.alpha_composite(g, (W // 2 - 700, 760 - 700))
-    pose = {"t": 0.3, "espr": "felice" if not sil else "sospettoso", "braccia": "saluta" if chi in ("TIC", "FIAMMETTA") else "giu",
-            "scala": 1.55 if chi != "BORTOLO" else 2.0, "apri": 20}
+    pose = {"t": 0.3, "espr": "felice" if not sil else "sospettoso", "braccia": "saluta" if chi in ("TIC", "FIAMMETTA") else
+            {"MESTOLO": "mescola", "PIUMA": "tazza", "TOMO": "libro"}.get(chi, "giu"),
+            "scala": 1.55 if chi != "BORTOLO" else 2.0, "apri": 20, "senza_formina": True}
     im, (fx, fy) = DISEGNO[chi](pose)
-    if sil:
-        im = silhouette(im)
     bg.alpha_composite(im, (W // 2 - fx, 1420 - fy))
     d = ImageDraw.Draw(bg)
     if sil:
-        testo_ombra(d, (W // 2, 560), "?", font(F_TIT, 260), (255, 206, 90), stroke=12)
-        testo_ombra(d, (W // 2, 1560), "SOSPETTATO", font(F_TYPE, 70), (255, 255, 255), stroke=7)
+        testo_ombra(d, (W // 2, 400), "SOSPETTATO", font(F_TYPE, 70), (255, 206, 90), stroke=7)
+        testo_ombra(d, (W // 2, 1560), NOME[chi], font(F_TIT, 104), (250, 232, 190), stroke=10)
+        testo_ombra(d, (W // 2, 1680), ruolo, font(F_TYPE, 54), (255, 255, 255), stroke=6)
     else:
         testo_ombra(d, (W // 2, 1560), NOME[chi], font(F_TIT, 120), (250, 232, 190), stroke=10)
         testo_ombra(d, (W // 2, 1680), ruolo, font(F_TYPE, 60), (255, 255, 255), stroke=6)
@@ -756,22 +773,22 @@ def logo(buco):
 
 def scena_sigla(t, dur):
     n = len(SIGLA)
-    tc = 0.42
+    tc = SIGLA_T
     if t < n * tc:
         i = int(t / tc)
         k = (t - i * tc) / tc
         im = carta(i)
-        z = 1.0 + 0.06 * k
+        z = 1.0 + 0.05 * k
         cw, ch = W / z, H / z
         f = im.transform((W, H), Image.EXTENT, ((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2), Image.BILINEAR)
-        if k < 0.15:
-            f = Image.blend(Image.new("RGBA", (W, H), (255, 255, 255, 255)), f, k / 0.15)
+        if k < 0.1:
+            f = Image.blend(Image.new("RGBA", (W, H), (255, 255, 255, 255)), f, k / 0.1)
         return f
     tl = t - n * tc
     f = logo(tl > 0.75).copy()
     d = ImageDraw.Draw(f)
     if tl > 1.0:
-        testo_ombra(d, (W // 2, 1480), "OGNI GIORNO ALLE 13", font(F_TYPE, 64), (255, 206, 90), stroke=7)
+        testo_ombra(d, (W // 2, 1480), STAGIONE, font(F_TYPE, 62), (255, 206, 90), stroke=7)
     if tl < 0.2:
         f = Image.blend(Image.new("RGBA", (W, H), (255, 255, 255, 255)), f, tl / 0.2)
     f.alpha_composite(risorse().vig)
@@ -785,6 +802,7 @@ def scena_freddo(fr, t, dur):
     fr["cam"] = (650 + 30 * t, 1180, 1.55 + 0.08 * t)
     f = vagone(fr, t, buio=0.9, luce_f=1.0, extra=biglietto_sul_tavolo)
     d = ImageDraw.Draw(f)
+    testo_ombra(d, (W // 2, 300), STAGIONE, font(F_TYPE, 46), (255, 206, 90), stroke=6)
     gancio = ["Ogni notte, a mezzanotte,", "sparisce un passeggero."]
     n = int(t * 24)
     y = 560
@@ -806,8 +824,8 @@ def lineup():
     im = Image.new("RGBA", (W, 560), (0, 0, 0, 0))
     sosp = ["MESTOLO", "PIUMA", "TOMO", "FONO", "LENTE", "BORTOLO"]
     for i, chi in enumerate(sosp):
-        c, (fx, fy) = DISEGNO[chi]({"t": 0.5, "scala": 0.5 if chi != "BORTOLO" else 0.55, "apri": 20})
-        c = silhouette(c, rim=(255, 206, 90))
+        c, (fx, fy) = DISEGNO[chi]({"t": 0.5, "scala": 0.5 if chi != "BORTOLO" else 0.55, "apri": 20,
+                                    "espr": "sospettoso", "senza_formina": True})
         x = 95 + i * 178
         im.alpha_composite(c, (x - fx, 420 - fy))
         d = ImageDraw.Draw(im)
@@ -818,29 +836,71 @@ def lineup():
     return im
 
 
+def stella_icona(r, col=(255, 200, 60), spessore=None):
+    """Stella dorata a contorno, come la formina nascosta e il buco nel biglietto."""
+    k = 3
+    im = Image.new("RGBA", (2 * r * k, 2 * r * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    pts = []
+    for q in range(10):
+        a = -math.pi / 2 + q * math.pi / 5
+        rr = (r - 6) * k if q % 2 == 0 else (r - 6) * k * 0.45
+        pts.append((r * k + rr * math.cos(a), r * k + rr * math.sin(a)))
+    d.polygon(pts, fill=(255, 236, 160, 60))
+    d.line(pts + [pts[0]], fill=col + (255,), width=(spessore or max(6, r // 6)) * k, joint="curve")
+    im = im.resize((2 * r, 2 * r), Image.LANCZOS)
+    return stile.gomma(im, r / 120, lucido=1.4)
+
+
 def scena_missione(t, dur):
     r = risorse()
     f = S.grad(W, H, (10, 8, 26), (46, 24, 66)).convert("RGBA")
     d = ImageDraw.Draw(f)
-    a = min(1, t / 0.4)
-    testo_ombra(d, (W // 2, 250), "LA TUA MISSIONE", font(F_TIT, 112), (255, 206, 90), stroke=10)
-    pul = 1 + 0.04 * math.sin(t * 6)
-    testo_ombra(d, (W // 2, 365), "RIGUARDA LA PUNTATA!", font(F_SUB, int(70 * pul)), (255, 90, 80), stroke=8)
-    box = [70, 430, W - 70, 900]
-    d.rounded_rectangle(box, 30, fill=(244, 230, 186), outline=(214, 166, 62), width=8)
-    righe = [("In questo vagone è nascosto", INK), ("l'INDIZIO 2: una STELLA", (170, 30, 40)), ("uguale al buco nel biglietto.", INK),
-             ("L'hai vista? Dove?", INK), ("Domani ti diamo un aiuto.", (110, 90, 70))]
-    y = 495
-    for i, (rg, col) in enumerate(righe):
-        if t > 0.3 + i * 0.35:
-            d.text((W // 2, y), rg, font=font(F_TYPE, 58), fill=col, anchor="mm")
-        y += 82
-    if t > 1.8:
-        f.alpha_composite(lineup(), (0, 930))
-    if t > 2.4:
-        testo_ombra(d, (W // 2, 1560), "Scrivi DOVE nei commenti!", font(F_SUB, 62), (255, 255, 255), stroke=7)
-    if t > dur - 4.0:
-        testo_ombra(d, (W // 2, 1680), "NOTTE 2 · IL VAGONE LETTO · DOMANI ALLE 13", font(F_TYPE, 40), (255, 200, 110), stroke=5)
+    pagina2 = t > dur - 6.2
+    if not pagina2:
+        testo_ombra(d, (W // 2, 230), "LA TUA MISSIONE", font(F_TIT, 112), (255, 206, 90), stroke=10)
+        testo_ombra(d, (W // 2, 350), "TROVA QUESTA STELLA DORATA", font(F_SUB, 60), (255, 255, 255), stroke=7)
+        rr = int(190 * (1 + 0.05 * math.sin(t * 5)) * min(1, 0.4 + t / 0.5))
+        g = S.glow(360, (255, 210, 110), 0.55)
+        f.alpha_composite(g, (W // 2 - 360, 650 - 360))
+        f.alpha_composite(stella_icona(rr), (W // 2 - rr, 650 - rr))
+        d = ImageDraw.Draw(f)
+        testo_ombra(d, (W // 2, 880), "INDIZIO 2", font(F_TYPE, 58), (255, 206, 90), stroke=6)
+        box = [70, 950, W - 70, 1290]
+        d.rounded_rectangle(box, 30, fill=(244, 230, 186), outline=(214, 166, 62), width=8)
+        righe = [("È piccola, come quella del biglietto,", INK), ("ed è nascosta addosso a uno", INK),
+                 ("dei passeggeri del vagone.", INK), ("Su chi? Dove?", (170, 30, 40))]
+        y = 1010
+        for i, (rg, col) in enumerate(righe):
+            if t > 0.4 + i * 0.4:
+                d.text((W // 2, y), rg, font=font(F_TYPE, 44), fill=col, anchor="mm")
+            y += 74
+        if t > 2.2:
+            pul = 1 + 0.05 * math.sin(t * 7)
+            testo_ombra(d, (W // 2, 1400), "NON L'HAI VISTA?", font(F_SUB, 66), (255, 255, 255), stroke=7)
+            testo_ombra(d, (W // 2, 1500), "RIGUARDA LA PUNTATA!", font(F_TIT, int(78 * pul)), (255, 90, 80), stroke=9)
+        if t > 3.2:
+            testo_ombra(d, (W // 2, 1630), "Scrivi nei commenti DOVE l'hai trovata", font(F_SUB, 50), (255, 230, 170), stroke=6)
+    else:
+        tp = t - (dur - 6.2)
+        testo_ombra(d, (W // 2, 220), "COME SI GIOCA", font(F_TIT, 110), (255, 206, 90), stroke=10)
+        passi = [("1", "Ogni episodio nasconde", "un indizio."), ("2", "Trovalo e scrivi nei", "commenti dove l'hai visto."),
+                 ("3", "Raccogli tutti gli indizi:", "a fine stagione scopri chi è!")]
+        y = 360
+        for i, (n, a1, a2) in enumerate(passi):
+            if tp > 0.2 + i * 0.5:
+                d.ellipse([90, y, 190, y + 100], fill=(255, 206, 90), outline=(120, 70, 20), width=6)
+                d.text((140, y + 52), n, font=font(F_TIT, 64), fill=INK, anchor="mm")
+                testo_ombra(d, (220, y + 22), a1, font(F_SUB, 52), (255, 255, 255), stroke=6, anchor="lm")
+                testo_ombra(d, (220, y + 82), a2, font(F_SUB, 52), (255, 255, 255), stroke=6, anchor="lm")
+            y += 170
+        if tp > 1.8:
+            testo_ombra(d, (W // 2, 930), "CHI È IL COLPEVOLE?", font(F_TIT, 84), (255, 206, 90), stroke=8)
+            f.alpha_composite(lineup(), (0, 960))
+            d = ImageDraw.Draw(f)
+        if tp > 2.6:
+            testo_ombra(d, (W // 2, 1580), "EPISODIO 2  ·  IL VAGONE LETTO", font(F_TYPE, 52), (255, 255, 255), stroke=6)
+            testo_ombra(d, (W // 2, 1670), "DOMANI ALLE 13", font(F_TIT, 80), (255, 206, 90), stroke=8)
     f.alpha_composite(r.vig)
     return f
 
@@ -863,8 +923,8 @@ def ombra_sul_muro(frame, x0, y0, z, quando, t=0.0):
 # ------------------------------------------------------------------ sovrimpressioni
 def intestazione(f, ora, t, allarme=False):
     d = ImageDraw.Draw(f)
-    d.rounded_rectangle([50, 170, 330, 250], 40, fill=(14, 10, 22, 200), outline=(214, 166, 62), width=5)
-    d.text((190, 211), "NOTTE 1", font=font(F_TYPE, 46), fill=(250, 232, 190), anchor="mm")
+    d.rounded_rectangle([50, 170, 370, 250], 40, fill=(14, 10, 22, 200), outline=(214, 166, 62), width=5)
+    d.text((210, 211), "S1 · EP 1", font=font(F_TYPE, 46), fill=(250, 232, 190), anchor="mm")
     col = (255, 90, 80) if allarme and int(t * 4) % 2 == 0 else (250, 232, 190)
     d.rounded_rectangle([W - 330, 170, W - 50, 250], 40, fill=(14, 10, 22, 200), outline=(214, 166, 62), width=5)
     cx, cy = W - 280, 210
@@ -1035,10 +1095,10 @@ def audio(items, total):
     a, b = sc_t["freddo"]
     A.add(mus, A.fade(A.drone(b - a, A.note(37)), 0.3, 0.2), a, 0.45)
     a, b = sc_t["sigla"]
-    A.add(mus, A.fade(A.tema(b - a + 0.6, bpm=132, tensione=0.6), 0.05, 0.6), a, 0.75)
+    A.add(mus, A.fade(A.tema(b - a + 0.6, bpm=112, tensione=0.6), 0.05, 0.6), a, 0.75)
     for q in range(len(SIGLA)):
-        A.add(sfx, A.whoosh(0.35), a + q * 0.42, 0.35)
-    A.add(sfx, A.clac(), a + len(SIGLA) * 0.42 + 0.75, 1.0)
+        A.add(sfx, A.whoosh(0.4), a + q * SIGLA_T, 0.35)
+    A.add(sfx, A.clac(), a + len(SIGLA) * SIGLA_T + 0.75, 1.0)
     a, b = sc_t["missione"]
     A.add(mus, A.fade(A.tema(b - a, bpm=96, tensione=0.5), 0.3, 1.5), a, 0.5)
     a, b = sc_t["esterno"]
