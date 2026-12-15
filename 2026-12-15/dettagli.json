@@ -1,0 +1,69 @@
+{
+  "data": "2026-12-15",
+  "notizia": {
+    "argomento": "Lo spazio ci sorprende: la sonda Voyager 1 torna a inviare dati",
+    "perche_oggi": "Notizia di attualità scientifica confermata dalle fonti di oggi.",
+    "fatti": [
+      "La storica sonda Voyager 1 ha ripreso a comunicare con la Terra",
+      "La sonda continua il suo viaggio straordinario nello spazio profondo",
+      "È uno dei progetti spaziali più longevi e affascinanti di sempre"
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOQnNHd3FkUWw2Z1RQWnJwWGNzV3lfYVRXSk5NUkdEZzY2Nzh2SWI0TTI5NENtcnhCQ3JSQVhldlpQNjZGazJNZ0VxQmRleXBUQnN4N3Q1blpMS0M5NkRIX3dwbEhBc200QnZ4Z0NpVWxYMEVFQnI1ZXozSHdyR01rRzAyckJQVm9uR25IMnZVZm5yd0dlX2REeGZTaFNqbHBETHQ4RGVlbW9GVy1zaU90S1gwWE9IbTJwRXhGQU1mNUVRTHFiS2dpdktzckN1SDUza05VSWdaQ1hlaHRxajUwQXdPRS1RRU5fb1BQTDhYX3VfVk5Ob3JEeEFtOXDSAYICQVVfeXFMTXUwZ3FmaEhfb1hjM1FUTHBob19ZSlF0QXNpTjItYlByYTFybFNCUGFCWUoxZVh0emR6Qy13a012M1RyNzNEMzdUWF90c0JBUmRfOVRWNmJfY3JhWENiQ0xvTWVGNDNRRjBUaHFweWdiU3hvTy0zUXNZY3hpTC1zS2NleTdMVzFCcm40VGF0Z05UTDluUjY0Q210enA4YTN4VHB1eXY2LXNyV3pGSUo4R1JIcXhwUlNxRERMWWtmNWNYczVfVjVrNWd0aEhGblBmLXNXMW9HSkRzSTlnRmtWSTMxU1hHNjlIeFVxaGVsT1ZORUlOQUpXM3BCNHUwX1RwMGVB?oc=5"
+    ],
+    "spunto_comico": "Anche i messaggi di buongiorno dallo spazio ci mettono meno del corriere a consegnare un pacco!"
+  },
+  "copione": {
+    "titolo_schermo": "Voyager uno torna a chiamare",
+    "ambientazione": "spazio",
+    "accessori": {
+      "LIA": [
+        "casco_astronauta",
+        "cuffie"
+      ],
+      "GINO": [
+        "occhiali_sole",
+        "sciarpa"
+      ],
+      "TINA": [
+        "occhiali_tondi",
+        "medaglia"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Ascolta Gino, la storica sonda Voyager uno ha ripreso a comunicare con la Terra dallo spazio profondo!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Che notizia fantastica! Anche i messaggi di buongiorno dallo spazio ci mettono meno del corriere a consegnare un pacco!"
+      },
+      {
+        "chi": "TINA",
+        "testo": "Qui linea dallo spazio profondo, confermo tutto!"
+      },
+      {
+        "chi": "TINA",
+        "testo": "È il progetto spaziale più longevo di sempre."
+      },
+      {
+        "chi": "LIA",
+        "testo": "È un viaggio davvero straordinario e affascinante!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io invece faccio viaggi straordinari dal letto al divano, ma senza carburante."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Quasi quasi mi metto in orbita pure io attorno alla moka!"
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "La sonda Voyager 1 invia di nuovo dati! #shorts",
+    "didascalia": "Lia e Gino festeggiano il ritorno dei segnali dalla storica sonda spaziale Voyager 1, in viaggio nello spazio profondo. Un traguardo straordinario per l'esplorazione dell'universo! Video animato creato con l'aiuto dell'IA. #Voyager1 #Spazio #Astronomia #Scienza #CartoniAnimati"
+  },
+  "durata": 41.089999999999996
+}
