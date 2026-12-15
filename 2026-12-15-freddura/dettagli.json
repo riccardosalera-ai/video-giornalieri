@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-15",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Montagne russe in cucina",
+    "ambientazione": "montagna",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Qual è la differenza tra un cuoco e un alpinista?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Che il cuoco monta la panna, mentre l'alpinista... monta la tenda!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Lampo e la freddura impossibile! 💡🥶 #shorts",
+    "didascalia": "Lampo la lampadina colpisce ancora con un enigma da non perdere! Tagga un amico goloso o amante della montagna per scoprire la risposta. Video animato creato con l'aiuto dell'IA. #FredduraDelGiorno #LampoLaLampadina #Ridere #Battute #Umorismo"
+  },
+  "durata": 14.5
+}
