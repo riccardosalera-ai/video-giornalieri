@@ -1,0 +1,62 @@
+{
+  "data": "2026-12-16",
+  "notizia": {
+    "argomento": "Il meteo delle feste 2026",
+    "perche_oggi": "Mancano esattamente nove giorni alla Vigilia di Natale e diamo un'occhiata in anteprima alle tendenze meteorologiche per le festività.",
+    "fatti": [
+      "Siamo a dicembre 2026 e ci avviciniamo alla settimana clou delle festività natalizie.",
+      "Le previsioni a lungo termine per il periodo tra la Vigilia e Santo Stefano indicano la consueta alternanza di freddo invernale e possibili rimonte anticicloniche.",
+      "Gli italiani si preparano a organizzare pranzi, cene e tradizionali passeggiate all'aperto controllando gli ultimi aggiornamenti dei modelli meteo."
+    ],
+    "fonti": [
+      "https://www.ilmeteo.it",
+      "https://www.3bmeteo.com"
+    ],
+    "spunto_comico": "Comunque vada il meteo, la vera certezza per Santo Stefano è una sola: la riapertura sistematica del maxi-tupperware della lasagna avanzata della Vigilia, rigorosamente protetta da incursioni nemiche!"
+  },
+  "copione": {
+    "titolo_schermo": "Meteo e lasagne",
+    "ambientazione": "inverno",
+    "accessori": {
+      "LIA": [
+        "cappello_natale",
+        "sciarpa"
+      ],
+      "GINO": [
+        "berretto_lana",
+        "papillon"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Mancano nove giorni alla Vigilia e guardiamo le previsioni meteo per le feste!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Che ci sia il sole o la neve, la mia pressione si alza solo per la lasagna in arrivo."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Le previsioni indicano la classica alternanza tra freddo e rimonte anticicloniche."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Ottimo, così l'anticiclone si ferma sul divano e il freddo resta fuori a guardare me che mangio."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Gli italiani si preparano a pranzi, cene e alle tradizionali passeggiate all'aperto."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Passeggiate per digerire? Io preferisco un sonnellino strategico a prova di tupperware."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il meteo delle feste con Lia e Gino #shorts",
+    "didascalia": "Cosa dicono le previsioni meteo per queste feste? Tra freddo invernale e anticiclone, Lia e Gino commentano il clima perfetto per pranzi e sonnellini strategici. Video animato creato con l'aiuto dell'IA. #MeteoFeste #Natale2026 #LiaEGino #CartoniAnimati #PrevisioniMeteo"
+  },
+  "durata": 43.526374999999994
+}
