@@ -794,5 +794,121 @@ def lente(posa):
     return _finish(p, posa, ox, oy)
 
 
+
+# ------------------------------------------------------------------ NONNA CIABATTA
+PINK = (236, 150, 170, 255)
+PINK_L = (250, 196, 206, 255)
+FUR = (252, 244, 236, 255)
+
+
+def nonna(posa):
+    """Una pantofola di pelo rosa con cuffia da notte, scialle e occhialini."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 420, 640, 210, 620
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 1.4, 4)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-34, a2, k2), (34, a1, k1)):
+        gamba(p, hx, -120, 56, 54, a, k, (250, 226, 214, 255), (120, 90, 160, 255), w=13, scarpa_w=22)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -104, -250 + br, 60, 56, sa1, sg1, (150, 120, 200, 255), (250, 228, 216, 255), w=16, r_mano=15)
+    tilt = posa.get("inclina", 0) + 2.5 * math.sin(t * 1.1)
+    p.push(rot=tilt, px=0, py=-140)
+    cy = -300 + br
+    # suola e corpo della pantofola
+    p.rrect(-118, cy - 150, 118, cy + 175, 100, PINK)
+    p.rrect(-128, cy + 140, 128, cy + 190, 24, (200, 110, 130, 255), lw=6)
+    # bordo di pelo sulla punta
+    for i in range(9):
+        x = -104 + i * 26
+        p.ell(x, cy + 50 + 6 * math.sin(i * 1.3), 20, 18, FUR, lw=4)
+    p.ell(-50, cy - 100, 30, 18, PINK_L, lw=0)
+    occhi(p, [(-40, cy - 40), (40, cy - 40)], 20, 23, posa, PINK, brow_col=(240, 240, 240, 255), brow_th=7)
+    for x in (-40, 40):
+        p.ell(x, cy - 40, 30, 28, None, lw=5, outline=(190, 150, 70, 255))
+    p.line([(-12, cy - 44), (12, cy - 44)], (190, 150, 70, 255), 5)
+    for x in (-74, 74):
+        p.ell(x, cy, 16, 10, (240, 110, 140, 255), lw=0)
+    bocca(p, 0, cy + 10, 34, posa)
+    # scialle viola
+    p.poly([(-120, cy + 96), (120, cy + 96), (60, cy + 150), (0, cy + 176), (-60, cy + 150)], (150, 120, 200, 255), lw=6)
+    for i in range(7):
+        p.line([(-80 + i * 26, cy + 120), (-80 + i * 26, cy + 140)], (110, 86, 160, 255), 4, caps=False)
+    # cuffia da notte con pompon
+    p.poly([(-120, cy - 120), (-70, cy - 190), (0, cy - 214), (70, cy - 190), (120, cy - 120), (60, cy - 140), (0, cy - 146), (-60, cy - 140)], (250, 250, 236, 255), lw=6)
+    sway = 6 * math.sin(t * 1.8)
+    p.line([(70, cy - 190), (120 + sway, cy - 220), (150 + sway, cy - 180)], (250, 250, 236, 255), 18)
+    p.ell(156 + sway, cy - 172, 22, 22, (150, 120, 200, 255), lw=5)
+    for x in range(-100, 110, 40):
+        p.dot(x, cy - 150, 5, (150, 120, 200, 255))
+    p.pop()
+    braccio(p, 104, -250 + br, 60, 56, sa2, sg2, (150, 120, 200, 255), (250, 228, 216, 255), w=16, r_mano=15)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
+# ------------------------------------------------------------------ DOTTOR TERMOS
+TARTAN = (180, 40, 46, 255)
+STEEL = (180, 190, 204, 255)
+
+
+def termos(posa):
+    """Un thermos scozzese con il tappo-tazza come cappello, specchietto da dottore e stetoscopio."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 420, 760, 210, 740
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    trema = posa.get("trema", 1.0) * 2.2 * math.sin(t * 31)
+    br = respiro(posa, 2.6, 3)
+    p.push(dy=bob, dx=trema)
+    for hx, a, k in () if posa.get("seduto") else ((-36, a2, k2), (36, a1, k1)):
+        gamba(p, hx, -150, 74, 72, a, k, (50, 54, 70, 255), (30, 30, 36, 255), w=17)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -92, -390 + br, 70, 64, sa1, sg1, (250, 250, 250, 255), (250, 230, 214, 255), w=18, r_mano=17)
+    tilt = posa.get("inclina", 0) + 1.5 * math.sin(t * 1.3)
+    p.push(rot=tilt, px=0, py=-170)
+    y0, y1 = -600 + br, -150
+    # corpo d'acciaio con fascia scozzese
+    p.rrect(-92, y0, 92, y1, 40, STEEL)
+    p.rrect(-92, y0 + 190, 92, y1 - 40, 6, TARTAN, lw=6)
+    for x in range(-80, 92, 34):
+        p.line([(x, y0 + 196), (x, y1 - 46)], (120, 20, 30, 255), 5, caps=False)
+    for y in range(int(y0 + 210), int(y1 - 50), 34):
+        p.line([(-88, y), (88, y)], (230, 190, 70, 255), 3, caps=False)
+    p.line([(-70, y0 + 30), (-70, y0 + 170)], (230, 236, 246, 255), 10)
+    # camice bianco aperto
+    p.poly([(-96, y0 + 170), (-40, y0 + 186), (-60, y1 + 4), (-100, y1 + 4)], (250, 250, 250, 255), lw=6)
+    p.poly([(96, y0 + 170), (40, y0 + 186), (60, y1 + 4), (100, y1 + 4)], (250, 250, 250, 255), lw=6)
+    cy = y0 + 92
+    occhi(p, [(-34, cy), (34, cy)], 21, 25, posa, STEEL, brow_col=(60, 60, 70, 255), brow_th=7)
+    bocca(p, 0, cy + 50, 34, posa)
+    for x in (-62, 62):
+        p.ell(x, cy + 30, 12, 8, (240, 150, 160, 255), lw=0)
+    # baffetti
+    p.line([(-26, cy + 34), (0, cy + 28), (26, cy + 34)], (60, 60, 70, 255), 8)
+    # stetoscopio
+    p.line([(-40, y0 + 186), (-30, y0 + 250), (0, y0 + 270), (30, y0 + 250), (40, y0 + 186)], (40, 40, 50, 255), 7, caps=False)
+    p.ell(0, y0 + 280, 14, 14, STEEL, lw=5)
+    # specchietto frontale
+    p.line([(-92, y0 + 26), (92, y0 + 26)], (60, 60, 70, 255), 8, caps=False)
+    p.ell(0, y0 + 20, 26, 26, (236, 244, 252, 255), lw=6)
+    p.ell(-6, y0 + 14, 8, 8, (255, 255, 255, 255), lw=0)
+    # tappo-tazza come cappello
+    p.rrect(-74, y0 - 70, 74, y0 - 4, 14, TARTAN, lw=6)
+    p.rrect(-80, y0 - 10, 80, y0 + 6, 6, (120, 20, 30, 255), lw=5)
+    p.pop()
+    hx, hy = braccio(p, 92, -390 + br, 70, 64, sa2, sg2, (250, 250, 250, 255), (250, 230, 214, 255), w=18, r_mano=17)
+    if posa.get("braccia") == "tazza":
+        p.poly([(hx - 26, hy - 34), (hx + 26, hy - 34), (hx + 20, hy - 4), (hx - 20, hy - 4)], TARTAN, lw=5)
+        p.ell(hx, hy - 34, 26, 6, (170, 120, 60, 255), lw=4)
+        for i in range(2):
+            ph = (t * 0.6 + i * 0.5) % 1
+            p.line([(hx - 8 + i * 14 + 6 * math.sin(t * 3 + i), hy - 44 - ph * 50), (hx - 8 + i * 14 + 6 * math.sin(t * 3 + i + 1), hy - 60 - ph * 50)], (255, 255, 255, int(180 * (1 - ph))), 5)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
-              "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente}
+              "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
+              "NONNA": nonna, "TERMOS": termos}

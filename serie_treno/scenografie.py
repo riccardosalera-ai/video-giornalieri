@@ -324,3 +324,129 @@ class VagoneRistorante:
         d.line([(40, 380), (160, 380), (130, 300), (70, 300), (40, 380)], fill=INK, width=6)
         d.ellipse([84, 370, 116, 402], fill=(255, 246, 200, 255), outline=INK, width=4)
         return img
+
+
+class VagoneLetto:
+    """Il vagone letto: cuccette a scompartimento aperto con tende di velluto blu, finestrino sopra ogni letto."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1450, "C": 2200}    # centri delle cuccette (Nonna, Piuma, Tomo)
+    BORTOLO = 2900
+    BANCONE = 2900
+    FINESTRE = [700, 1450, 2200, 2780]
+    LAMPADE = [330, 1075, 1825, 2560, 3000]
+    OROLOGIO = (1450 + 215, 1085)  # la sveglia della Signora Piuma, ferma alle 23:59
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._letti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (40, 44, 96, 255))
+        d = ImageDraw.Draw(img)
+        # parete blu notte con stelline
+        rng = random.Random(7)
+        for _ in range(240):
+            x, y = rng.randrange(w), rng.randrange(260, 1000)
+            d.regular_polygon((x, y, rng.choice((5, 7))), 4, fill=(70, 78, 150, 255))
+        # soffitto curvo e portabagagli
+        d.rectangle([0, 0, w, 230], fill=(26, 26, 52, 255))
+        for x in range(0, w, 160):
+            d.rectangle([x, 0, x + 18, 230], fill=(46, 44, 84, 255))
+        d.rectangle([0, 200, w, 246], fill=(200, 160, 80, 255), outline=INK, width=6)
+        # boiserie scura
+        d.rectangle([0, 1000, w, self.PAV], fill=(56, 36, 48, 255))
+        d.rectangle([0, 990, w, 1024], fill=(110, 76, 70, 255), outline=INK, width=6)
+        # pavimento: passatoia viola
+        d.rectangle([0, self.PAV, w, h], fill=(50, 30, 70, 255))
+        d.rectangle([0, self.PAV, w, self.PAV + 26], fill=(26, 16, 36, 255))
+        d.rectangle([0, 1650, w, 1760], fill=(110, 60, 140, 255))
+        for x in range(0, w, 100):
+            d.ellipse([x + 40, 1694, x + 60, 1714], fill=(220, 180, 90, 255))
+        d.line([0, 1650, w, 1650], fill=(220, 180, 90, 255), width=6)
+        d.line([0, 1760, w, 1760], fill=(220, 180, 90, 255), width=6)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        for x in self.FINESTRE:
+            box = [x - 170, 380, x + 170, 860]
+            d.rounded_rectangle([box[0] - 28, box[1] - 28, box[2] + 28, box[3] + 28], 120, fill=(46, 30, 40, 255), outline=INK, width=8)
+            md.rounded_rectangle(box, 100, fill=0)
+            d.rounded_rectangle(box, 100, outline=(210, 170, 90, 255), width=6)
+            # tendina a rullo alzata
+            d.rounded_rectangle([x - 190, 330, x + 190, 372], 16, fill=(90, 110, 200, 255), outline=INK, width=6)
+        for x in self.TAVOLI.values():
+            # nicchia della cuccetta, cuscino e lumino da lettura
+            d.rounded_rectangle([x - 250, 900, x + 250, 1540], 40, fill=(30, 30, 70, 255), outline=INK, width=8)
+            d.rounded_rectangle([x - 240, 1210, x + 240, 1320], 30, fill=(236, 236, 250, 255), outline=INK, width=7)
+            d.rounded_rectangle([x - 230, 1150, x - 70, 1260], 40, fill=(250, 250, 255, 255), outline=INK, width=7)
+            d.line([x - 200, 1205, x - 100, 1205], fill=(200, 200, 226, 255), width=5)
+            d.rectangle([x + 180, 960, x + 196, 1010], fill=(200, 160, 80, 255), outline=INK, width=4)
+            d.ellipse([x + 160, 920, x + 216, 976], fill=(130, 190, 255, 255), outline=INK, width=5)
+            # tende di velluto raccolte ai lati
+            for s in (-1, 1):
+                cx = x + s * 290
+                d.polygon([(cx - 50, 250), (cx + 50, 250), (cx + 34, 760), (cx + 56 * s, 1520), (cx - 40 * s, 1520), (cx - 40, 760)], fill=(60, 50, 150, 255), outline=INK)
+                d.line([(cx - 50, 250), (cx + 50, 250), (cx + 34, 760), (cx + 56 * s, 1520), (cx - 40 * s, 1520), (cx - 40, 760), (cx - 50, 250)], fill=INK, width=6)
+                for k in range(3):
+                    xx = cx - 30 + k * 30
+                    d.line([(xx, 270), (xx + 4 * s, 1500)], fill=(44, 36, 120, 255), width=6)
+                d.ellipse([cx - 26 - s * 10, 740, cx + 26 - s * 10, 790], fill=(230, 190, 90, 255), outline=INK, width=4)
+            d.rectangle([x - 360, 236, x + 360, 252], fill=(200, 160, 80, 255))
+        # la sveglia della Signora Piuma su una mensolina: segna sempre 23:59
+        ox, oy = self.OROLOGIO
+        d.rectangle([ox - 60, oy + 44, ox + 60, oy + 60], fill=(110, 76, 70, 255), outline=INK, width=5)
+        for s in (-1, 1):
+            d.ellipse([ox + s * 26 - 14, oy - 50, ox + s * 26 + 14, oy - 22], fill=(220, 180, 80, 255), outline=INK, width=4)
+            d.line([ox + s * 20, oy + 30, ox + s * 30, oy + 46], fill=INK, width=6)
+        d.ellipse([ox - 40, oy - 40, ox + 40, oy + 40], fill=(220, 180, 80, 255), outline=INK, width=6)
+        d.ellipse([ox - 30, oy - 30, ox + 30, oy + 30], fill=(252, 248, 236, 255), outline=INK, width=3)
+        for k in range(12):
+            a = math.radians(k * 30)
+            d.line([ox + 24 * math.sin(a), oy - 24 * math.cos(a), ox + 28 * math.sin(a), oy - 28 * math.cos(a)], fill=INK, width=3)
+        a = math.radians(59 * 6)
+        d.line([ox, oy, ox + 24 * math.sin(a), oy - 24 * math.cos(a)], fill=INK, width=4)
+        a = math.radians(359.5 * 0.5 * 2 * 0.5 * 2)
+        d.line([ox, oy, ox - 3, oy - 17], fill=INK, width=6)
+        # porte alle estremita'
+        for x0 in (20, w - 250):
+            d.rounded_rectangle([x0, 300, x0 + 230, self.PAV], 14, fill=(50, 34, 44, 255), outline=INK, width=8)
+            d.ellipse([x0 + 55, 420, x0 + 175, 540], fill=(30, 30, 60, 255), outline=(210, 170, 90, 255), width=8)
+            d.ellipse([x0 + 180, 900, x0 + 206, 926], fill=(220, 180, 90, 255), outline=INK, width=4)
+        img.putalpha(mask)
+        return img, mask
+
+    def _letti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        for name, x in self.TAVOLI.items():
+            # coperta a quadri e bordo del letto davanti alle gambe di chi e' seduto
+            col = {"A": (230, 140, 170), "B": (150, 110, 200), "C": (90, 150, 120)}[name]
+            dark = tuple(int(c * 0.75) for c in col)
+            d.rounded_rectangle([x - 248, 1300, x + 248, 1470], 34, fill=col + (255,), outline=INK, width=8)
+            for xx in range(x - 220, x + 240, 60):
+                d.line([xx, 1306, xx, 1464], fill=dark + (255,), width=10)
+            d.line([x - 244, 1380, x + 244, 1380], fill=dark + (255,), width=10)
+            d.rectangle([x - 262, 1460, x + 262, 1560], fill=(86, 56, 60, 255), outline=INK, width=8)
+            d.rectangle([x - 262, 1460, x + 262, 1480], fill=(140, 100, 80, 255), outline=INK, width=5)
+            for s in (-1, 1):
+                d.ellipse([x + s * 230 - 12, 1500, x + s * 230 + 12, 1524], fill=(220, 180, 90, 255), outline=INK, width=4)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 250], fill=(200, 160, 80, 255), width=6)
+        d.ellipse([46, 230, 154, 338], fill=(120, 170, 255, 255), outline=INK, width=6)
+        d.ellipse([70, 250, 108, 286], fill=(210, 230, 255, 255))
+        d.rectangle([84, 226, 116, 246], fill=(200, 160, 80, 255), outline=INK, width=4)
+        return img

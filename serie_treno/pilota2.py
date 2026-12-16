@@ -139,6 +139,16 @@ FERMI = ("OMBRELLO", "PIUMA", "TOMO", "MESTOLO", "BORTOLO", "FONO", "LENTE")
 
 # ------------------------------------------------------------------ voci e tempi
 _CACHE_VOCI = {}
+TEMPO = {}  # personaggi che parlano troppo piano: velocita' della voce (1.0 = invariata)
+
+
+def tempo(a, k):
+    """Accelera una voce senza cambiarne il tono (atempo di ffmpeg)."""
+    if abs(k - 1.0) < 1e-3:
+        return a
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+                        "-af", f"atempo={k}", "-f", "f32le", "-"], input=np.asarray(a, np.float32).tobytes(), capture_output=True, check=True)
+    return np.frombuffer(r.stdout, np.float32).copy()
 
 
 def carica_voci(copione, cartella):
@@ -152,7 +162,7 @@ def carica_voci(copione, cartella):
         if os.path.exists(path):
             a = read_wav(open(path, "rb").read(), trim=False)
             for b, p in zip(bs, dividi.pezzi(a, [b["testo"] for b in bs])):
-                voci[b["id"]] = p
+                voci[b["id"]] = tempo(p, TEMPO.get(chi, 1.0))
         else:
             print(f"Manca la voce di {chi}: uso il silenzio")
             for b in bs:
@@ -344,7 +354,7 @@ def vignetta(forza=0.55):
 
 class Risorse:
     def __init__(self):
-        self.v = S.VagoneRistorante()
+        self.v = V()
         self.pa = S.Paesaggio(self.v.WW, self.v.HH)
         lay = []
         for layer, vel in self.pa.layers:
@@ -394,8 +404,8 @@ class Risorse:
         td.rounded_rectangle([24, 24, 835, 445], 18, outline=(170, 60, 50, 255), width=4)
         td.text((430, 100), "NOTTURNO 77", font=font(F_TIT, 92), fill=(120, 30, 40), anchor="mm")
         td.text((430, 185), "CORSA UNICA  ·  DESTINAZIONE FONDOVALLE", font=font(F_TYPE, 34), fill=INK, anchor="mm")
-        td.text((70, 260), "Passeggero:  Sig. Ombrello", font=font(F_TYPE, 40), fill=INK)
-        td.text((70, 320), "Vagone:  Ristorante  ·  Posto 1", font=font(F_TYPE, 40), fill=INK)
+        td.text((70, 260), "Passeggero:  " + EP["bigl_nome"], font=font(F_TYPE, 40), fill=INK)
+        td.text((70, 320), "Vagone:  " + EP["bigl_posto"], font=font(F_TYPE, 40), fill=INK)
         td.text((70, 380), "Valido per una sola notte", font=font(F_TYPE, 32), fill=(120, 100, 80))
         hole = (220, 214, 200, 255)
         for x in (650, 720):
@@ -551,8 +561,8 @@ def scena_esterno(t, dur):
         od = ImageDraw.Draw(ov)
         testo_ombra(od, (W // 2, 520), "L'ULTIMO TRENO", font(F_TIT, 118), (250, 232, 190), stroke=10)
         testo_ombra(od, (W // 2, 650), "PER FONDOVALLE", font(F_TIT, 118), (250, 232, 190), stroke=10)
-        testo_ombra(od, (W // 2, 400), STAGIONE, font(F_TYPE, 50), (255, 255, 255), stroke=6)
-        testo_ombra(od, (W // 2, 770), "NOTTE 1  ·  IL VAGONE RISTORANTE", font(F_TYPE, 44), (255, 200, 110), stroke=6)
+        testo_ombra(od, (W // 2, 400), EP["stagione"], font(F_TYPE, 50), (255, 255, 255), stroke=6)
+        testo_ombra(od, (W // 2, 770), EP["titolo"], font(F_TYPE, 44), (255, 200, 110), stroke=6)
         ov.putalpha(ov.getchannel("A").point(lambda v: int(v * al)))
         f.alpha_composite(ov)
     if 6.2 < t < 11.6:
@@ -613,7 +623,7 @@ def scena_biglietto(t, dur_tot, t_timbro):
         st = Image.new("RGBA", (560, 170), (0, 0, 0, 0))
         sd = ImageDraw.Draw(st)
         sd.rounded_rectangle([6, 6, 553, 163], 18, outline=(200, 30, 40, 255), width=12)
-        sd.text((280, 88), "INDIZIO 1", font=font(F_TYPE, 96), fill=(200, 30, 40, 255), anchor="mm")
+        sd.text((280, 88), EP["bigl_timbro"], font=font(F_TYPE, 96 if len(EP["bigl_timbro"]) < 10 else 64), fill=(200, 30, 40, 255), anchor="mm")
         st = st.resize((int(560 * sc), int(170 * sc)), Image.BILINEAR).rotate(12, expand=True, resample=Image.BICUBIC)
         st.putalpha(st.getchannel("A").point(lambda v: int(v * min(1, k * 1.5) * 0.92)))
         f.alpha_composite(st, (int(W / 2 - st.width / 2 - 170), int(1290 - st.height / 2)))
@@ -623,9 +633,9 @@ def scena_biglietto(t, dur_tot, t_timbro):
         ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         od = ImageDraw.Draw(ov)
         od.rounded_rectangle([60, 250, W - 60, 520], 30, fill=(14, 10, 22, 235), outline=(214, 166, 62), width=6)
-        od.text((W // 2, 310), "INDIZIO 1", font=font(F_TIT, 70), fill=(255, 206, 90), anchor="mm")
-        od.text((W // 2, 395), "Il biglietto è bucato a STELLA.", font=font(F_TYPE, 50), fill=(255, 255, 255), anchor="mm")
-        od.text((W // 2, 460), "Ma Tic non ha un punzone a stella!", font=font(F_TYPE, 50), fill=(255, 255, 255), anchor="mm")
+        od.text((W // 2, 310), EP["bigl_timbro"], font=font(F_TIT, 70), fill=(255, 206, 90), anchor="mm")
+        od.text((W // 2, 395), EP["bigl_righe"][0], font=font(F_TYPE, 50), fill=(255, 255, 255), anchor="mm")
+        od.text((W // 2, 460), EP["bigl_righe"][1], font=font(F_TYPE, 50), fill=(255, 255, 255), anchor="mm")
         ov.putalpha(ov.getchannel("A").point(lambda v: int(v * al)))
         f.alpha_composite(ov)
     f.alpha_composite(r.vig)
@@ -656,7 +666,7 @@ def finestrino(fr, t, dur):
     if rv > 0:
         txt = Image.new("L", (W, H), 0)
         td = ImageDraw.Draw(txt)
-        td.text(((bx0 + bx1) / 2, (by0 + by1) / 2), "UNO", font=font(F_TIT, int(120 * z)), fill=255, anchor="mm")
+        td.text(((bx0 + bx1) / 2, (by0 + by1) / 2), EP["numero"], font=font(F_TIT, int(120 * z)), fill=255, anchor="mm")
         cut = Image.new("L", (W, H), 0)
         ImageDraw.Draw(cut).rectangle([0, 0, max(1, bx0 + (bx1 - bx0) * rv), H], fill=255)
         txt = ImageChops.multiply(txt, cut)
@@ -715,7 +725,12 @@ SIGLA = [("TIC", "il controllore", (38, 54, 118), False), ("FIAMMETTA", "la clan
          ("BORTOLO", "Nessuno l'ha mai visto aperto.", (50, 40, 20), True), ("TOMO", "Sa troppe cose.", (20, 60, 40), True)]
 SIGLA_T = 0.95   # secondi per carta
 NOME["BORTOLO"] = "BORTOLO"
-STAGIONE = "STAGIONE 1  ·  EPISODIO 1"
+# testi che cambiano da un episodio all'altro (ep2.py li sovrascrive)
+EP = {"stagione": "STAGIONE 1  ·  EPISODIO 1", "hud": "S1 · EP 1", "titolo": "NOTTE 1  ·  IL VAGONE RISTORANTE",
+      "bigl_nome": "Sig. Ombrello", "bigl_posto": "Ristorante  ·  Posto 1", "bigl_timbro": "INDIZIO 1",
+      "bigl_righe": ("Il biglietto è bucato a STELLA.", "Ma Tic non ha un punzone a stella!"),
+      "numero": "UNO", "prossimo": "EPISODIO 2  ·  IL VAGONE LETTO", "bigl_xy": None}
+STAGIONE = EP["stagione"]
 
 
 def carta(i):
@@ -788,7 +803,7 @@ def scena_sigla(t, dur):
     f = logo(tl > 0.75).copy()
     d = ImageDraw.Draw(f)
     if tl > 1.0:
-        testo_ombra(d, (W // 2, 1480), STAGIONE, font(F_TYPE, 62), (255, 206, 90), stroke=7)
+        testo_ombra(d, (W // 2, 1480), EP["stagione"], font(F_TYPE, 62), (255, 206, 90), stroke=7)
     if tl < 0.2:
         f = Image.blend(Image.new("RGBA", (W, H), (255, 255, 255, 255)), f, tl / 0.2)
     f.alpha_composite(risorse().vig)
@@ -802,7 +817,7 @@ def scena_freddo(fr, t, dur):
     fr["cam"] = (650 + 30 * t, 1180, 1.55 + 0.08 * t)
     f = vagone(fr, t, buio=0.9, luce_f=1.0, extra=biglietto_sul_tavolo)
     d = ImageDraw.Draw(f)
-    testo_ombra(d, (W // 2, 300), STAGIONE, font(F_TYPE, 46), (255, 206, 90), stroke=6)
+    testo_ombra(d, (W // 2, 300), EP["stagione"], font(F_TYPE, 46), (255, 206, 90), stroke=6)
     gancio = ["Ogni notte, a mezzanotte,", "sparisce un passeggero."]
     n = int(t * 24)
     y = 560
@@ -859,17 +874,17 @@ def scena_missione(t, dur):
     pagina2 = t > dur - 6.2
     if not pagina2:
         testo_ombra(d, (W // 2, 230), "LA TUA MISSIONE", font(F_TIT, 112), (255, 206, 90), stroke=10)
-        testo_ombra(d, (W // 2, 350), "TROVA QUESTA STELLA DORATA", font(F_SUB, 60), (255, 255, 255), stroke=7)
+        testo_ombra(d, (W // 2, 350), EP.get("miss_titolo", "TROVA QUESTA STELLA DORATA"), font(F_SUB, 60), (255, 255, 255), stroke=7)
         rr = int(190 * (1 + 0.05 * math.sin(t * 5)) * min(1, 0.4 + t / 0.5))
         g = S.glow(360, (255, 210, 110), 0.55)
         f.alpha_composite(g, (W // 2 - 360, 650 - 360))
-        f.alpha_composite(stella_icona(rr), (W // 2 - rr, 650 - rr))
+        f.alpha_composite(EP.get("miss_icona", stella_icona)(rr), (W // 2 - rr, 650 - rr))
         d = ImageDraw.Draw(f)
-        testo_ombra(d, (W // 2, 880), "INDIZIO 2", font(F_TYPE, 58), (255, 206, 90), stroke=6)
+        testo_ombra(d, (W // 2, 880), EP.get("miss_tag", "INDIZIO 2"), font(F_TYPE, 58), (255, 206, 90), stroke=6)
         box = [70, 950, W - 70, 1290]
         d.rounded_rectangle(box, 30, fill=(244, 230, 186), outline=(214, 166, 62), width=8)
-        righe = [("È piccola, come quella del biglietto,", INK), ("ed è nascosta addosso a uno", INK),
-                 ("dei passeggeri del vagone.", INK), ("Su chi? Dove?", (170, 30, 40))]
+        righe = EP.get("miss_righe") or [("È piccola, come quella del biglietto,", INK), ("ed è nascosta addosso a uno", INK),
+                                          ("dei passeggeri del vagone.", INK), ("Su chi? Dove?", (170, 30, 40))]
         y = 1010
         for i, (rg, col) in enumerate(righe):
             if t > 0.4 + i * 0.4:
@@ -877,10 +892,10 @@ def scena_missione(t, dur):
             y += 74
         if t > 2.2:
             pul = 1 + 0.05 * math.sin(t * 7)
-            testo_ombra(d, (W // 2, 1400), "NON L'HAI VISTA?", font(F_SUB, 66), (255, 255, 255), stroke=7)
+            testo_ombra(d, (W // 2, 1400), EP.get("miss_nonvista", "NON L'HAI VISTA?"), font(F_SUB, 66), (255, 255, 255), stroke=7)
             testo_ombra(d, (W // 2, 1500), "RIGUARDA LA PUNTATA!", font(F_TIT, int(78 * pul)), (255, 90, 80), stroke=9)
         if t > 3.2:
-            testo_ombra(d, (W // 2, 1630), "Scrivi nei commenti DOVE l'hai trovata", font(F_SUB, 50), (255, 230, 170), stroke=6)
+            testo_ombra(d, (W // 2, 1630), EP.get("miss_commenti", "Scrivi nei commenti DOVE l'hai trovata"), font(F_SUB, 50), (255, 230, 170), stroke=6)
     else:
         tp = t - (dur - 6.2)
         testo_ombra(d, (W // 2, 220), "COME SI GIOCA", font(F_TIT, 110), (255, 206, 90), stroke=10)
@@ -899,7 +914,7 @@ def scena_missione(t, dur):
             f.alpha_composite(lineup(), (0, 960))
             d = ImageDraw.Draw(f)
         if tp > 2.6:
-            testo_ombra(d, (W // 2, 1580), "EPISODIO 2  ·  IL VAGONE LETTO", font(F_TYPE, 52), (255, 255, 255), stroke=6)
+            testo_ombra(d, (W // 2, 1580), EP["prossimo"], font(F_TYPE, 52), (255, 255, 255), stroke=6)
             testo_ombra(d, (W // 2, 1670), "DOMANI ALLE 13", font(F_TIT, 80), (255, 206, 90), stroke=8)
     f.alpha_composite(r.vig)
     return f
@@ -924,7 +939,7 @@ def ombra_sul_muro(frame, x0, y0, z, quando, t=0.0):
 def intestazione(f, ora, t, allarme=False):
     d = ImageDraw.Draw(f)
     d.rounded_rectangle([50, 170, 370, 250], 40, fill=(14, 10, 22, 200), outline=(214, 166, 62), width=5)
-    d.text((210, 211), "S1 · EP 1", font=font(F_TYPE, 46), fill=(250, 232, 190), anchor="mm")
+    d.text((210, 211), EP["hud"], font=font(F_TYPE, 46), fill=(250, 232, 190), anchor="mm")
     col = (255, 90, 80) if allarme and int(t * 4) % 2 == 0 else (250, 232, 190)
     d.rounded_rectangle([W - 330, 170, W - 50, 250], 40, fill=(14, 10, 22, 200), outline=(214, 166, 62), width=5)
     cx, cy = W - 280, 210
@@ -969,7 +984,7 @@ def sottotitoli(f, it, t):
 def biglietto_sul_tavolo(frame, x0, y0, z, quando):
     """Dopo il buio: il biglietto bucato sul tavolo e la pozzanghera."""
     d = ImageDraw.Draw(frame)
-    x, y = TAV["A"], 1262
+    x, y = EP["bigl_xy"] or (TAV["A"], 1262)
     pts = [(x - 40, y - 10), (x + 30, y - 18), (x + 36, y + 6), (x - 34, y + 14)]
     d.polygon([((px - x0) * z, (py - y0) * z) for px, py in pts], fill=(244, 230, 186), outline=INK)
     sx, sy = (x - x0) * z, (y - y0) * z
