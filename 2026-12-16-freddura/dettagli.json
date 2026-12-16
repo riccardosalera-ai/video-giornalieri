@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-16",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il cavallo in banca",
+    "ambientazione": "citta",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Cosa fa un cavallo quando va in banca?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Chiede un prestito perché ha bisogno di... contanti!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Lampo e la banca: la gag del giorno! 💡😂 #shorts",
+    "didascalia": "Lampo la lampadina colpisce ancora con una battuta equina che vi lascerà a bocca aperta! Tagga un amico che ama le barzellette divertenti. Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Barzellette #Ridere #Umorismo #Cavalieri"
+  },
+  "durata": 12.606208333333333
+}
