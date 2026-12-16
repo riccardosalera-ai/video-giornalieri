@@ -1,0 +1,153 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 2,
+ "titolo": "Il vagone letto",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "PIUMA": {
+   "voce": "Gacrux",
+   "stile": "voce femminile matura e aristocratica, teatrale, un po' annoiata e sospettosa"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  },
+  "NONNA": {
+   "voce": "Sulafat",
+   "stile": "voce di nonnina dolce e assonnata, un po' tremolante, affettuosa, che parla piano come appena svegliata"
+  },
+  "TERMOS": {
+   "voce": "Puck",
+   "stile": "voce maschile nervosa e frettolosa da dottore pauroso, parla veloce, con piccoli balbettii di paura, un po' buffa"
+  }
+ },
+ "battute": [
+  {
+   "id": "e01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri sera, tra i fornelli, qualcosa brillava più di una stella. L'avete visto?"
+  },
+  {
+   "id": "e02",
+   "chi": "FIAMMETTA",
+   "testo": "Se non l'avete trovato, riguardate l'Episodio uno. Noi intanto andiamo avanti!"
+  },
+  {
+   "id": "e03",
+   "chi": "TIC",
+   "testo": "Ieri sera il signor Ombrello è sparito nel buio della galleria. Stanotte risaliamo il treno di un vagone."
+  },
+  {
+   "id": "e04",
+   "chi": "TIC",
+   "testo": "Il vagone letto. Qui tutti dormono... o fanno finta."
+  },
+  {
+   "id": "e05",
+   "chi": "NONNA",
+   "testo": "Mmh... chi è? Ah, il controllore! Il biglietto ce l'ho sotto il cuscino, caro."
+  },
+  {
+   "id": "e06",
+   "chi": "TERMOS",
+   "testo": "Controllore! Una camomilla? Calda calda. Stanotte nessuno deve avere paura... soprattutto io."
+  },
+  {
+   "id": "e07",
+   "chi": "FIAMMETTA",
+   "testo": "Dottor Termos, lei trema come una foglia!"
+  },
+  {
+   "id": "e08",
+   "chi": "TERMOS",
+   "testo": "Io? No, no! È il treno che trema. Io sono un dottore."
+  },
+  {
+   "id": "e09",
+   "chi": "PIUMA",
+   "testo": "Controllore, abbassi la voce. Io non dormo mai, ma pretendo silenzio."
+  },
+  {
+   "id": "e10",
+   "chi": "TIC",
+   "testo": "Signora Piuma, ieri era nel ristorante. Ha visto chi ha preso il signor Ombrello?"
+  },
+  {
+   "id": "e11",
+   "chi": "PIUMA",
+   "testo": "Io vedo tutto e sento tutto, caro. Ma certe cose... è meglio non dirle."
+  },
+  {
+   "id": "e12",
+   "chi": "TOMO",
+   "testo": "Sssh. Sto leggendo una storia bellissima. Parla di un treno... che non arriva mai."
+  },
+  {
+   "id": "e13",
+   "chi": "FIAMMETTA",
+   "testo": "Brr. Professore, e come finisce?"
+  },
+  {
+   "id": "e14",
+   "chi": "TOMO",
+   "testo": "Non è ancora finita, signorina. Mancano ancora... un po' di personaggi."
+  },
+  {
+   "id": "e15",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore! In fondo al corridoio! Quel baule... ieri era nel ristorante!"
+  },
+  {
+   "id": "e16",
+   "chi": "TIC",
+   "testo": "Bortolo? Ma chi l'ha portato fin qui? I bauli non camminano da soli!"
+  },
+  {
+   "id": "e17",
+   "chi": "PIUMA",
+   "testo": "Mezzanotte. Lo sento arrivare."
+  },
+  {
+   "id": "e18",
+   "chi": "NONNA",
+   "testo": "Chi ha spento il lumino? Chi mi tira la coperta? Aiuto!"
+  },
+  {
+   "id": "e19",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore, ha sentito? Pagine... qualcuno sfoglia delle pagine nel buio!"
+  },
+  {
+   "id": "e20",
+   "chi": "TIC",
+   "testo": "La cuccetta di Nonna Ciabatta è vuota! È sparita anche lei!"
+  },
+  {
+   "id": "e21",
+   "chi": "FIAMMETTA",
+   "testo": "Sul cuscino c'è il suo biglietto. Con il buco a stella!"
+  },
+  {
+   "id": "e22",
+   "chi": "TERMOS",
+   "testo": "E il baule? Il baule non c'è più!"
+  },
+  {
+   "id": "e23",
+   "chi": "TIC",
+   "testo": "Due. Due passeggeri in due notti. E stavolta ero lì, a due passi."
+  },
+  {
+   "id": "e24",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. In questo vagone c'è un orologio che segna l'ora sbagliata. Trovatelo prima di mezzanotte."
+  }
+ ]
+}
