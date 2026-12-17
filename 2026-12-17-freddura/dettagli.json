@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-17",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Idraulico cercasi",
+    "ambientazione": "cabaret",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Si incontrano un tennista e un idraulico."
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Il tennista dice: \"Oggi ho fatto un servizio perfetto\", e l'idraulico risponde: \"Ottimo, allora puoi venire a sistemarmi... lo spurgo?\"",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Quando idraulici e tennisti parlano di lavoro! 🎾🔧 #shorts",
+    "didascalia": "Lampo la lampadina ci regala una perla di saggezza davvero imperdibile! Tagga un amico che ama il tennis o che fa l'idraulico. #LampoLaLampadina #Risate #Battute #Umorismo #VideoDivertenti Video animato creato con l'aiuto dell'IA."
+  },
+  "durata": 18.13
+}
