@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   statistiche:
@@ -26,7 +26,10 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python scripts/statistiche.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: statistiche
-          path: output/statistiche.json
+      - name: Salva il risultato nel branch statistiche-dati
+        run: |
+          url="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          mkdir /tmp/d && cp output/statistiche.json /tmp/d/ && cd /tmp/d
+          git init -q -b statistiche-dati && git add -A
+          git -c user.name=video-bot -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Statistiche ${{ github.run_number }}"
+          git push -q -f "$url" HEAD:statistiche-dati
