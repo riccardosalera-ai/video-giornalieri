@@ -281,5 +281,29 @@
       "tiktok": "6b23827f7f34d5a51fded2e5",
       "instagram": "6b2382899e2b71323a1e2ce5"
     }
+  },
+  {
+    "data": "2026-12-17",
+    "formato": "serie",
+    "argomento": "2026-12-17-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 2 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b23cfcffa6427ee03ffe506",
+      "instagram": "6b23cfd9fa6427ee03ffe792"
+    }
+  },
+  {
+    "data": "2026-12-17",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-16-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 1 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b23d070fa6427ee03003153",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
   }
 ]
