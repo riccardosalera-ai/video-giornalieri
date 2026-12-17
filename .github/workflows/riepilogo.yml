@@ -1,0 +1,33 @@
+name: Riepilogo settimanale
+
+# Ogni lunedi' mattina apre una issue con le statistiche della settimana e menziona Ricky: GitHub gli manda un'email.
+on:
+  schedule:
+    - cron: "13 7 * * 1"   # lunedi' 8:13 ora italiana
+    - cron: "43 8 * * 1"   # secondo tentativo (se il primo e' gia' partito non fa nulla)
+  workflow_dispatch:
+    inputs:
+      prova:
+        type: boolean
+        default: false
+        description: "Solo prova: stampa il riepilogo senza mandare l'email"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  riepilogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORG_ID: ${{ vars.BUFFER_ORG_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/riepilogo_settimanale.py ${{ inputs.prova && '--prova' || '' }}
