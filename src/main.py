@@ -187,17 +187,18 @@ PLAYLIST_SERIE = "L'ultimo treno per Fondovalle"
 
 
 def serie_youtube(args, oggi):
-    """Su YouTube la serie esce con un giorno di ritardo, nello spazio che era della notizia (Buffer: max 2 video al giorno).
+    """Su YouTube la serie esce con un giorno di ritardo, con la run delle 19, nello spazio che era della notizia (Buffer: max 2 video al giorno).
     Ogni giorno va su YouTube il primo video della serie (trailer, poi gli episodi in ordine) uscito su TikTok/Instagram
     in un giorno precedente e non ancora pubblicato su YouTube: uno al giorno, e se un giorno salta si recupera dopo."""
     if args.modalita != "pubblica" or "youtube" not in os.environ.get("SERIE_YOUTUBE", "youtube"):
         return
     storico = carica_storico()
-    if any(s.get("data") == oggi.isoformat() and s.get("formato") == "serie-youtube" for s in storico):
+    if any(s.get("data") == oggi.isoformat() and s.get("formato") == "serie-youtube"
+           and not str((s.get("buffer") or {}).get("youtube", "")).startswith("ERRORE") for s in storico):
         print("Serie su YouTube: oggi gia' pubblicata")
         return
     fatti = {s.get("argomento") for s in storico if s.get("formato") == "serie-youtube"
-             and not str((s.get("buffer") or {}).get("youtube", "")).startswith("ERRORE")}  # se fallisce, ci riprova domani
+             and not str((s.get("buffer") or {}).get("youtube", "")).startswith("ERRORE")}  # se fallisce, ci riprova alla run successiva
     cartelle = [TRAILER_SERIE] + sorted(c for c in os.listdir(SPECIALI) if c.endswith("-serie"))
     prossimo = next((c for c in cartelle if c[:10] < oggi.isoformat() and c not in fatti
                      and os.path.exists(os.path.join(SPECIALI, c, "video.mp4"))), None)
@@ -229,6 +230,13 @@ def crea_formato(args):
     if fuori_orario(args.formato):
         return
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    if args.formato == "freddura":
+        # Buffer conta i video YouTube sulle ultime 24 ore (non per giorno): la musica esce verso le 8,
+        # quindi la serie su YouTube va con la run delle 19 per restare sempre a piu' di 24 ore dalla precedente
+        try:
+            serie_youtube(args, oggi)
+        except Exception as e:
+            print("Serie su YouTube non riuscita:", e)
     storico = carica_storico()
     speciale = os.path.join(SPECIALI, f"{oggi.isoformat()}-{args.formato}")
     if os.path.exists(os.path.join(speciale, "video.mp4")):
@@ -236,15 +244,8 @@ def crea_formato(args):
         if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
                 s.get("argomento") == os.path.basename(speciale) and s.get("modalita") != "nessuna" for s in storico):
             print(f"{os.path.basename(speciale)} gia' pubblicato: niente da fare")
-            if args.formato == "serie":
-                serie_youtube(args, oggi)
             return
-        pubblica_speciale(args, oggi, speciale)
-        if args.formato == "serie":
-            serie_youtube(args, oggi)
-        return
-    if args.formato == "serie":
-        serie_youtube(args, oggi)
+        return pubblica_speciale(args, oggi, speciale)
     if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and any(
             s.get("data") == oggi.isoformat() and s.get("formato") == args.formato and s.get("modalita") != "nessuna"
             for s in storico):
@@ -252,7 +253,7 @@ def crea_formato(args):
         return
     if args.formato == "serie":
         print(f"Nessun episodio della serie pronto per oggi in {speciale}: niente da pubblicare")
-        return serie_youtube(args, oggi)
+        return
     out_dir = os.path.join(ROOT, "output", f"{oggi.isoformat()}-{args.formato}")
     os.makedirs(out_dir, exist_ok=True)
     video = os.path.join(out_dir, f"{args.formato}-{oggi.isoformat()}.mp4")
