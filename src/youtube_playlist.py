@@ -66,9 +66,15 @@ def trova_video(token, titolo, attesa=900):
     fine = time.time() + attesa
     while True:
         r = _api("GET", "playlistItems", token, params={"part": "snippet", "playlistId": uploads, "maxResults": 50})
-        for it in r.get("items", []):
-            a, b = _norm(it["snippet"]["title"]), _norm(titolo)
-            if a == b or (len(a) > 20 and (a.startswith(b[:40]) or b.startswith(a[:40]))):
+        b = _norm(titolo)
+        items = r.get("items", [])
+        # prima il titolo identico: i titoli della serie hanno lo stesso inizio e cambia solo il numero dell'episodio
+        for it in items:
+            if _norm(it["snippet"]["title"]) == b:
+                return it["snippet"]["resourceId"]["videoId"]
+        for it in items:  # YouTube a volte accorcia il titolo: va bene solo se uno e' l'inizio completo dell'altro
+            a = _norm(it["snippet"]["title"])
+            if len(a) > 20 and (a.startswith(b) or b.startswith(a)):
                 return it["snippet"]["resourceId"]["videoId"]
         if time.time() > fine:
             print("Titoli sul canale:", [it["snippet"]["title"] for it in r.get("items", [])][:15])
