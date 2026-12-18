@@ -1126,7 +1126,7 @@ def audio(items, total):
     a, b = sc_t["buio"]
     A.add(mus, A.fade(A.drone(b - a + 0.5, A.note(37)), 0.6, 0.6), a, 0.4)
     a, b = sc_t["luce"]
-    A.add(mus, A.fade(A.drone(sc_t["finestrino"][1] - a, A.note(38)), 1.0, 1.0), a, 0.22)
+    A.add(mus, A.fade(A.drone(sc_t.get("finestrino", (0, b))[1] - a, A.note(38)), 1.0, 1.0), a, 0.22)
     # abbassa musica e treno sotto le voci
     hop = 480
     env = np.abs(voce)
