@@ -329,5 +329,17 @@
     "buffer": {
       "youtube": "ERRORE: The daily posting limit for this channel has been reached! Please try reducing the amount of times per day in your schedule and try again later."
     }
+  },
+  {
+    "data": "2026-12-18",
+    "formato": "serie",
+    "argomento": "2026-12-18-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 3 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b25273260466eaf3e70b4ad",
+      "instagram": "6b25273d3eb12fc3b6f06016"
+    }
   }
 ]
