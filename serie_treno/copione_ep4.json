@@ -1,0 +1,120 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 4,
+ "titolo": "La biblioteca",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  },
+  "GOMMA": {
+   "voce": "Achird",
+   "stile": "voce maschile gentile e pignola da bibliotecario, parla quasi sottovoce, un po' ansioso e preciso"
+  }
+ },
+ "battute": [
+  {
+   "id": "g01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, tra le valigie, una scritta parlava di storie, non di viaggi. L'avete letta?"
+  },
+  {
+   "id": "g02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio tre. Stanotte entriamo in biblioteca!"
+  },
+  {
+   "id": "g03",
+   "chi": "TIC",
+   "testo": "Tre notti, tre passeggeri spariti. E ogni volta, nel buio, qualcuno sfoglia delle pagine."
+  },
+  {
+   "id": "g04",
+   "chi": "TIC",
+   "testo": "La carrozza biblioteca. Migliaia di libri... e un silenzio che fa paura."
+  },
+  {
+   "id": "g05",
+   "chi": "GOMMA",
+   "testo": "Sssh! Benvenuti. Io sono Mastro Gomma, il bibliotecario. Qui si parla sottovoce."
+  },
+  {
+   "id": "g06",
+   "chi": "FIAMMETTA",
+   "testo": "Mastro Gomma, ha visto qualcuno di strano stanotte?"
+  },
+  {
+   "id": "g07",
+   "chi": "GOMMA",
+   "testo": "Qualcuno strappa le pagine dei miei libri. E io non riesco a cancellare il sospetto."
+  },
+  {
+   "id": "g08",
+   "chi": "TOMO",
+   "testo": "Controllore, che piacere. Questa è la mia carrozza preferita."
+  },
+  {
+   "id": "g09",
+   "chi": "TIC",
+   "testo": "Professore, lei è sempre dove spariscono i passeggeri. Come mai?"
+  },
+  {
+   "id": "g10",
+   "chi": "TOMO",
+   "testo": "Perché io leggo, controllore. E chi legge sa sempre come va a finire."
+  },
+  {
+   "id": "g11",
+   "chi": "GOMMA",
+   "testo": "Manca un minuto a mezzanotte. Vado a spegnere le lampade di lettura."
+  },
+  {
+   "id": "g12",
+   "chi": "FIAMMETTA",
+   "testo": "No! Non spenga niente! Restiamo tutti insieme!"
+  },
+  {
+   "id": "g13",
+   "chi": "GOMMA",
+   "testo": "Chi c'è? Chi mi sfoglia? Aiuto, mi stanno cancellando!"
+  },
+  {
+   "id": "g14",
+   "chi": "FIAMMETTA",
+   "testo": "Le pagine! Sento ancora le pagine! Sono vicinissime!"
+  },
+  {
+   "id": "g15",
+   "chi": "TIC",
+   "testo": "Mastro Gomma è sparito. Sul leggio c'è solo il suo biglietto."
+  },
+  {
+   "id": "g16",
+   "chi": "FIAMMETTA",
+   "testo": "E il professor Tomo è ancora seduto lì. Non si è mosso di un millimetro."
+  },
+  {
+   "id": "g17",
+   "chi": "TOMO",
+   "testo": "Io non mi muovo mai, signorina. Sono i personaggi... che si muovono."
+  },
+  {
+   "id": "g18",
+   "chi": "TIC",
+   "testo": "Quattro. Quattro passeggeri. E stavolta il colpevole era in questa stanza."
+  },
+  {
+   "id": "g19",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. In questa biblioteca c'è un libro a cui manca una pagina. Guardate bene la forma del buco."
+  }
+ ]
+}
