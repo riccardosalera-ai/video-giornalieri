@@ -107,7 +107,8 @@ def main():
             return
         if titolo == "ultimo":
             titolo = next(s["titolo"] for s in reversed(carica_storico()) if s.get("modalita") == "pubblica")
-        print(youtube_playlist.aggiungi(titolo, attesa=0))
+        nome = PLAYLIST_SERIE if "fondovalle" in titolo.lower() else None
+        print(youtube_playlist.aggiungi(titolo, attesa=0, nome=nome))
         return
 
     if args.proposte:
