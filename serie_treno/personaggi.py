@@ -909,6 +909,57 @@ def termos(posa):
     return _finish(p, posa, ox, oy)
 
 
+
+# ------------------------------------------------------------------ MASTRO GOMMA, il bibliotecario
+ROSA_G = (240, 140, 150, 255)
+BLU_G = (90, 140, 210, 255)
+
+
+def gomma(posa):
+    """Una gomma da cancellare rosa e blu, con occhialini a mezzaluna e una matita dietro l'orecchio."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 420, 720, 210, 700
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 2.0, 3)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-36, a2, k2), (36, a1, k1)):
+        gamba(p, hx, -150, 70, 68, a, k, (60, 56, 80, 255), (40, 30, 30, 255), w=16)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -100, -330 + br, 66, 60, sa1, sg1, (70, 70, 110, 255), (250, 230, 214, 255), w=17, r_mano=16)
+    tilt = posa.get("inclina", 0) + 1.5 * math.sin(t * 1.2)
+    p.push(rot=tilt, px=0, py=-160)
+    y0, y1 = -540 + br, -150
+    # meta' rosa (testa) e meta' blu (corpo), angoli consumati
+    p.rrect(-100, y0, 100, y1, 46, BLU_G)
+    p.rrect(-100, y0, 100, y0 + 220, 46, ROSA_G)
+    p.line([(-100, y0 + 214), (100, y0 + 214)], INK, 6, caps=False)
+    p.ell(-50, y0 + 40, 26, 14, (250, 190, 196, 255), lw=0)
+    # briciole di gomma
+    for i in range(3):
+        ph = (t * 0.4 + i * 0.33) % 1
+        p.ell(-70 + i * 60, y1 + 20 + ph * 40, 6, 4, (240, 170, 176, int(255 * (1 - ph))), lw=0)
+    cy = y0 + 110
+    occhi(p, [(-36, cy), (36, cy)], 20, 23, posa, ROSA_G, brow_col=(80, 60, 70, 255), brow_th=7)
+    for x in (-36, 36):
+        p.arc(x, cy + 2, 30, 26, 0, 180, (190, 150, 70, 255), 5)
+    p.line([(-8, cy + 6), (8, cy + 6)], (190, 150, 70, 255), 5)
+    bocca(p, 0, cy + 58, 34, posa)
+    # scritta sulla fascia blu
+    p.rrect(-70, y0 + 250, 70, y0 + 300, 10, (240, 240, 250, 255), lw=5)
+    for i in range(4):
+        p.line([(-50 + i * 30, y0 + 275), (-34 + i * 30, y0 + 275)], BLU_G, 5, caps=False)
+    # matita dietro "l'orecchio"
+    p.push(rot=-30, px=100, py=y0 + 30)
+    p.rrect(90, y0 - 40, 116, y0 + 90, 4, (250, 200, 70, 255), lw=5)
+    p.poly([(90, y0 + 90), (116, y0 + 90), (103, y0 + 122)], (240, 210, 170, 255), lw=5)
+    p.pop()
+    p.pop()
+    braccio(p, 100, -330 + br, 66, 60, sa2, sg2, (70, 70, 110, 255), (250, 230, 214, 255), w=17, r_mano=16)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma}

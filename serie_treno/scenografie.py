@@ -589,3 +589,121 @@ class VagoneBagagli:
         d.rectangle([86, 270, 114, 300], fill=(120, 110, 96, 255), outline=INK, width=4)
         d.ellipse([70, 292, 130, 360], fill=(255, 236, 170, 255), outline=INK, width=5)
         return img
+
+
+class Biblioteca:
+    """La carrozza biblioteca: scaffali che dondolano, scale a pioli, poltrone, pagine che volano.
+    Su uno scaffale c'e' un libro aperto a cui manca una pagina strappata a forma di finestrino (l'indizio dell'Episodio 4)."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 800, "B": 1650, "C": 2500}   # poltrone / leggio
+    BORTOLO = 2900
+    BANCONE = 2900
+    FINESTRE = [1225, 2075]
+    LAMPADE = [400, 1225, 2075, 2900]
+    LIBRO = (380, 1180)
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def _scaffale(d, x0, x1, y0, y1, rng):
+        d.rectangle([x0, y0, x1, y1], fill=(70, 40, 26, 255), outline=INK, width=8)
+        ys = list(range(y0 + 20, y1 - 40, 150))
+        for y in ys:
+            x = x0 + 14
+            while x < x1 - 30:
+                bw = rng.randint(22, 40)
+                bh = rng.randint(90, 128)
+                col = rng.choice([(150, 40, 46), (40, 90, 70), (40, 60, 120), (170, 120, 50), (100, 50, 110), (60, 40, 30)])
+                if rng.random() < 0.12:
+                    d.polygon([(x, y + 130), (x + bh * 0.5, y + 130 - bh * 0.85), (x + bh * 0.5 + bw, y + 130 - bh * 0.85 + 10), (x + bw, y + 130)], fill=col + (255,), outline=INK)
+                    x += int(bh * 0.5) + bw + 6
+                    continue
+                d.rectangle([x, y + 130 - bh, x + bw, y + 130], fill=col + (255,), outline=INK, width=4)
+                d.line([x + 4, y + 130 - bh + 16, x + bw - 4, y + 130 - bh + 16], fill=(230, 190, 90, 255), width=3)
+                x += bw + 2
+            d.rectangle([x0, y + 130, x1, y + 146], fill=(120, 76, 44, 255), outline=INK, width=5)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (40, 70, 56, 255))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, 0, w, 230], fill=(26, 40, 32, 255))
+        for x in range(0, w, 160):
+            d.rectangle([x, 0, x + 18, 230], fill=(46, 66, 52, 255))
+        d.rectangle([0, 200, w, 246], fill=(200, 160, 80, 255), outline=INK, width=6)
+        d.rectangle([0, self.PAV, w, h], fill=(90, 30, 36, 255))
+        d.rectangle([0, self.PAV, w, self.PAV + 26], fill=(50, 20, 22, 255))
+        for x in range(0, w, 140):
+            d.ellipse([x + 50, 1680, x + 90, 1720], fill=(150, 50, 56, 255), outline=(220, 180, 90, 255), width=4)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        rng = random.Random(21)
+        # scaffali a tutta altezza tra i finestrini
+        for x0, x1 in ((40, 980), (1470, 1830), (2320, 3260)):
+            self._scaffale(d, x0, x1, 270, self.PAV, rng)
+        for x in self.FINESTRE:
+            box = [x - 170, 380, x + 170, 860]
+            d.rectangle([x - 245, 260, x + 245, self.PAV], fill=(56, 90, 70, 255))
+            d.rounded_rectangle([box[0] - 28, box[1] - 28, box[2] + 28, box[3] + 28], 120, fill=(70, 40, 26, 255), outline=INK, width=8)
+            md.rounded_rectangle(box, 100, fill=0)
+            d.rounded_rectangle(box, 100, outline=(210, 170, 90, 255), width=6)
+            d.rectangle([x - 240, 1000, x + 240, self.PAV], fill=(80, 50, 30, 255), outline=INK, width=6)
+        # scale a pioli
+        for lx in (900, 2400):
+            for s in (-1, 1):
+                d.line([lx + s * 50, 300, lx + s * 70, self.PAV], fill=(150, 100, 56, 255), width=14)
+            for y in range(360, self.PAV, 110):
+                d.line([lx - 52 - (y - 300) * 0.016, y, lx + 52 + (y - 300) * 0.016, y], fill=(150, 100, 56, 255), width=10)
+        # il libro aperto con la pagina strappata a forma di finestrino
+        bx, by = self.LIBRO
+        d.rectangle([bx - 140, by + 40, bx + 140, by + 60], fill=(120, 76, 44, 255), outline=INK, width=5)
+        d.polygon([(bx - 130, by + 40), (bx - 6, by + 30), (bx - 6, by - 90), (bx - 128, by - 80)], fill=(246, 236, 210, 255), outline=INK)
+        d.polygon([(bx + 6, by + 30), (bx + 130, by + 40), (bx + 128, by - 80), (bx + 6, by - 90)], fill=(246, 236, 210, 255), outline=INK)
+        for k in range(5):
+            d.line([bx - 110, by - 60 + k * 18, bx - 24, by - 64 + k * 18], fill=(150, 140, 130, 255), width=3)
+        d.rounded_rectangle([bx + 28, by - 74, bx + 108, by + 18], 30, fill=(46, 38, 30, 255), outline=(150, 120, 80, 255), width=3)
+        for k in range(8):
+            yy = by - 70 + k * 12
+            d.line([bx + 26, yy, bx + 32, yy + 6], fill=(246, 236, 210, 255), width=3)
+        # porte
+        for x0 in (20, w - 250):
+            d.rounded_rectangle([x0, 300, x0 + 230, self.PAV], 14, fill=(60, 36, 24, 255), outline=INK, width=8)
+            d.ellipse([x0 + 55, 420, x0 + 175, 540], fill=(30, 30, 60, 255), outline=(210, 170, 90, 255), width=8)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        # poltrona di Tomo e leggio del bibliotecario
+        x = self.TAVOLI["C"]
+        d.rounded_rectangle([x - 200, 1280, x + 200, 1560], 50, fill=(40, 90, 70, 255), outline=INK, width=8)
+        for s in (-1, 1):
+            d.rounded_rectangle([x + s * 200 - 50, 1240, x + s * 200 + 50, 1520], 40, fill=(34, 76, 60, 255), outline=INK, width=8)
+        d.rectangle([x - 180, 1540, x + 180, 1580], fill=(60, 36, 24, 255), outline=INK, width=6)
+        lx = self.TAVOLI["A"]
+        d.rectangle([lx - 12, 1400, lx + 12, 1700], fill=(110, 70, 40, 255), outline=INK, width=5)
+        d.polygon([(lx - 110, 1330), (lx + 110, 1300), (lx + 110, 1380), (lx - 110, 1410)], fill=(130, 84, 48, 255), outline=INK)
+        d.ellipse([lx - 70, 1690, lx + 70, 1720], fill=(110, 70, 40, 255), outline=INK, width=5)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 260], fill=(200, 160, 80, 255), width=6)
+        d.polygon([(50, 330), (150, 330), (126, 260), (74, 260)], fill=(70, 150, 100, 255), outline=INK)
+        d.line([(50, 330), (150, 330), (126, 260), (74, 260), (50, 330)], fill=INK, width=6)
+        d.ellipse([86, 322, 114, 350], fill=(255, 246, 200, 255), outline=INK, width=4)
+        return img
