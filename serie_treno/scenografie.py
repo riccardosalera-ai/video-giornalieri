@@ -450,3 +450,142 @@ class VagoneLetto:
         d.ellipse([70, 250, 108, 286], fill=(210, 230, 255, 255))
         d.rectangle([84, 226, 116, 246], fill=(200, 160, 80, 255), outline=INK, width=4)
         return img
+
+
+class VagoneBagagli:
+    """Il vagone bagagli: pile di valigie, reti portabagagli, gabbie vuote, una lampadina nuda.
+    Su una valigia c'e' un'etichetta "CAPITOLO 1" (l'indizio dell'Episodio 3)."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1500, "C": 2300}   # pile di valigie
+    BORTOLO = 2050
+    BANCONE = 2900
+    FINESTRE = [420, 1900, 2900]
+    LAMPADE = [700, 1500, 2300, 3000]
+    ETICHETTA = (1500 + 90, 1100)
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def _valigia(d, x0, y0, x1, y1, col, rng):
+        dark = tuple(int(c * 0.7) for c in col)
+        d.rounded_rectangle([x0, y0, x1, y1], 18, fill=col + (255,), outline=INK, width=7)
+        d.rectangle([x0 + 4, y0 + (y1 - y0) // 2 - 6, x1 - 4, y0 + (y1 - y0) // 2 + 6], fill=dark + (255,))
+        for xx in (x0 + (x1 - x0) // 4, x1 - (x1 - x0) // 4):
+            d.rectangle([xx - 8, y0, xx + 8, y1], fill=(110, 70, 40, 255), outline=INK, width=3)
+        cx = (x0 + x1) // 2
+        d.rounded_rectangle([cx - 30, y0 - 22, cx + 30, y0 + 4], 10, outline=INK, width=8)
+        if rng.random() < 0.6:
+            ax, ay = rng.randint(x0 + 20, max(x0 + 21, x1 - 90)), rng.randint(y0 + 14, max(y0 + 15, y1 - 60))
+            d.rounded_rectangle([ax, ay, ax + 70, ay + 44], 8, fill=rng.choice([(240, 220, 160), (200, 230, 240), (250, 200, 200)]) + (255,), outline=INK, width=4)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (78, 62, 44, 255))
+        d = ImageDraw.Draw(img)
+        # assi di legno
+        for x in range(0, w, 110):
+            d.rectangle([x, 230, x + 108, self.PAV], fill=(92, 72, 50, 255) if (x // 110) % 2 else (84, 66, 46, 255))
+            d.line([x, 230, x, self.PAV], fill=(54, 40, 28, 255), width=5)
+            for y in (420, 900, 1300):
+                d.ellipse([x + 50, y, x + 60, y + 10], fill=(40, 30, 22, 255))
+        d.rectangle([0, 0, w, 230], fill=(34, 28, 22, 255))
+        for x in range(0, w, 160):
+            d.rectangle([x, 0, x + 18, 230], fill=(56, 46, 34, 255))
+        d.rectangle([0, 200, w, 246], fill=(120, 110, 96, 255), outline=INK, width=6)
+        # pavimento di assi
+        d.rectangle([0, self.PAV, w, h], fill=(70, 50, 34, 255))
+        for y in range(self.PAV + 40, h, 70):
+            d.line([0, y, w, y], fill=(50, 36, 24, 255), width=5)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        for x in self.FINESTRE:
+            box = [x - 130, 360, x + 130, 640]
+            d.rounded_rectangle([box[0] - 24, box[1] - 24, box[2] + 24, box[3] + 24], 60, fill=(50, 40, 30, 255), outline=INK, width=8)
+            md.rounded_rectangle(box, 50, fill=0)
+            for k in range(1, 4):
+                xx = box[0] + k * (box[2] - box[0]) // 4
+                d.line([xx, box[1], xx, box[3]], fill=(60, 60, 66, 255), width=10)
+        # rete portabagagli
+        d.rectangle([0, 700, w, 716], fill=(130, 130, 140, 255), outline=INK, width=4)
+        for x in range(0, w, 50):
+            d.line([x, 716, x + 25, 790], fill=(160, 150, 120, 255), width=4)
+            d.line([x + 50, 716, x + 25, 790], fill=(160, 150, 120, 255), width=4)
+        d.line([0, 790, w, 790], fill=(160, 150, 120, 255), width=5)
+        rng = random.Random(11)
+        x = 40
+        while x < w - 200:
+            ww = rng.randint(140, 260)
+            self._valigia(d, x, 700 - rng.randint(90, 150), x + ww, 700, rng.choice([(150, 60, 50), (60, 100, 120), (160, 130, 70), (90, 120, 70), (120, 80, 140)]), rng)
+            x += ww + rng.randint(20, 70)
+        # gabbie vuote appese
+        for gx in (1160, 2620):
+            d.line([gx, 246, gx, 830], fill=(120, 110, 96, 255), width=5)
+            d.ellipse([gx - 90, 830, gx + 90, 900], outline=(200, 170, 90, 255), width=8)
+            for k in range(-80, 90, 26):
+                d.line([gx + k, 860, gx + k * 0.9, 1100], fill=(200, 170, 90, 255), width=5)
+            d.line([gx - 92, 1100, gx + 92, 1100], fill=(200, 170, 90, 255), width=8)
+            d.rectangle([gx - 40, 990, gx + 10, 1060], outline=(200, 170, 90, 255), width=4)
+        # pile di valigie contro la parete
+        for nome, cx in self.TAVOLI.items():
+            rng = random.Random(cx)
+            y = self.PAV
+            for k in range(4):
+                ww = rng.randint(300, 420) - k * 40
+                hh = rng.randint(110, 150)
+                off = rng.randint(-30, 30)
+                col = rng.choice([(150, 60, 50), (60, 100, 120), (160, 130, 70), (90, 120, 70), (120, 80, 140), (70, 70, 90)])
+                self._valigia(d, cx - ww // 2 + off, y - hh, cx + ww // 2 + off, y, col, rng)
+                y -= hh + 8
+        # l'etichetta da viaggio con la scritta strana
+        ex, ey = self.ETICHETTA
+        d.line([ex - 60, ey - 30, ex, ey + 6], fill=(150, 30, 40, 255), width=5)
+        tag = Image.new("RGBA", (190, 96), (0, 0, 0, 0))
+        td = ImageDraw.Draw(tag)
+        td.polygon([(0, 22), (22, 0), (190, 0), (190, 96), (22, 96), (0, 74)], fill=(250, 236, 196, 255), outline=INK)
+        td.line([(0, 22), (22, 0), (190, 0), (190, 96), (22, 96), (0, 74), (0, 22)], fill=INK, width=5)
+        td.ellipse([12, 40, 28, 56], fill=(78, 62, 44, 255), outline=INK, width=3)
+        try:
+            from PIL import ImageFont
+            import os
+            fo = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "font", "SpecialElite-Regular.ttf"), 27)
+        except Exception:
+            fo = None
+        td.text((106, 32), "CAPITOLO", font=fo, fill=(60, 40, 120), anchor="mm")
+        td.text((106, 66), "1", font=fo, fill=(60, 40, 120), anchor="mm")
+        tag = tag.rotate(-12, expand=True, resample=Image.BICUBIC)
+        img.alpha_composite(tag, (ex - 10, ey - 20))
+        # porte
+        for x0 in (20, w - 250):
+            d.rounded_rectangle([x0, 300, x0 + 230, self.PAV], 14, fill=(60, 46, 34, 255), outline=INK, width=8)
+            d.ellipse([x0 + 55, 420, x0 + 175, 540], fill=(30, 30, 60, 255), outline=(170, 150, 110, 255), width=8)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(4)
+        for cx in (260, 1080, 2700, 3120):
+            ww, hh = rng.randint(260, 340), rng.randint(110, 140)
+            self._valigia(d, cx - ww // 2, h + 30 - hh, cx + ww // 2, h + 30, rng.choice([(150, 60, 50), (60, 100, 120), (160, 130, 70)]), rng)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 280], fill=(40, 36, 30, 255), width=5)
+        d.rectangle([86, 270, 114, 300], fill=(120, 110, 96, 255), outline=INK, width=4)
+        d.ellipse([70, 292, 130, 360], fill=(255, 236, 170, 255), outline=INK, width=5)
+        return img
