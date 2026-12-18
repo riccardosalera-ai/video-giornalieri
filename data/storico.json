@@ -341,5 +341,30 @@
       "tiktok": "6b25273260466eaf3e70b4ad",
       "instagram": "6b25273d3eb12fc3b6f06016"
     }
+  },
+  {
+    "data": "2026-12-18",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-17-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 2 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b2575b181f4f96425dd8625",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-18",
+    "formato": "freddura",
+    "argomento": "Qual e' il colmo per una lampadina? Avere la brillantezza... fulminata!",
+    "tipo": "colmo",
+    "ambientazione": "laboratorio",
+    "titolo": "Il colmo impossibile di Lampo la lampadina! #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b25762b44cf8408dad82132",
+      "instagram": "6b2576366fd6c774bcbe00bb"
+    }
   }
 ]
