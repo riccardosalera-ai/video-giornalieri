@@ -1,0 +1,125 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 3,
+ "titolo": "Il vagone bagagli",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  },
+  "TERMOS": {
+   "voce": "Puck",
+   "stile": "voce maschile nervosa e frettolosa da dottore pauroso, parla veloce, con piccoli balbettii di paura, un po' buffa"
+  }
+ },
+ "battute": [
+  {
+   "id": "f01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, nel vagone letto, qualcuno non sapeva proprio che ore fossero... L'avete notato?"
+  },
+  {
+   "id": "f02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio due. E adesso... si va nel vagone bagagli!"
+  },
+  {
+   "id": "f03",
+   "chi": "TIC",
+   "testo": "Due notti, due passeggeri spariti. E il baule Bortolo è scomparso insieme a Nonna Ciabatta."
+  },
+  {
+   "id": "f04",
+   "chi": "TIC",
+   "testo": "Il vagone bagagli. Qui nessuno ha un biglietto. Solo valigie... e segreti."
+  },
+  {
+   "id": "f05",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore, guardi! Bortolo è qui, in mezzo alle valigie!"
+  },
+  {
+   "id": "f06",
+   "chi": "TIC",
+   "testo": "Bortolo! Apriti, in nome del Notturno settantasette!"
+  },
+  {
+   "id": "f07",
+   "chi": "TERMOS",
+   "testo": "Non lo apra! E se dentro c'è qualcosa di terribile?"
+  },
+  {
+   "id": "f08",
+   "chi": "FIAMMETTA",
+   "testo": "Dottore, e lei cosa ci fa qui, tra i bagagli?"
+  },
+  {
+   "id": "f09",
+   "chi": "TERMOS",
+   "testo": "Io? Cercavo la mia valigia. Quella con le medicine per la paura."
+  },
+  {
+   "id": "f10",
+   "chi": "TOMO",
+   "testo": "Che bel silenzio. Le valigie sono come i libri: ognuna custodisce una storia."
+  },
+  {
+   "id": "f11",
+   "chi": "TIC",
+   "testo": "Professore, anche lei qui? Stanotte tutti cercano qualcosa."
+  },
+  {
+   "id": "f12",
+   "chi": "TOMO",
+   "testo": "Io cerco solo un finale, controllore. Ogni storia ne ha bisogno."
+  },
+  {
+   "id": "f13",
+   "chi": "TIC",
+   "testo": "Mezzanotte. State tutti vicini a me. Nessuno si muova."
+  },
+  {
+   "id": "f14",
+   "chi": "TERMOS",
+   "testo": "Chi c'è dietro di me? Chi mi tocca il tappo? Aiuto!"
+  },
+  {
+   "id": "f15",
+   "chi": "FIAMMETTA",
+   "testo": "Ancora quel rumore! Pagine sfogliate... e venivano da qui vicino!"
+  },
+  {
+   "id": "f16",
+   "chi": "TIC",
+   "testo": "Il dottor Termos! Era qui, accanto a me, e adesso non c'è più!"
+  },
+  {
+   "id": "f17",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore... Bortolo si è aperto da solo!"
+  },
+  {
+   "id": "f18",
+   "chi": "TIC",
+   "testo": "Dentro c'è la bombetta del signor Ombrello. E nient'altro."
+  },
+  {
+   "id": "f19",
+   "chi": "TIC",
+   "testo": "Tre. Tre passeggeri. E il baule era solo un nascondiglio."
+  },
+  {
+   "id": "f20",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. In questo vagone c'è un'etichetta da viaggio con una scritta strana. Trovatela prima di mezzanotte."
+  }
+ ]
+}
