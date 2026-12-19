@@ -1,0 +1,116 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 5,
+ "titolo": "La serra",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "ROSMARINA": {
+   "voce": "Aoede",
+   "stile": "voce femminile calda e allegra da giardiniera di campagna, un po' brusca ma affettuosa, ritmo vivace"
+  }
+ },
+ "battute": [
+  {
+   "id": "r01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, in biblioteca, a un libro mancava qualcosa. E aveva una forma familiare. L'avete notata?"
+  },
+  {
+   "id": "r02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio quattro. Stanotte si entra nella serra!"
+  },
+  {
+   "id": "r03",
+   "chi": "TIC",
+   "testo": "Quattro notti, quattro passeggeri spariti. E ogni volta il professor Tomo era lì vicino."
+  },
+  {
+   "id": "r04",
+   "chi": "TIC",
+   "testo": "La serra viaggiante. Qui le piante crescono anche di notte... e nascondono tutto."
+  },
+  {
+   "id": "r05",
+   "chi": "ROSMARINA",
+   "testo": "Attenti ai germogli! Sono Rosmarina, la giardiniera. Niente piedi sulle aiuole!"
+  },
+  {
+   "id": "r06",
+   "chi": "FIAMMETTA",
+   "testo": "Rosmarina, stanotte il professor Tomo è passato di qui?"
+  },
+  {
+   "id": "r07",
+   "chi": "ROSMARINA",
+   "testo": "Il professore viene sempre a leggere tra le felci. Ma stanotte no. Stanotte non l'ho visto."
+  },
+  {
+   "id": "r08",
+   "chi": "TIC",
+   "testo": "Strano. Proprio la notte in cui non c'è nessuno da sospettare."
+  },
+  {
+   "id": "r09",
+   "chi": "ROSMARINA",
+   "testo": "E c'è un'altra cosa strana. Stamattina le mie foglie erano sporche. Di qualcosa di scuro."
+  },
+  {
+   "id": "r10",
+   "chi": "FIAMMETTA",
+   "testo": "Sporche? Di terra?"
+  },
+  {
+   "id": "r11",
+   "chi": "ROSMARINA",
+   "testo": "Non era terra, cara. Non profumava di terra."
+  },
+  {
+   "id": "r12",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Fiammetta, tieni la lanterna più accesa che puoi."
+  },
+  {
+   "id": "r13",
+   "chi": "ROSMARINA",
+   "testo": "Qualcuno mi tira per il manico! Aiuto! Controllore!"
+  },
+  {
+   "id": "r14",
+   "chi": "FIAMMETTA",
+   "testo": "Via! Vattene! Lasciala stare!"
+  },
+  {
+   "id": "r15",
+   "chi": "TIC",
+   "testo": "Rosmarina è ancora qui! La lanterna... l'ha fatto scappare!"
+  },
+  {
+   "id": "r16",
+   "chi": "ROSMARINA",
+   "testo": "Grazie, piccola. Ma chi era? Aveva le mani fredde e secche, come la carta."
+  },
+  {
+   "id": "r17",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore... il mio biglietto. È bucato a metà. Mezza stella."
+  },
+  {
+   "id": "r18",
+   "chi": "TIC",
+   "testo": "Stavolta non ha finito. Ma ha scelto la prossima. Ha scelto te."
+  },
+  {
+   "id": "r19",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. In questa serra qualcuno ha lasciato delle tracce. Guardate bene le foglie: di che colore sono le macchie?"
+  }
+ ]
+}
