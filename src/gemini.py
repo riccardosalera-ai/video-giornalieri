@@ -30,7 +30,7 @@ def _post(url, body, tries=3):
         if r.status_code in (429, 500, 502, 503, 504) and i < tries - 1:
             time.sleep(15 * (i + 1))
             continue
-        if r.status_code in (429, 404):
+        if r.status_code in (429, 404, 500, 502, 503, 504):  # senza quota o sovraccarico: si passa al modello successivo
             raise QuotaError(f"Gemini {r.status_code} (modello non disponibile o senza quota) su {url.split('/models/')[-1]}: {r.text[:200]}")
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini {r.status_code}: {r.text[:800]}")

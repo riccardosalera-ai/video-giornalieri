@@ -36,7 +36,7 @@ def _assicura_etichetta():
 
 def chiudi_vecchie():
     for i in _req("GET", f"/issues?state=open&labels={ETICHETTA}&per_page=50"):
-        commenta(i["number"], "Nessuna scelta per questo giorno, quindi niente video. Le proposte nuove sono in una issue nuova.")
+        # chiusa senza commento: un commento arriverebbe a Ricky come un'email senza argomenti
         _req("PATCH", f"/issues/{i['number']}", json={"state": "closed", "state_reason": "not_planned"})
 
 
