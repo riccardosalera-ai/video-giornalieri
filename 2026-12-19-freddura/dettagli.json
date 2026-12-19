@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-19",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Natale al veleno",
+    "ambientazione": "inverno",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Cosa dice un panettone a un pandoro a dicembre?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Non fare il montato, tanto alla fine finisci sempre a fette!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "La freddura di Lampo la lampadina! #shorts",
+    "didascalia": "Panettone e pandoro si sfidano a dicembre, ma chi avrà ragione? Taggate un amico goloso nei commenti! Video animato creato con l'aiuto dell'IA. #Natale #Freddura #LampoLaLampadina #Umorismo #DolciNatalizi"
+  },
+  "durata": 14.41
+}
