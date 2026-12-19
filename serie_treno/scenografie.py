@@ -707,3 +707,124 @@ class Biblioteca:
         d.line([(50, 330), (150, 330), (126, 260), (74, 260), (50, 330)], fill=INK, width=6)
         d.ellipse([86, 322, 114, 350], fill=(255, 246, 200, 255), outline=INK, width=4)
         return img
+
+
+class Serra:
+    """La serra viaggiante: tetto di vetro ad archi, felci, rampicanti, vasi e lucciole.
+    Su una grande foglia ci sono macchie d'inchiostro blu (l'indizio dell'Episodio 5)."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2600}
+    BORTOLO = 2900
+    BANCONE = 2900
+    FINESTRE = [700, 1650, 2600]
+    LAMPADE = [1175, 2125]
+    MACCHIE = (2600, 1250)
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def _foglia(d, x, y, l, ang, col, rng=None):
+        a = math.radians(ang)
+        tip = (x + l * math.cos(a), y + l * math.sin(a))
+        n = (-math.sin(a) * l * 0.28, math.cos(a) * l * 0.28)
+        mid = (x + l * 0.5 * math.cos(a), y + l * 0.5 * math.sin(a))
+        pts = [(x, y), (mid[0] + n[0], mid[1] + n[1]), tip, (mid[0] - n[0], mid[1] - n[1])]
+        d.polygon(pts, fill=col + (255,), outline=INK)
+        d.line([(x, y), tip], fill=tuple(int(c * 0.7) for c in col) + (255,), width=4)
+        d.line(pts + [pts[0]], fill=INK, width=4)
+
+    def _pianta(self, d, x, base, rng, h=520):
+        for k in range(16):
+            ang = -90 + rng.uniform(-70, 70)
+            l = rng.uniform(h * 0.4, h * 0.8)
+            col = rng.choice([(70, 140, 80), (90, 170, 90), (60, 120, 70), (110, 180, 100)])
+            self._foglia(d, x + rng.uniform(-30, 30), base - 60, l, ang, col)
+        d.polygon([(x - 120, base - 120), (x + 120, base - 120), (x + 90, base), (x - 90, base)], fill=(190, 100, 60, 255), outline=INK)
+        d.line([(x - 120, base - 120), (x + 120, base - 120), (x + 90, base), (x - 90, base), (x - 120, base - 120)], fill=INK, width=7)
+        d.rectangle([x - 130, base - 140, x + 130, base - 110], fill=(210, 120, 74, 255), outline=INK, width=6)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (60, 90, 70, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        # tetto e pareti di vetro: grandi archi trasparenti
+        for x in range(0, w, 475):
+            box = [x + 20, 120, x + 455, 1040]
+            md.rounded_rectangle(box, 200, fill=40)
+        d.rectangle([0, 0, w, 60], fill=(40, 60, 50, 255))
+        # muretto di mattoni
+        d.rectangle([0, 1040, w, self.PAV], fill=(150, 80, 60, 255))
+        for y in range(1040, self.PAV, 50):
+            off = 0 if (y // 50) % 2 else 50
+            for x in range(-off, w, 100):
+                d.rectangle([x, y, x + 98, y + 48], outline=(110, 56, 44, 255), width=4)
+        d.rectangle([0, 1030, w, 1060], fill=(200, 200, 190, 255), outline=INK, width=6)
+        # pavimento di mattonelle
+        d.rectangle([0, self.PAV, w, h], fill=(120, 100, 80, 255))
+        for x in range(0, w, 120):
+            d.line([x, self.PAV, x - 80, h], fill=(90, 74, 60, 255), width=5)
+        for y in (1650, 1760, 1880):
+            d.line([0, y, w, y], fill=(90, 74, 60, 255), width=5)
+        img.putalpha(mask)
+        ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        for x in range(0, w, 475):
+            box = [x + 20, 120, x + 455, 1040]
+            d.rounded_rectangle(box, 200, outline=(220, 230, 220, 255), width=14)
+            d.line([x + 237, 130, x + 237, 1040], fill=(220, 230, 220, 255), width=8)
+            d.line([x + 24, 600, x + 451, 600], fill=(220, 230, 220, 255), width=8)
+        # rampicanti che scendono dall'alto
+        rng = random.Random(5)
+        for x in range(60, w, 230):
+            yy = 60
+            while yy < 900:
+                yy += rng.randint(40, 70)
+                d.line([x, yy - 60, x + 10 * math.sin(yy / 60), yy], fill=(60, 110, 60, 255), width=6)
+                self._foglia(d, x, yy, 50, rng.choice([20, 160]), (90, 160, 90))
+        img.alpha_composite(ov)
+        d = ImageDraw.Draw(img)
+        # piante grandi lungo il muretto
+        for name, x in self.TAVOLI.items():
+            self._pianta(d, x, self.PAV, random.Random(x), 600)
+        # macchie d'inchiostro blu su una foglia (indizio)
+        mx, my = self.MACCHIE
+        self._foglia(d, mx - 80, my + 80, 240, -40, (100, 176, 96))
+        for dx, dy, r in ((0, 0, 14), (34, -26, 9), (60, -50, 12), (-12, 18, 6), (80, -64, 5)):
+            d.ellipse([mx + dx - r, my + dy - r, mx + dx + r, my + dy + r], fill=(30, 40, 120, 255))
+        # porte
+        for x0 in (20, w - 250):
+            d.rounded_rectangle([x0, 300, x0 + 230, self.PAV], 14, fill=(70, 100, 80, 255), outline=INK, width=8)
+            d.ellipse([x0 + 55, 420, x0 + 175, 540], fill=(30, 30, 60, 255), outline=(220, 230, 220, 255), width=8)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(8)
+        for x in (200, 1200, 2150, 3150):
+            for k in range(9):
+                self._foglia(d, x + rng.uniform(-60, 60), h + 40, rng.uniform(180, 300), -90 + rng.uniform(-60, 60),
+                             rng.choice([(50, 110, 60), (70, 140, 70)]))
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 250], fill=(60, 60, 60, 255), width=5)
+        for k in range(5):
+            d.ellipse([60 + k * 16, 250 + (k % 2) * 30, 80 + k * 16, 270 + (k % 2) * 30], fill=(255, 240, 150, 255), outline=INK, width=3)
+        return img

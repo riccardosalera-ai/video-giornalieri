@@ -960,6 +960,63 @@ def gomma(posa):
     return _finish(p, posa, ox, oy)
 
 
+
+# ------------------------------------------------------------------ ROSMARINA, la giardiniera
+VERDE_R = (90, 150, 110, 255)
+VERDE_RL = (140, 196, 150, 255)
+
+
+def rosmarina(posa):
+    """Un annaffiatoio verde con il beccuccio come naso, cappello di paglia con un fiore e grembiule."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 460, 720, 230, 700
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 1.9, 3)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-40, a2, k2), (40, a1, k1)):
+        gamba(p, hx, -150, 70, 68, a, k, (120, 90, 60, 255), (60, 90, 50, 255), w=16, scarpa_w=30)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -112, -320 + br, 64, 60, sa1, sg1, VERDE_R, (250, 226, 200, 255), w=17, r_mano=16)
+    tilt = posa.get("inclina", 0) + 2 * math.sin(t * 1.3)
+    p.push(rot=tilt, px=0, py=-160)
+    y0, y1 = -500 + br, -150
+    # manico ad arco dietro
+    p.arc(0, y0 + 10, 90, 70, 180, 360, INK, 30)
+    p.arc(0, y0 + 10, 90, 70, 180, 360, VERDE_RL, 16)
+    # corpo
+    p.rrect(-112, y0, 112, y1, 50, VERDE_R)
+    p.ell(-60, y0 + 50, 28, 16, VERDE_RL, lw=0)
+    for i in range(4):
+        p.line([(-112, y0 + 60 + i * 80), (112, y0 + 60 + i * 80)], (70, 120, 86, 255), 4, caps=False)
+    cy = y0 + 110
+    occhi(p, [(-40, cy), (40, cy)], 21, 24, posa, VERDE_R, ciglia=True, brow_col=(60, 70, 40, 255), brow_th=6)
+    for x in (-74, 74):
+        p.ell(x, cy + 36, 14, 9, (240, 140, 140, 255), lw=0)
+    # beccuccio-naso con la rosetta
+    p.poly([(90, cy + 40), (190, cy - 30), (204, cy - 14), (100, cy + 70)], VERDE_RL, lw=6)
+    p.ell(204, cy - 24, 20, 26, (200, 170, 90, 255), lw=5)
+    for k in range(5):
+        p.dot(200 + (k % 2) * 8, cy - 36 + k * 6, 3, INK)
+    bocca(p, -6, cy + 60, 34, posa)
+    # grembiule
+    p.poly([(-80, cy + 110), (80, cy + 110), (90, y1 - 10), (-90, y1 - 10)], (250, 236, 200, 255), lw=6)
+    p.rrect(-40, cy + 150, 40, cy + 200, 10, (240, 210, 160, 255), lw=4)
+    # cappello di paglia con fiore
+    p.ell(0, y0 - 6, 150, 30, (236, 200, 110, 255), lw=6)
+    p.rrect(-80, y0 - 70, 80, y0 - 4, 30, (236, 200, 110, 255), lw=6)
+    p.rrect(-80, y0 - 30, 80, y0 - 10, 6, (200, 60, 70, 255), lw=4)
+    sway = 4 * math.sin(t * 2)
+    for k in range(5):
+        a = math.radians(k * 72 + 20 * math.sin(t))
+        p.ell(70 + sway + 18 * math.cos(a), y0 - 50 + 18 * math.sin(a), 14, 14, (250, 120, 150, 255), lw=4)
+    p.ell(70 + sway, y0 - 50, 10, 10, (250, 220, 90, 255), lw=4)
+    p.pop()
+    braccio(p, 112, -320 + br, 64, 60, sa2, sg2, VERDE_R, (250, 226, 200, 255), w=17, r_mano=16)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina}

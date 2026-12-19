@@ -416,7 +416,15 @@ class Risorse:
             a = math.radians(-90 + 36 * i)
             rr = R if i % 2 == 0 else r
             star.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-        td.polygon(star, fill=(30, 24, 40, 255), outline=(120, 100, 80, 255), width=4)
+        if EP.get("mezza"):
+            # punzonatura lasciata a metà: metà buco, metà solo il segno del punzone
+            td.polygon(star, outline=(150, 130, 110, 255), width=3)
+            st = Image.new("RGBA", tk.size, (0, 0, 0, 0))
+            ImageDraw.Draw(st).polygon(star, fill=(30, 24, 40, 255), outline=(120, 100, 80, 255), width=4)
+            st.paste((0, 0, 0, 0), (cx, 0, tk.width, tk.height))
+            tk.alpha_composite(st)
+        else:
+            td.polygon(star, fill=(30, 24, 40, 255), outline=(120, 100, 80, 255), width=4)
         tk = tk.rotate(-7, resample=Image.BICUBIC, expand=True)
         sh = Image.new("RGBA", tk.size, (0, 0, 0, 0))
         sh.putalpha(tk.getchannel("A").point(lambda v: v * 0.35))
