@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-20",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Arbitri, cuochi e uova",
+    "ambientazione": "cucina",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Qual è la differenza tra un arbitro e un cuoco?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Che l'arbitro fischia il fuorigioco, mentre il cuoco... <i>prepara</i> un uovo in camicia.",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Lampo la lampadina e il mistero della cucina! #shorts",
+    "didascalia": "Lampo ha una battuta geniale che unisce il campo da calcio ai fornelli. Riuscirai a indovinare la fine? Tagga un amico appassionato di cucina e di calcio! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #UovoInCamicia #Risate #CalcioECucina"
+  },
+  "durata": 16.2
+}
