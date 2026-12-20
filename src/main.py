@@ -209,7 +209,18 @@ def serie_youtube(args, oggi):
     cartella = os.path.join(SPECIALI, prossimo)
     testi = json.load(open(os.path.join(cartella, "testi.json"), encoding="utf-8"))
     print(f"Serie su YouTube: {prossimo} ({testi['titolo_youtube']})")
-    import buffer_api
+    import buffer_api, time
+    try:
+        attesa = buffer_api.youtube_attesa()
+    except Exception as e:
+        print("Limite YouTube non verificabile:", e)
+        attesa = 0
+    if attesa > 45 * 60:
+        print(f"Serie su YouTube: limite di Buffer, il posto si libera tra {attesa // 60} minuti. Riprovo alla prossima run")
+        return
+    if attesa:
+        print(f"Serie su YouTube: aspetto {attesa // 60} minuti che si liberi il posto (limite di 2 video in 24 ore)")
+        time.sleep(attesa)
     esiti = buffer_api.pubblica(os.path.join(cartella, "video.mp4"), testi, bozza=False, servizi=["youtube"])
     if not str(esiti.get("youtube", "ERRORE")).startswith("ERRORE"):
         import youtube_playlist
@@ -231,6 +242,8 @@ def crea_formato(args):
     if fuori_orario(args.formato):
         return
     oggi = datetime.datetime.now(ZoneInfo("Europe/Rome")).date()
+    if args.formato == "serie-youtube":  # solo il recupero della serie su YouTube, a mano
+        return serie_youtube(args, oggi)
     if args.formato == "freddura":
         # Buffer conta i video YouTube sulle ultime 24 ore (non per giorno): la musica esce verso le 8,
         # quindi la serie su YouTube va con la run delle 19 per restare sempre a piu' di 24 ore dalla precedente

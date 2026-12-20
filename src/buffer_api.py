@@ -115,6 +115,28 @@ def stato_post(post_id):
         return None, str(e)
 
 
+def youtube_attesa(margine=300):
+    """Buffer fa passare al massimo 2 video YouTube nelle ultime 24 ore (non per giorno di calendario).
+    Restituisce quanti secondi aspettare perche' si liberi un posto (0 = si puo' pubblicare subito)."""
+    import datetime as dt
+    org = organization_id()
+    r = gql('query($i: PostsInput!) { posts(first: 30, input: $i) { edges { node { status channelService sentAt dueAt } } } }',
+            {"i": {"organizationId": org, "sort": [{"field": "dueAt", "direction": "desc"}]}})
+    ora = dt.datetime.now(dt.timezone.utc)
+    usciti = []
+    for e in r["posts"]["edges"]:
+        n = e["node"]
+        if n["channelService"] != "youtube" or n["status"] not in ("sent", "sending"):
+            continue
+        t = dt.datetime.fromisoformat((n.get("sentAt") or n["dueAt"]).replace("Z", "+00:00"))
+        if ora - t < dt.timedelta(hours=24):
+            usciti.append(t)
+    if len(usciti) < 2:
+        return 0
+    libero = sorted(usciti)[-2] + dt.timedelta(hours=24, seconds=margine)
+    return max(0, int((libero - ora).total_seconds()))
+
+
 def pubblica(video_path, testi, bozza=True, servizi=None):
     org = organization_id()
     servizi = servizi or [s.strip() for s in os.environ.get("BUFFER_SERVIZI", "youtube,instagram,tiktok").split(",")]
