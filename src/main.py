@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--proposte", action="store_true")
     ap.add_argument("--issue", type=int)
-    ap.add_argument("--formato", choices=["notizia", "freddura", "quiz", "serie"], default="notizia")
+    ap.add_argument("--formato", choices=["notizia", "freddura", "quiz", "serie", "serie-youtube"], default="notizia")
     ap.add_argument("--playlist", help="aggiunge alla playlist il video YouTube con questo titolo ('ultimo' = l'ultimo pubblicato)")
     args = ap.parse_args()
 
