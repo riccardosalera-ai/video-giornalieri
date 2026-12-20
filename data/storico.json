@@ -459,5 +459,17 @@
       "tiktok": "6b2819170a2e7b2b42879389",
       "instagram": "6b2819221ade8fa540b2cb90"
     }
+  },
+  {
+    "data": "2026-12-20",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-19-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 4 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b281d62544619e1602b65ac",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
   }
 ]
