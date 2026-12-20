@@ -435,5 +435,29 @@
       "tiktok": "6b27c47b8853afb10b2ccf48",
       "instagram": "6b27c486425e7504c4a204d6"
     }
+  },
+  {
+    "data": "2026-12-20",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-19-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 4 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "ERRORE: The daily posting limit for this channel has been reached! Please try reducing the amount of times per day in your schedule and try again later."
+    }
+  },
+  {
+    "data": "2026-12-20",
+    "formato": "freddura",
+    "argomento": "Qual è la differenza tra un arbitro e un cuoco? Che l'arbitro fischia il fuorigioco, mentre il cuoco... <i>prepara</i> un uovo in camicia.",
+    "tipo": "differenza",
+    "ambientazione": "cucina",
+    "titolo": "Lampo la lampadina e il mistero della cucina! #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b2819170a2e7b2b42879389",
+      "instagram": "6b2819221ade8fa540b2cb90"
+    }
   }
 ]
