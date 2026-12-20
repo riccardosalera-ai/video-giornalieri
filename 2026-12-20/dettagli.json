@@ -1,0 +1,60 @@
+{
+  "data": "2026-12-20",
+  "notizia": {
+    "argomento": "Il colore preferito dai super-intelligenti",
+    "perche_oggi": "Curiosità scientifica di costume perfetta per iniziare la giornata col sorriso.",
+    "fatti": [
+      "Uno studio recente ha analizzato le preferenze cromatiche delle persone con un'intelligenza superiore alla media.",
+      "La ricerca svela quale colore attrae maggiormente questo gruppo di persone.",
+      "Un modo simpatico per scoprire se il vostro colore preferito è quello dei geni!"
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMingFBVV95cUxOVkJyejVnNml3Vzd5ZUZNMHJ6X3Q1aVZZX1A2cG5fdlhaT2M3dW9vRElMRFVHV3g2ZkVkQTRpdllEcWprTWUwUWM2MHhZV01ycVcwZVNaRjJEa3I5M09peHVSRlZCd3VuX3Rwcnd1V3BQdlB5UjdCemhTWHIyYmVoSGFiM01aMjZLTWRiWVFLSEhodzJYdE9CeEY1S05nZw?oc=5"
+    ],
+    "spunto_comico": "Un omino stilizzato che si dipinge tutta la testa di un colore improbabile sperando di diventare improvpermissionidito."
+  },
+  "copione": {
+    "titolo_schermo": "Il colore dei geni",
+    "ambientazione": "laboratorio",
+    "accessori": {
+      "LIA": [
+        "occhiali_tondi",
+        "tocco_laurea"
+      ],
+      "GINO": [
+        "sciarpa"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Sai qual è il colore preferito dalle menti più brillanti del mondo?"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Se è la tonalità esatta della mia tazzina di espresso mattutino, allora sono un premio Nobel del riposo!"
+      },
+      {
+        "chi": "LIA",
+        "testo": "Uno studio scientifico recente ha analizzato proprio le preferenze cromatiche delle persone con un'intelligenza superiore alla media."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io adoro il marrone biscotto e il bianco soffice del divano, due vere eccellenze della scienza del relax."
+      },
+      {
+        "chi": "LIA",
+        "testo": "La ricerca svela quale tonalità attrae maggiormente questo gruppo di persone straordinarie."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Peccato che il pigrone medio aspiri solo al colore grigio pigiama, il vero pigmento della felicità."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il colore preferito dai super-intelligenti! 🧠✨ #shorts",
+    "didascalia": "Lia il cactus e Gino la moka scoprono cosa dicono la scienza e i colori sulle menti più brillanti. Un viaggio curioso tra intelligenza e preferenze cromatiche in questo nuovo video animato. Video animato creato con l'aiuto dell'IA. #LiaIlCactus #GinoLaMoka #Curiosità #Scienza #Colori"
+  },
+  "durata": 47.236625
+}
