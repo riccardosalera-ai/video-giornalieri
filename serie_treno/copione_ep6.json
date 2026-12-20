@@ -1,0 +1,115 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 6,
+ "titolo": "Il teatrino",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "FONO": {
+   "voce": "Sadachbia",
+   "stile": "voce maschile allegra e teatrale da vecchio musicista di varieta', un po' gracchiante, con entusiasmo"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  }
+ },
+ "battute": [
+  {
+   "id": "t01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, nella serra, una foglia era macchiata. Di che colore? Se non l'avete visto, riguardate l'Episodio cinque."
+  },
+  {
+   "id": "t02",
+   "chi": "FIAMMETTA",
+   "testo": "E io ho mezza stella sul biglietto. Stanotte non mi allontano dalla lanterna. Ah, già... la lanterna sono io."
+  },
+  {
+   "id": "t03",
+   "chi": "TIC",
+   "testo": "Sesta notte. Il teatrino delle marionette. Il sipario è chiuso, ma qualcuno sta suonando."
+  },
+  {
+   "id": "t04",
+   "chi": "TIC",
+   "testo": "Maestro Fonò, il grammofono. Ha suonato in ogni carrozza, ogni notte. Ha sentito tutto."
+  },
+  {
+   "id": "t05",
+   "chi": "FONO",
+   "testo": "Benvenuti, signori! Io non suono soltanto. Io registro. Ogni rumore di questo treno."
+  },
+  {
+   "id": "t06",
+   "chi": "FIAMMETTA",
+   "testo": "Anche il buio della galleria?"
+  },
+  {
+   "id": "t07",
+   "chi": "FONO",
+   "testo": "Soprattutto il buio. Ascoltate: questo è il disco di ieri notte, nella serra."
+  },
+  {
+   "id": "t08",
+   "chi": "TIC",
+   "testo": "Lo sentite? Quel fruscio... Non sono foglie."
+  },
+  {
+   "id": "t09",
+   "chi": "TOMO",
+   "testo": "Che bel suono, la carta. Non trovate?"
+  },
+  {
+   "id": "t10",
+   "chi": "FIAMMETTA",
+   "testo": "Professore! Ma lei ieri non c'era..."
+  },
+  {
+   "id": "t11",
+   "chi": "TOMO",
+   "testo": "Io ci sono sempre, piccola. Tra le righe."
+  },
+  {
+   "id": "t12",
+   "chi": "FONO",
+   "testo": "Stanotte registro di nuovo. Così sapremo chi è."
+  },
+  {
+   "id": "t13",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Fiammetta, accanto a me. Maestro, non fermi il disco."
+  },
+  {
+   "id": "t14",
+   "chi": "FONO",
+   "testo": "Chi c'è? Il disco gira! Sto registrando tutto!"
+  },
+  {
+   "id": "t15",
+   "chi": "FIAMMETTA",
+   "testo": "Maestro Fonò? Maestro!"
+  },
+  {
+   "id": "t16",
+   "chi": "TIC",
+   "testo": "Il grammofono è sparito. Ma il disco... il disco è rimasto qui."
+  },
+  {
+   "id": "t17",
+   "chi": "FIAMMETTA",
+   "testo": "Allora ha registrato tutto! Ci serve solo qualcosa per farlo suonare."
+  },
+  {
+   "id": "t18",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Riascoltate il disco della serra, con il volume alto. Che rumore si sente nel buio? Scrivetelo nei commenti."
+  }
+ ]
+}
