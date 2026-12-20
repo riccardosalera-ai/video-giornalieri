@@ -1000,6 +1000,8 @@ def biglietto_sul_tavolo(frame, x0, y0, z, quando):
 
 
 # ------------------------------------------------------------------ render di un fotogramma
+# scene in più definite dai singoli episodi: nome -> funzione(fr, t, dur)
+SCENE_EXTRA = {}
 ORE = {}
 
 
@@ -1051,6 +1053,8 @@ def fotogramma(fr, items):
         f = scena_biglietto(ts, dur, 0.5 + 0.9)
     elif sc == "finestrino":
         f = finestrino(fr, ts, dur)
+    elif sc in SCENE_EXTRA:
+        f = SCENE_EXTRA[sc](fr, ts, dur)
     else:
         f = scena_finale(ts, dur)
     if sc in ("ristorante", "buio", "luce") and ora:

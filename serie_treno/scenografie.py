@@ -828,3 +828,136 @@ class Serra:
         for k in range(5):
             d.ellipse([60 + k * 16, 250 + (k % 2) * 30, 80 + k * 16, 270 + (k % 2) * 30], fill=(255, 240, 150, 255), outline=INK, width=3)
         return img
+
+
+class Teatrino:
+    """Il teatrino delle marionette: velluto cremisi, palco con sipario, poltroncine e oblò in alto."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 650, "B": 1700, "C": 2750}   # grammofono, palco, poltroncina di Tomo
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [650, 2750]
+    LAMPADE = [1100, 2300]
+    PALCO = (1150, 2250, 1180)   # x0, x1, quota del piano del palco
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def _poltroncina(d, x, base, s=1.0):
+        w = 150 * s
+        d.rounded_rectangle([x - w, base - 330 * s, x + w, base - 120 * s], 50, fill=(170, 30, 50, 255), outline=INK, width=7)
+        for k in (-1, 0, 1):
+            d.line([x + k * w * 0.5, base - 300 * s, x + k * w * 0.5, base - 150 * s], fill=(130, 20, 36, 255), width=5)
+        d.rounded_rectangle([x - w - 20, base - 150 * s, x + w + 20, base - 60 * s], 26, fill=(190, 40, 60, 255), outline=INK, width=7)
+        for sx in (-1, 1):
+            d.rectangle([x + sx * (w - 10) - 12, base - 70 * s, x + sx * (w - 10) + 12, base], fill=(200, 160, 70, 255), outline=INK, width=5)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (120, 20, 40, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        # velluto a pieghe verticali
+        for x in range(0, w, 90):
+            d.rectangle([x, 60, x + 44, self.PAV], fill=(140, 28, 50, 255))
+            d.line([x + 44, 60, x + 44, self.PAV], fill=(96, 14, 30, 255), width=5)
+        d.rectangle([0, 0, w, 70], fill=(60, 14, 26, 255))
+        d.rectangle([0, 60, w, 100], fill=(210, 170, 80, 255), outline=INK, width=6)
+        # oblò in alto
+        for x in self.FINESTRE:
+            md.ellipse([x - 170, 250, x + 170, 590], fill=0)
+            d.ellipse([x - 190, 230, x + 190, 610], outline=(210, 170, 80, 255), width=24)
+            d.ellipse([x - 200, 220, x + 200, 620], outline=INK, width=6)
+        # boiserie in basso
+        d.rectangle([0, 1180, w, self.PAV], fill=(100, 50, 30, 255))
+        for x in range(0, w, 300):
+            d.rounded_rectangle([x + 30, 1220, x + 270, self.PAV - 40], 14, outline=(150, 90, 50, 255), width=6)
+        d.rectangle([0, 1165, w, 1195], fill=(210, 170, 80, 255), outline=INK, width=6)
+        # pavimento: moquette rossa con passatoia
+        d.rectangle([0, self.PAV, w, h], fill=(110, 30, 40, 255))
+        d.rectangle([0, 1680, w, 1860], fill=(150, 40, 56, 255))
+        for y in (1680, 1860):
+            d.line([0, y, w, y], fill=(210, 170, 80, 255), width=8)
+        # palco
+        x0, x1, yp = self.PALCO
+        d.rectangle([x0 - 40, 140, x1 + 40, yp], fill=(30, 14, 30, 255))
+        # fondale con luna e stelle di cartone
+        d.ellipse([x1 - 300, 300, x1 - 160, 440], fill=(250, 230, 150, 255), outline=INK, width=6)
+        for sx, sy in ((x0 + 120, 330), (x0 + 330, 260), (x0 + 520, 380), (x1 - 420, 520)):
+            d.regular_polygon((sx, sy, 26), 5, fill=(250, 220, 110, 255), outline=INK)
+        # una marionetta appesa ai fili, ferma al centro del palco
+        mx = (x0 + x1) // 2
+        for dx in (-50, 0, 50):
+            d.line([mx + dx, 140, mx + dx * 0.6, 760], fill=(220, 220, 220, 255), width=2)
+        d.rectangle([mx - 90, 130, mx + 90, 150], fill=(150, 100, 50, 255), outline=INK, width=4)
+        d.ellipse([mx - 50, 700, mx + 50, 800], fill=(240, 210, 170, 255), outline=INK, width=6)
+        d.rounded_rectangle([mx - 60, 800, mx + 60, 990], 20, fill=(60, 90, 160, 255), outline=INK, width=6)
+        d.line([mx - 30, 990, mx - 40, 1120], fill=INK, width=14)
+        d.line([mx + 30, 990, mx + 40, 1120], fill=INK, width=14)
+        d.ellipse([mx - 24, 740, mx - 10, 754], fill=INK)
+        d.ellipse([mx + 10, 740, mx + 24, 754], fill=INK)
+        # tende rosse ai lati, raccolte
+        for lato in (-1, 1):
+            xe = x0 if lato < 0 else x1
+            pts = [(xe - lato * 0, 140), (xe + lato * 260, 140), (xe + lato * 120, 700), (xe + lato * 170, yp), (xe, yp)]
+            d.polygon(pts, fill=(200, 30, 50, 255), outline=INK)
+            d.line(pts + [pts[0]], fill=INK, width=7)
+            for k in (60, 130, 200):
+                d.line([xe + lato * k, 150, xe + lato * (k * 0.5 + 20), 700, xe + lato * (k * 0.6 + 40), yp - 10],
+                       fill=(150, 20, 36, 255), width=6)
+            d.ellipse([xe + lato * 100 - 30, 680, xe + lato * 100 + 30, 740], fill=(230, 190, 80, 255), outline=INK, width=5)
+        # arco d'oro e insegna
+        d.rounded_rectangle([x0 - 70, 110, x1 + 70, 180], 20, fill=(220, 180, 80, 255), outline=INK, width=7)
+        d.text(((x0 + x1) // 2, 146), "TEATRINO", font=_font_tit(54), fill=(120, 20, 40, 255), anchor="mm")
+        # piano del palco
+        d.rectangle([x0 - 80, yp, x1 + 80, yp + 60], fill=(160, 100, 50, 255), outline=INK, width=7)
+        d.rectangle([x0 - 80, yp + 60, x1 + 80, self.PAV], fill=(120, 70, 36, 255), outline=INK, width=7)
+        for k in range(6):
+            xx = x0 - 20 + k * (x1 - x0 + 40) / 5
+            d.ellipse([xx - 18, yp + 10, xx + 18, yp + 46], fill=(255, 230, 140, 255), outline=INK, width=4)
+        # poltroncina di Tomo
+        self._poltroncina(d, self.TAVOLI["C"], self.SEDUTI + 30)
+        # porte
+        for x0_ in (20, w - 250):
+            d.rounded_rectangle([x0_, 300, x0_ + 230, self.PAV], 14, fill=(90, 30, 40, 255), outline=INK, width=8)
+            d.ellipse([x0_ + 170, 900, x0_ + 200, 930], fill=(220, 180, 80, 255), outline=INK, width=4)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        # schienali delle poltroncine della prima fila, di spalle
+        for x in (300, 1000, 2400, 3050):
+            d.rounded_rectangle([x - 170, h - 170, x + 170, h + 60], 60, fill=(160, 26, 46, 255), outline=INK, width=8)
+            d.line([x - 120, h - 120, x + 120, h - 120], fill=(120, 18, 34, 255), width=6)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 220], fill=(160, 120, 50, 255), width=6)
+        d.ellipse([40, 210, 160, 260], fill=(220, 180, 80, 255), outline=INK, width=5)
+        for k, xx in enumerate((50, 100, 150)):
+            d.line([xx, 260, xx, 300], fill=(160, 120, 50, 255), width=5)
+            d.ellipse([xx - 16, 296, xx + 16, 340], fill=(255, 240, 170, 255), outline=INK, width=4)
+        return img
+
+
+def _font_tit(size):
+    import os
+    from PIL import ImageFont
+    return ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "font", "AbrilFatface-Regular.ttf"), size)
