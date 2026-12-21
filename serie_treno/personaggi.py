@@ -1017,6 +1017,74 @@ def rosmarina(posa):
     return _finish(p, posa, ox, oy)
 
 
+# ------------------------------------------------------------------ BUSSOLA, il navigatore
+OTTONE_B = (214, 170, 80, 255)
+OTTONE_BL = (240, 206, 120, 255)
+
+
+def bussola(posa):
+    """Una bussola d'ottone rotonda con il vetro, l'ago rosso e blu sopra gli occhi, berretto da marinaio e baffoni."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 460, 720, 230, 700
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 2.1, 3)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-38, a2, k2), (38, a1, k1)):
+        gamba(p, hx, -150, 70, 68, a, k, (40, 50, 90, 255), (40, 30, 30, 255), w=16)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -118, -300 + br, 64, 60, sa1, sg1, (40, 50, 90, 255), (250, 250, 250, 255), w=17, r_mano=16)
+    tilt = posa.get("inclina", 0) + 2 * math.sin(t * 1.4)
+    p.push(rot=tilt, px=0, py=-160)
+    cy0 = -330 + br
+    R = 130
+    # anello per appenderla
+    p.ell(0, cy0 - R - 18, 26, 26, (0, 0, 0, 0), lw=10)
+    p.rrect(-22, cy0 - R - 14, 22, cy0 - R + 12, 6, OTTONE_B, lw=5)
+    # cassa d'ottone e vetro
+    p.ell(0, cy0, R + 14, R + 14, OTTONE_B, lw=7)
+    p.ell(0, cy0, R - 8, R - 8, (200, 232, 226, 255), lw=5)
+    # rosa dei venti sullo sfondo del quadrante
+    for k in range(8):
+        a_ = math.radians(k * 45)
+        l = R - 22 if k % 2 == 0 else R - 60
+        c_ = (150, 196, 190, 255) if k % 2 == 0 else (170, 210, 204, 255)
+        q = math.radians(k * 45 + 90)
+        p.poly([(14 * math.cos(q), cy0 + 14 * math.sin(q)), (l * math.cos(a_), cy0 + l * math.sin(a_)),
+                (-14 * math.cos(q), cy0 - 14 * math.sin(q))], c_, lw=0)
+    p.ell(-50, cy0 - 60, 34, 16, (255, 255, 255, 180), lw=0)
+    # ago: oscilla piano, impazzisce quando ha paura
+    if posa.get("espr") == "spaventato":
+        ang = t * 900
+    else:
+        ang = 12 * math.sin(t * 1.7)
+    a = math.radians(ang - 90)
+    nx, ny = math.cos(a), math.sin(a)
+    px_, py_ = -ny, nx
+    tipN = (0 + nx * 100, cy0 - 70 + ny * 100 * 0.4)
+    base = (0, cy0 - 70)
+    p.poly([(base[0] + px_ * 12, base[1] + py_ * 5), tipN, (base[0] - px_ * 12, base[1] - py_ * 5)], (220, 50, 50, 255), lw=4)
+    tipS = (0 - nx * 100, cy0 - 70 - ny * 100 * 0.4)
+    p.poly([(base[0] + px_ * 12, base[1] + py_ * 5), tipS, (base[0] - px_ * 12, base[1] - py_ * 5)], (60, 90, 200, 255), lw=4)
+    p.dot(base[0], base[1], 9, OTTONE_B)
+    # faccia
+    cy = cy0 + 10
+    occhi(p, [(-42, cy), (42, cy)], 22, 25, posa, (246, 240, 222, 255), brow_col=(90, 70, 40, 255), brow_th=7)
+    bocca(p, 0, cy + 72, 34, posa)
+    # baffoni
+    for sx in (-1, 1):
+        p.poly([(0, cy + 44), (sx * 70, cy + 36), (sx * 96, cy + 20), (sx * 80, cy + 52), (sx * 20, cy + 58)], (120, 90, 60, 255), lw=4)
+    # berretto bianco da marinaio con la fascia blu
+    p.ell(0, cy0 - R - 10, 110, 22, (250, 250, 250, 255), lw=6)
+    p.rrect(-80, cy0 - R - 70, 80, cy0 - R - 8, 30, (250, 250, 250, 255), lw=6)
+    p.rrect(-82, cy0 - R - 30, 82, cy0 - R - 10, 6, (40, 70, 150, 255), lw=4)
+    p.ell(0, cy0 - R - 74, 14, 10, (220, 50, 50, 255), lw=4)
+    p.pop()
+    braccio(p, 118, -300 + br, 64, 60, sa2, sg2, (40, 50, 90, 255), (250, 250, 250, 255), w=17, r_mano=16)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola}

@@ -961,3 +961,138 @@ def _font_tit(size):
     import os
     from PIL import ImageFont
     return ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "font", "AbrilFatface-Regular.ttf"), size)
+
+
+class Osservatorio:
+    """La carrozza osservatorio: cupola di vetro a spicchi, la grande mappa del cielo e il telescopio d'ottone.
+    Sull'oculare del telescopio c'è una ditata d'inchiostro blu (l'indizio dell'Episodio 7)."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2650}   # Lente, mappa, telescopio
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [700, 1650, 2600]
+    LAMPADE = [1150, 2150]
+    MAPPA = (1650, 820)          # centro della mappa del cielo
+    OCULARE = (2470, 1250)       # dove si guarda nel telescopio
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def stella(d, x, y, r, fill, outline=INK, width=4):
+        pts = []
+        for i in range(10):
+            a = math.radians(-90 + 36 * i)
+            rr = r if i % 2 == 0 else r * 0.42
+            pts.append((x + rr * math.cos(a), y + rr * math.sin(a)))
+        d.polygon(pts, fill=fill, outline=outline)
+        if width:
+            d.line(pts + [pts[0]], fill=outline, width=width)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (40, 46, 90, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        # cupola di vetro: tutto il cielo in alto è trasparente
+        md.rectangle([0, 60, w, 1060], fill=0)
+        img.putalpha(mask)
+        ov = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(ov)
+        d.rectangle([0, 0, w, 70], fill=(30, 34, 60, 255))
+        # spicchi d'argento della cupola
+        for x in range(0, w + 1, 330):
+            d.line([x, 60, x + (x - w / 2) * 0.08, 1060], fill=(200, 206, 226, 255), width=14)
+        for y in (330, 700):
+            d.line([0, y, w, y], fill=(200, 206, 226, 255), width=10)
+        img.alpha_composite(ov)
+        d = ImageDraw.Draw(img)
+        # parete bassa blu notte con stelline d'argento
+        d.rectangle([0, 1060, w, self.PAV], fill=(36, 40, 86, 255))
+        rng = random.Random(4)
+        for _ in range(60):
+            x, y = rng.randrange(w), rng.randrange(1100, self.PAV - 20)
+            self.stella(d, x, y, rng.randint(6, 12), (200, 206, 226, 255), width=0)
+        d.rectangle([0, 1045, w, 1075], fill=(200, 206, 226, 255), outline=INK, width=6)
+        # pavimento di legno scuro con la rosa dei venti
+        d.rectangle([0, self.PAV, w, h], fill=(70, 50, 50, 255))
+        for x in range(0, w, 140):
+            d.line([x, self.PAV, x - 90, h], fill=(50, 36, 36, 255), width=5)
+        # mappa del cielo, appesa davanti al vetro
+        mx, my = self.MAPPA
+        d.line([mx - 300, 60, mx - 300, my - 280], fill=(200, 206, 226, 255), width=6)
+        d.line([mx + 300, 60, mx + 300, my - 280], fill=(200, 206, 226, 255), width=6)
+        d.rounded_rectangle([mx - 360, my - 290, mx + 360, my + 290], 20, fill=(20, 30, 70, 255), outline=(214, 180, 90, 255), width=16)
+        d.rounded_rectangle([mx - 372, my - 302, mx + 372, my + 302], 24, outline=INK, width=6)
+        rng = random.Random(9)
+        pts = [(mx - 250, my - 150), (mx - 120, my - 200), (mx, my - 90), (mx + 130, my - 170), (mx + 250, my - 60),
+               (mx + 170, my + 120), (mx - 60, my + 170), (mx - 220, my + 80)]
+        d.line(pts + [pts[0]], fill=(120, 140, 200, 255), width=4)
+        for x, y in pts:
+            d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=(250, 230, 150, 255), outline=INK, width=3)
+        for _ in range(30):
+            x, y = mx + rng.randint(-320, 320), my + rng.randint(-250, 250)
+            d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(220, 220, 240, 255))
+        # i buchi a stella già fatti con il punzone (come sui biglietti)
+        for x, y in ((mx - 160, my + 20), (mx + 60, my + 60), (mx + 220, my - 200)):
+            self.stella(d, x, y, 26, (8, 8, 16, 255), outline=(214, 180, 90, 255), width=3)
+        d.text((mx, my + 240), "CIELO DI FONDOVALLE", font=_font_tit(40), fill=(214, 180, 90, 255), anchor="mm")
+        # telescopio d'ottone su colonna, puntato verso la cupola
+        tx = self.TAVOLI["C"]
+        d.polygon([(tx - 140, self.PAV + 40), (tx + 140, self.PAV + 40), (tx + 60, 1300), (tx - 60, 1300)], fill=(90, 70, 60, 255), outline=INK)
+        d.line([(tx - 140, self.PAV + 40), (tx + 140, self.PAV + 40), (tx + 60, 1300), (tx - 60, 1300), (tx - 140, self.PAV + 40)], fill=INK, width=7)
+        d.ellipse([tx - 60, 1230, tx + 60, 1330], fill=(200, 160, 80, 255), outline=INK, width=7)
+        ang = math.radians(-35)
+        L = 760
+        ax, ay = tx, 1270
+        def tubo(r0, r1, l0, l1, col):
+            ca, sa = math.cos(ang), math.sin(ang)
+            nx, ny = -sa, ca
+            p = [(ax + ca * l0 + nx * r0, ay + sa * l0 + ny * r0), (ax + ca * l1 + nx * r1, ay + sa * l1 + ny * r1),
+                 (ax + ca * l1 - nx * r1, ay + sa * l1 - ny * r1), (ax + ca * l0 - nx * r0, ay + sa * l0 - ny * r0)]
+            d.polygon(p, fill=col, outline=INK)
+            d.line(p + [p[0]], fill=INK, width=7)
+        tubo(70, 110, -60, L, (210, 168, 84, 255))
+        tubo(116, 116, L - 40, L + 10, (180, 140, 60, 255))
+        tubo(40, 50, -260, -60, (190, 150, 70, 255))
+        # oculare con la ditata d'inchiostro blu
+        ox_, oy_ = self.OCULARE
+        d.ellipse([ox_ - 44, oy_ - 44, ox_ + 44, oy_ + 44], fill=(150, 190, 220, 255), outline=INK, width=7)
+        for dx, dy, r in ((-8, 4, 16), (12, -10, 10), (4, 18, 7)):
+            d.ellipse([ox_ + dx - r, oy_ + dy - r, ox_ + dx + r, oy_ + dy + r], fill=(30, 40, 130, 255))
+        # porte
+        for x0_ in (20, w - 250):
+            d.rounded_rectangle([x0_, 1080, x0_ + 230, self.PAV], 14, fill=(50, 56, 100, 255), outline=INK, width=8)
+            d.ellipse([x0_ + 170, 1300, x0_ + 200, 1330], fill=(200, 206, 226, 255), outline=INK, width=4)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        # ringhiera d'argento in primo piano
+        for x in range(0, w, 260):
+            d.rounded_rectangle([x - 10, h - 200, x + 10, h + 20], 6, fill=(190, 196, 220, 255), outline=INK, width=5)
+        d.rounded_rectangle([-20, h - 214, w + 20, h - 188], 12, fill=(200, 206, 226, 255), outline=INK, width=6)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 240], fill=(200, 206, 226, 255), width=4)
+        d.ellipse([60, 230, 140, 310], fill=(255, 240, 180, 255), outline=INK, width=5)
+        for k in range(4):
+            a = math.radians(45 + k * 90)
+            d.line([100 + 46 * math.cos(a), 270 + 46 * math.sin(a), 100 + 70 * math.cos(a), 270 + 70 * math.sin(a)], fill=(255, 240, 180, 255), width=5)
+        return img
