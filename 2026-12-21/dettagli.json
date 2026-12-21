@@ -1,0 +1,69 @@
+{
+  "data": "2026-12-21",
+  "notizia": {
+    "argomento": "Il trionfo a 'Ballando con le stelle' di Noemi Bocchi",
+    "perche_oggi": "Il grande successo televisivo del weekend raccontato dal Corriere della Sera.",
+    "fatti": [
+      "Noemi Bocchi ha vinto l'edizione di 'Ballando con le stelle'.",
+      "La vittoria ha sorpreso e appassionato milioni di telespettatori nel fine settimana.",
+      "Un trionfo che ha regalato grandi emozioni e sorrisi al pubblico di Rai1."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNQ2l2a3NUb0c1OHk2YlZEYS0yTzZXeU1OZ3d1R3NRczFXQUFjRTBSb281OE94TVQwTHRvU0FJUE9fbWtveFVONXBvWjB5U0l3aDkyM2dCQUJLNHFBV29yenJVcGk4bndHcmNRVVNiOGJiT3FiNTlwTE9TZEZleUowT3VTNndOSzhZdmsySUhIamFFWm5RZTdodXIzZHVxQnZDN1lwNV9NX3ZlM3BXVVp5a1diTEdIUzBJbnJmOHFGb0twcHfSAcgBQVVfeXFMTmRNSW1lU0Z3UF9hSmhWV1pyNHRNMHRXak15UG5qLURMelVLcUVzVkNSOU1fQ2laTjVxb2FzVnRoWDlpczM0X3VQSnFxd2RvSl9uNTZMTWNMWEVLaWVUUURNNGM4enZDRVdidU9iSDgzR21uTXRyeENIdkVKZzNvTjYzaVlmelNwLXFqRk8tVkhnUTI3bnlzSzhYeFBER1V1cDVXVVBJaWtad2tELXJLVUpsQlFSWlJSNzBzZUVlUldQbmNwQTdTVDc?oc=5"
+    ],
+    "spunto_comico": "Ormai Francesco Totti palleggia anche con i passi di salsa e merengue in salotto!"
+  },
+  "copione": {
+    "titolo_schermo": "Salsa e Totti in salotto",
+    "ambientazione": "palco",
+    "accessori": {
+      "LIA": [
+        "corona",
+        "papillon"
+      ],
+      "GINO": [
+        "cilindro",
+        "medaglia"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Noemi Bocchi ha trionfato a Ballando con le stelle!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Che notizia scoppiettante, mi sento un chicco in pista da ballo."
+      },
+      {
+        "chi": "LIA",
+        "testo": "La sua vittoria ha sorpreso milioni di telespettatori nel fine settimana!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io invece ballo solo la rumba tra il divano e il bricco del caffè."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Ha regalato grandi emozioni e sorrisi al pubblico di Rai Uno!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Ormai Francesco Totti palleggia anche con i passi di salsa e merengue."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Lo vedi già campione di bachata?"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Più che altro campione di pennichella dopo il foxtrot."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Noemi Bocchi trionfa a Ballando con le stelle! #shorts",
+    "didascalia": "Lia il cactus e Gino la moka commentano la straordinaria vittoria di Noemi Bocchi a Ballando con le stelle tra ironia e divertimento. Un momento di grande spettacolo che ha conquistato il pubblico di Rai Uno in questo fine settimana. Video animato creato con l'aiuto dell'IA. #NoemiBocchi #BallandoConLeStelle #RaiUno #LiaEGino #CartoniAnimati"
+  },
+  "durata": 41.68066666666667
+}
