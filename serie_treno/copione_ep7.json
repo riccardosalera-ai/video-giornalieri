@@ -1,0 +1,115 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 7,
+ "titolo": "L'osservatorio",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "LENTE": {
+   "voce": "Vindemiatrix",
+   "stile": "voce femminile calma, sognante e inquieta da astronoma, parla piano come se guardasse lontano"
+  },
+  "BUSSOLA": {
+   "voce": "Puck",
+   "stile": "voce maschile energica e un po' spaccona da vecchio navigatore, parla svelto con tono avventuroso"
+  }
+ },
+ "battute": [
+  {
+   "id": "o01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, nel teatrino, il disco di Fonò ha registrato il buio. Avete alzato il volume? Cosa si sentiva?"
+  },
+  {
+   "id": "o02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riascoltate l'Episodio sei. Stanotte si sale sotto le stelle!"
+  },
+  {
+   "id": "o03",
+   "chi": "TIC",
+   "testo": "Settima notte. La carrozza osservatorio: una cupola di vetro, e sopra tutto il cielo."
+  },
+  {
+   "id": "o04",
+   "chi": "TIC",
+   "testo": "Fonò è sparito. Ma il suo disco ce l'ho io, al sicuro nel taschino."
+  },
+  {
+   "id": "o05",
+   "chi": "LENTE",
+   "testo": "Silenzio, prego. Sto contando le stelle. Ogni notte, ne manca una."
+  },
+  {
+   "id": "o06",
+   "chi": "FIAMMETTA",
+   "testo": "Astronoma Lente! Che cos'è quella mappa?"
+  },
+  {
+   "id": "o07",
+   "chi": "LENTE",
+   "testo": "La mappa del cielo. Le stelle le segno io, con il mio punzone."
+  },
+  {
+   "id": "o08",
+   "chi": "TIC",
+   "testo": "Un punzone... a stella?"
+  },
+  {
+   "id": "o09",
+   "chi": "LENTE",
+   "testo": "Era mio. Ma è sparito da settimane. Chiunque potrebbe averlo preso."
+  },
+  {
+   "id": "o10",
+   "chi": "BUSSOLA",
+   "testo": "Permesso! Sono Bussola, il navigatore. E vi dico una cosa: questo treno gira in tondo!"
+  },
+  {
+   "id": "o11",
+   "chi": "FIAMMETTA",
+   "testo": "In tondo? Ma allora Fondovalle..."
+  },
+  {
+   "id": "o12",
+   "chi": "BUSSOLA",
+   "testo": "Fondovalle non arriva mai. Lo dice anche il professore: sta scritto così."
+  },
+  {
+   "id": "o13",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Nessuno si muova. Bussola, resta accanto alla lanterna."
+  },
+  {
+   "id": "o14",
+   "chi": "BUSSOLA",
+   "testo": "L'ago impazzisce! Qualcuno mi gira! Aiuto!"
+  },
+  {
+   "id": "o15",
+   "chi": "FIAMMETTA",
+   "testo": "Bussola! Dove sei?"
+  },
+  {
+   "id": "o16",
+   "chi": "TIC",
+   "testo": "Sparito. E sulla mappa di Lente c'è un buco nuovo. A forma di stella."
+  },
+  {
+   "id": "o17",
+   "chi": "LENTE",
+   "testo": "Non sono stata io! Io guardavo il cielo!"
+  },
+  {
+   "id": "o18",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene il grande telescopio: sull'oculare c'è qualcosa che non dovrebbe esserci. Che cos'è? Scrivetelo nei commenti."
+  }
+ ]
+}
