@@ -493,5 +493,30 @@
       "tiktok": "6b2915d947258d916e24dcad",
       "instagram": "6b2915e3ef20f70279ad05bd"
     }
+  },
+  {
+    "data": "2026-12-21",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-20-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 5 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b2970127b445fa2610aa442",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-21",
+    "formato": "freddura",
+    "argomento": "Sai perché il computer va sempre dallo psicologo? Perché ha troppi... complessi!",
+    "tipo": "perche",
+    "ambientazione": "citta",
+    "titolo": "Il segreto più strano del computer di Lampo! 💡 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b29708e7a792a6c59a1a050",
+      "instagram": "6b2970997b445fa2610b0364"
+    }
   }
 ]
