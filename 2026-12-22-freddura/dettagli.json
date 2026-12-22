@@ -1,0 +1,27 @@
+{
+  "data": "2026-12-22",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il panettone cintura nera",
+    "ambientazione": "cabaret",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Come si chiama un panettone che fa arti marziali?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Un canditi-sta",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Lampo e la battuta di oggi: pronto a ridere? #shorts",
+    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi! Riuscite a indovinare la risposta prima del finale? Taggate un amico nei commenti che ama le battute pessime! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Battute #Ridi #Umorismo #CulturaPop",
+    "risposta": "Un canditi-sta"
+  },
+  "durata": 11.26
+}
