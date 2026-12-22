@@ -1,0 +1,106 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 8,
+ "titolo": "Il vagone postale",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "TIMBRO": {
+   "voce": "Fenrir",
+   "stile": "voce maschile squillante e frenetica da postino zelante, parla a raffica con entusiasmo, un po' comico"
+  }
+ },
+ "battute": [
+  {
+   "id": "q01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, nell'osservatorio, il grande telescopio aveva qualcosa sull'oculare. L'avete visto?"
+  },
+  {
+   "id": "q02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio sette. Stanotte... c'è posta per noi!"
+  },
+  {
+   "id": "q03",
+   "chi": "TIC",
+   "testo": "Ottava notte. Il vagone postale. Lettere da ogni stazione, ma nessuna è mai arrivata."
+  },
+  {
+   "id": "q04",
+   "chi": "TIC",
+   "testo": "Sette passeggeri spariti. E ogni volta, un biglietto bucato a stella."
+  },
+  {
+   "id": "q05",
+   "chi": "TIMBRO",
+   "testo": "Avanti, avanti! Postino Timbro, al vostro servizio! Smisto, timbro, consegno!"
+  },
+  {
+   "id": "q06",
+   "chi": "FIAMMETTA",
+   "testo": "Ci sono lettere anche per noi?"
+  },
+  {
+   "id": "q07",
+   "chi": "TIMBRO",
+   "testo": "Una sola. Per la signorina Fiammetta. Arrivata stanotte, senza francobollo."
+  },
+  {
+   "id": "q08",
+   "chi": "FIAMMETTA",
+   "testo": "Per me? Ma nessuno sa che sono qui..."
+  },
+  {
+   "id": "q09",
+   "chi": "FIAMMETTA",
+   "testo": "Il tuo capitolo comincia presto. Firmato... T."
+  },
+  {
+   "id": "q10",
+   "chi": "TIC",
+   "testo": "T.? Io non ho scritto niente! Fiammetta, guardami: non sono stato io."
+  },
+  {
+   "id": "q11",
+   "chi": "TIMBRO",
+   "testo": "Strano. Questa lettera non l'ha portata nessuno. Era già nel sacco, come se si fosse scritta da sola."
+  },
+  {
+   "id": "q12",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Timbro, lasci stare quel sacco e resti con noi."
+  },
+  {
+   "id": "q13",
+   "chi": "TIMBRO",
+   "testo": "Il sacco si muove! Mi tira dentro! Aiuto!"
+  },
+  {
+   "id": "q14",
+   "chi": "FIAMMETTA",
+   "testo": "Timbro! Prendi la mia mano!"
+  },
+  {
+   "id": "q15",
+   "chi": "TIC",
+   "testo": "Sparito. Restano solo le lettere, sparse per terra."
+  },
+  {
+   "id": "q16",
+   "chi": "FIAMMETTA",
+   "testo": "Chi è T., controllore? Chi è?"
+  },
+  {
+   "id": "q17",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Riguardate la lettera di Fiammetta: che ora c'è scritta sul timbro postale? Scrivetelo nei commenti."
+  }
+ ]
+}
