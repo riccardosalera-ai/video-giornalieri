@@ -215,7 +215,7 @@ def serie_youtube(args, oggi):
     except Exception as e:
         print("Limite YouTube non verificabile:", e)
         attesa = 0
-    if attesa > 45 * 60:
+    if attesa > 95 * 60:
         print(f"Serie su YouTube: limite di Buffer, il posto si libera tra {attesa // 60} minuti. Riprovo alla prossima run")
         return
     if attesa:

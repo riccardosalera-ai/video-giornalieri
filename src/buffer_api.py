@@ -115,7 +115,7 @@ def stato_post(post_id):
         return None, str(e)
 
 
-def youtube_attesa(margine=300):
+def youtube_attesa(margine=90):
     """Buffer fa passare al massimo 2 video YouTube nelle ultime 24 ore (non per giorno di calendario).
     Restituisce quanti secondi aspettare perche' si liberi un posto (0 = si puo' pubblicare subito)."""
     import datetime as dt
