@@ -1096,3 +1096,114 @@ class Osservatorio:
             a = math.radians(45 + k * 90)
             d.line([100 + 46 * math.cos(a), 270 + 46 * math.sin(a), 100 + 70 * math.cos(a), 270 + 70 * math.sin(a)], fill=(255, 240, 180, 255), width=5)
         return img
+
+
+class VagonePostale:
+    """Il vagone postale: casellari pieni di lettere, sacchi della posta, finestrini a ghigliottina e luci verdi."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2650}   # casellario, bancone di smistamento, sacchi
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [650, 2650]
+    LAMPADE = [1150, 2150]
+    SACCHI = 2650
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def busta(d, x, y, w, h, col=(246, 236, 210, 255), ang=0):
+        d.rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], fill=col, outline=INK, width=3)
+        d.line([(x - w / 2, y - h / 2), (x, y + h * 0.1), (x + w / 2, y - h / 2)], fill=INK, width=3)
+
+    @staticmethod
+    def sacco(d, x, base, s=1.0):
+        w, h = 170 * s, 260 * s
+        d.polygon([(x - w * 0.8, base), (x - w, base - h * 0.5), (x - w * 0.5, base - h), (x + w * 0.5, base - h),
+                   (x + w, base - h * 0.5), (x + w * 0.8, base)], fill=(190, 160, 110, 255), outline=INK)
+        d.line([(x - w * 0.8, base), (x - w, base - h * 0.5), (x - w * 0.5, base - h), (x + w * 0.5, base - h),
+                (x + w, base - h * 0.5), (x + w * 0.8, base), (x - w * 0.8, base)], fill=INK, width=7)
+        d.ellipse([x - w * 0.35, base - h - 30 * s, x + w * 0.35, base - h + 20 * s], fill=(170, 140, 90, 255), outline=INK, width=6)
+        d.text((x, base - h * 0.45), "POSTA", font=_font_tit(int(48 * s)), fill=(150, 40, 40, 255), anchor="mm")
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (60, 86, 70, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        d.rectangle([0, 0, w, 90], fill=(40, 56, 46, 255))
+        d.rectangle([0, 80, w, 110], fill=(190, 150, 80, 255), outline=INK, width=6)
+        # finestrini a ghigliottina
+        for x in self.FINESTRE:
+            md.rounded_rectangle([x - 230, 260, x + 230, 900], 40, fill=0)
+            d.rounded_rectangle([x - 250, 240, x + 250, 920], 50, outline=(120, 80, 40, 255), width=26)
+            d.rounded_rectangle([x - 262, 228, x + 262, 932], 56, outline=INK, width=6)
+            d.line([x - 240, 580, x + 240, 580], fill=(120, 80, 40, 255), width=18)
+        # casellario centrale pieno di lettere
+        cx0, cx1, cy0, cy1 = 1050, 2250, 200, 1100
+        d.rectangle([cx0 - 30, cy0 - 30, cx1 + 30, cy1 + 30], fill=(130, 84, 44, 255), outline=INK, width=8)
+        rng = random.Random(12)
+        nc, nr = 8, 6
+        cw, ch = (cx1 - cx0) / nc, (cy1 - cy0) / nr
+        for i in range(nc):
+            for j in range(nr):
+                x0, y0 = cx0 + i * cw, cy0 + j * ch
+                d.rectangle([x0 + 6, y0 + 6, x0 + cw - 6, y0 + ch - 6], fill=(60, 36, 20, 255), outline=(90, 56, 30, 255), width=4)
+                for k in range(rng.randint(0, 3)):
+                    col = rng.choice([(246, 236, 210, 255), (230, 220, 250, 255), (250, 220, 200, 255), (220, 240, 220, 255)])
+                    self.busta(d, x0 + cw / 2 + rng.randint(-14, 14), y0 + ch - 34 - k * 12, cw * 0.6, ch * 0.45, col)
+                d.rectangle([x0 + cw / 2 - 30, y0 + 10, x0 + cw / 2 + 30, y0 + 26], fill=(230, 210, 150, 255))
+        # bancone di smistamento
+        bx = self.TAVOLI["B"]
+        d.rectangle([bx - 520, 1300, bx + 520, 1350], fill=(170, 110, 60, 255), outline=INK, width=7)
+        d.rectangle([bx - 500, 1350, bx + 500, self.PAV], fill=(130, 84, 44, 255), outline=INK, width=7)
+        for x in range(int(bx - 500), int(bx + 500), 200):
+            d.rectangle([x + 20, 1380, x + 180, self.PAV - 30], outline=(100, 64, 34, 255), width=5)
+        for k, x in enumerate((bx - 380, bx - 200, bx + 120, bx + 330)):
+            self.busta(d, x, 1285, 110, 60, ang=0)
+        # timbro e cuscinetto sul bancone
+        d.rectangle([bx + 180, 1270, bx + 260, 1300], fill=(40, 40, 120, 255), outline=INK, width=4)
+        # boiserie
+        d.rectangle([0, 1160, w, 1190], fill=(190, 150, 80, 255), outline=INK, width=6)
+        # pavimento a listoni
+        d.rectangle([0, self.PAV, w, h], fill=(120, 84, 56, 255))
+        for x in range(0, w, 150):
+            d.line([x, self.PAV, x - 90, h], fill=(90, 60, 40, 255), width=5)
+        # sacchi della posta
+        for k, (dx, s) in enumerate(((-160, 1.0), (60, 1.15), (230, 0.9))):
+            self.sacco(d, self.SACCHI + dx, self.PAV + 30 - k * 4, s)
+        # porte
+        for x0_ in (20, w - 250):
+            d.rounded_rectangle([x0_, 300, x0_ + 230, self.PAV], 14, fill=(70, 100, 80, 255), outline=INK, width=8)
+            d.ellipse([x0_ + 170, 900, x0_ + 200, 930], fill=(190, 150, 80, 255), outline=INK, width=4)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(21)
+        for _ in range(14):
+            x = rng.randrange(0, w)
+            self.busta(d, x, h - rng.randint(20, 90), 130, 74, rng.choice([(246, 236, 210, 255), (230, 220, 250, 255)]))
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 230], fill=(40, 40, 40, 255), width=5)
+        d.pieslice([30, 200, 170, 330], 180, 360, fill=(60, 130, 80, 255), outline=INK, width=5)
+        d.ellipse([84, 254, 116, 286], fill=(255, 240, 170, 255), outline=INK, width=3)
+        return img

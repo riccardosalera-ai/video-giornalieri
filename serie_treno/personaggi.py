@@ -1085,6 +1085,57 @@ def bussola(posa):
     return _finish(p, posa, ox, oy)
 
 
+# ------------------------------------------------------------------ POSTINO TIMBRO
+LEGNO_T = (176, 116, 64, 255)
+LEGNO_TL = (214, 156, 96, 255)
+
+
+def timbro(posa):
+    """Un timbro postale: pomello di legno come testa, manico, base di gomma rossa, berretto e borsa da postino."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 460, 740, 230, 720
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 2.4, 3)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-40, a2, k2), (40, a1, k1)):
+        gamba(p, hx, -150, 70, 68, a, k, (40, 60, 110, 255), (40, 30, 30, 255), w=16)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -100, -330 + br, 64, 60, sa1, sg1, (40, 60, 110, 255), (250, 230, 214, 255), w=17, r_mano=16)
+    tilt = posa.get("inclina", 0) + 2.5 * math.sin(t * 2.0)
+    p.push(rot=tilt, px=0, py=-160)
+    # base di gomma rossa con le lettere a rovescio
+    p.rrect(-120, -230 + br, 120, -150, 14, (200, 50, 50, 255))
+    for i in range(5):
+        p.rrect(-90 + i * 38, -205 + br, -70 + i * 38, -170, 4, (150, 30, 30, 255), lw=0)
+    p.rrect(-110, -260 + br, 110, -224 + br, 10, (90, 60, 40, 255))
+    # manico-corpo di legno
+    y0 = -560 + br
+    p.rrect(-80, y0 + 150, 80, -256 + br, 30, LEGNO_T)
+    p.line([(-40, y0 + 170), (-40, -270 + br)], LEGNO_TL, 8, caps=False)
+    # borsa a tracolla
+    p.line([(-80, y0 + 160), (70, -300 + br)], (110, 70, 40, 255), 12)
+    p.rrect(30, -330 + br, 120, -260 + br, 12, (150, 100, 50, 255), lw=5)
+    p.rrect(52, -318 + br, 98, -300 + br, 4, (250, 240, 220, 255), lw=3)
+    # pomello-testa
+    cy = y0 + 70
+    p.ell(0, cy, 112, 104, LEGNO_TL)
+    p.ell(-46, cy - 50, 30, 16, (240, 200, 150, 255), lw=0)
+    occhi(p, [(-38, cy - 4), (38, cy - 4)], 21, 24, posa, LEGNO_TL, brow_col=(90, 50, 30, 255), brow_th=7)
+    for x in (-70, 70):
+        p.ell(x, cy + 34, 14, 9, (240, 140, 120, 255), lw=0)
+    bocca(p, 0, cy + 52, 32, posa)
+    # berretto da postino con la busta
+    p.rrect(-92, cy - 150, 92, cy - 82, 22, (40, 60, 110, 255), lw=6)
+    p.rrect(-104, cy - 92, 70, cy - 74, 8, (20, 30, 60, 255), lw=5)
+    p.rrect(-24, cy - 136, 24, cy - 104, 4, (250, 240, 220, 255), lw=4)
+    p.line([(-24, cy - 136), (0, cy - 118), (24, cy - 136)], INK, 3, caps=False)
+    p.pop()
+    braccio(p, 100, -330 + br, 64, 60, sa2, sg2, (40, 60, 110, 255), (250, 230, 214, 255), w=17, r_mano=16)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro}
