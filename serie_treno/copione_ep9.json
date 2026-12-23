@@ -1,0 +1,106 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 9,
+ "titolo": "I giocattoli",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "CARICA": {
+   "voce": "Orus",
+   "stile": "voce maschile impettita da soldatino di latta, scandisce le parole come un ordine militare, ma con un fondo malinconico"
+  }
+ },
+ "battute": [
+  {
+   "id": "g01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, sul timbro della lettera, c'era un'ora strana. L'avete letta?"
+  },
+  {
+   "id": "g02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio otto. E chi è T.? Io... ho un brutto presentimento."
+  },
+  {
+   "id": "g03",
+   "chi": "TIC",
+   "testo": "Nona notte. Il vagone dei giocattoli. Trenini, trottole, carillon... e nessun bambino."
+  },
+  {
+   "id": "g04",
+   "chi": "TIC",
+   "testo": "Fiammetta ha ricevuto una lettera firmata T. Stanotte non la perdo di vista."
+  },
+  {
+   "id": "g05",
+   "chi": "CARICA",
+   "testo": "Alt! Chi va là? Caporale Carica, guardia dei giocattoli! Un, due! Un, due!"
+  },
+  {
+   "id": "g06",
+   "chi": "FIAMMETTA",
+   "testo": "Che forte! Hai una chiave nella schiena!"
+  },
+  {
+   "id": "g07",
+   "chi": "CARICA",
+   "testo": "Ogni sera mi caricano. Ma a mezzanotte la molla finisce, e io mi fermo. Un minuto intero."
+  },
+  {
+   "id": "g08",
+   "chi": "TIC",
+   "testo": "Un minuto? Quale minuto?"
+  },
+  {
+   "id": "g09",
+   "chi": "CARICA",
+   "testo": "Quello che nessuno ricorda. Anche tu hai una molla, controllore. Lo sai, vero?"
+  },
+  {
+   "id": "g10",
+   "chi": "TIC",
+   "testo": "Io? Io non mi fermo mai. Mai."
+  },
+  {
+   "id": "g11",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore... perché i tuoi baffi tremano?"
+  },
+  {
+   "id": "g12",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Fiammetta, accanto a me. Caporale, sull'attenti."
+  },
+  {
+   "id": "g13",
+   "chi": "CARICA",
+   "testo": "La molla... si scarica... non riesco... a muovermi..."
+  },
+  {
+   "id": "g14",
+   "chi": "FIAMMETTA",
+   "testo": "Caporale! Controllore, aiutami! Controllore? Perché non rispondi?"
+  },
+  {
+   "id": "g15",
+   "chi": "TIC",
+   "testo": "Fiammetta? Che cosa è successo? Il caporale... è sparito."
+  },
+  {
+   "id": "g16",
+   "chi": "FIAMMETTA",
+   "testo": "Tu eri fermo. Immobile. Proprio come lui."
+  },
+  {
+   "id": "g17",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Quando tornano le luci, guardate bene i miei baffi: cosa hanno di strano? Scrivetelo nei commenti."
+  }
+ ]
+}
