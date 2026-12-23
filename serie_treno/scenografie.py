@@ -1207,3 +1207,128 @@ class VagonePostale:
         d.pieslice([30, 200, 170, 330], 180, 360, fill=(60, 130, 80, 255), outline=INK, width=5)
         d.ellipse([84, 254, 116, 286], fill=(255, 240, 170, 255), outline=INK, width=3)
         return img
+
+
+class VagoneGiocattoli:
+    """Il vagone dei giocattoli: carta da parati a righe, mensole piene di giocattoli, cavallo a dondolo e un trenino sul pavimento."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2650}
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [1650]
+    LAMPADE = [1000, 2300]
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    @staticmethod
+    def _cubo(d, x, y, s, col, lett):
+        d.rounded_rectangle([x - s, y - 2 * s, x + s, y], 10, fill=col, outline=INK, width=6)
+        d.text((x, y - s), lett, font=_font_tit(int(s * 1.3)), fill=(255, 255, 255, 255), anchor="mm")
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (250, 220, 200, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        for x in range(0, w, 120):
+            d.rectangle([x, 90, x + 60, self.PAV], fill=(244, 196, 180, 255))
+        d.rectangle([0, 0, w, 90], fill=(120, 60, 80, 255))
+        d.rectangle([0, 80, w, 110], fill=(230, 180, 90, 255), outline=INK, width=6)
+        # finestrino tondo centrale
+        x = self.FINESTRE[0]
+        md.ellipse([x - 220, 220, x + 220, 660], fill=0)
+        d.ellipse([x - 245, 195, x + 245, 685], outline=(230, 180, 90, 255), width=26)
+        d.ellipse([x - 258, 182, x + 258, 698], outline=INK, width=6)
+        # mensole con giocattoli
+        rng = random.Random(30)
+        for (x0, x1) in ((140, 1250), (2050, 3160)):
+            for yy in (520, 900):
+                d.rectangle([x0, yy, x1, yy + 30], fill=(170, 110, 70, 255), outline=INK, width=6)
+                xx = x0 + 70
+                while xx < x1 - 80:
+                    kind = rng.choice(["cubo", "palla", "orso", "trottola"])
+                    if kind == "cubo":
+                        self._cubo(d, xx, yy, 44, rng.choice([(220, 80, 80, 255), (80, 140, 220, 255), (90, 170, 90, 255)]), rng.choice("ABCT"))
+                        xx += 130
+                    elif kind == "palla":
+                        d.ellipse([xx - 50, yy - 100, xx + 50, yy], fill=(250, 200, 70, 255), outline=INK, width=6)
+                        d.arc([xx - 50, yy - 100, xx + 50, yy], 200, 340, fill=(220, 80, 80, 255), width=14)
+                        xx += 140
+                    elif kind == "orso":
+                        d.ellipse([xx - 60, yy - 110, xx + 60, yy], fill=(180, 130, 80, 255), outline=INK, width=6)
+                        d.ellipse([xx - 46, yy - 190, xx + 46, yy - 96], fill=(180, 130, 80, 255), outline=INK, width=6)
+                        for sx in (-1, 1):
+                            d.ellipse([xx + sx * 40 - 18, yy - 200, xx + sx * 40 + 18, yy - 164], fill=(180, 130, 80, 255), outline=INK, width=5)
+                            d.ellipse([xx + sx * 18 - 6, yy - 156, xx + sx * 18 + 6, yy - 144], fill=INK)
+                        d.ellipse([xx - 12, yy - 130, xx + 12, yy - 114], fill=INK)
+                        xx += 160
+                    else:
+                        d.polygon([(xx - 55, yy - 70), (xx + 55, yy - 70), (xx, yy)], fill=(150, 90, 200, 255), outline=INK)
+                        d.line([(xx - 55, yy - 70), (xx + 55, yy - 70), (xx, yy), (xx - 55, yy - 70)], fill=INK, width=6)
+                        d.rectangle([xx - 8, yy - 110, xx + 8, yy - 70], fill=(150, 90, 200, 255), outline=INK, width=4)
+                        xx += 140
+        # carillon sotto il finestrino
+        cx = self.FINESTRE[0]
+        d.rounded_rectangle([cx - 160, 1180, cx + 160, 1330], 14, fill=(200, 80, 110, 255), outline=INK, width=7)
+        d.ellipse([cx - 60, 1110, cx + 60, 1190], fill=(250, 230, 160, 255), outline=INK, width=6)
+        d.line([cx, 1040, cx, 1110], fill=INK, width=8)
+        d.ellipse([cx - 26, 1000, cx + 26, 1052], fill=(250, 200, 210, 255), outline=INK, width=5)
+        # boiserie
+        d.rectangle([0, 1340, w, self.PAV], fill=(150, 90, 110, 255))
+        d.rectangle([0, 1330, w, 1360], fill=(230, 180, 90, 255), outline=INK, width=6)
+        # pavimento a scacchi pastello
+        for i, x in enumerate(range(0, w, 160)):
+            for j, y in enumerate(range(self.PAV, h, 120)):
+                col = (240, 230, 210, 255) if (i + j) % 2 else (200, 220, 230, 255)
+                d.rectangle([x, y, x + 160, y + 120], fill=col)
+        # binari del trenino giocattolo
+        d.line([0, 1640, w, 1640], fill=(140, 140, 150, 255), width=8)
+        d.line([0, 1670, w, 1670], fill=(140, 140, 150, 255), width=8)
+        for x in range(0, w, 60):
+            d.line([x, 1632, x, 1678], fill=(150, 100, 60, 255), width=10)
+        # cavallo a dondolo
+        hx = self.TAVOLI["C"]
+        d.arc([hx - 260, 1340, hx + 260, 1640], 20, 160, fill=(170, 110, 70, 255), width=24)
+        d.rounded_rectangle([hx - 150, 1300, hx + 120, 1400], 40, fill=(250, 250, 250, 255), outline=INK, width=7)
+        d.polygon([(hx + 90, 1320), (hx + 170, 1180), (hx + 250, 1210), (hx + 200, 1300), (hx + 130, 1360)], fill=(250, 250, 250, 255), outline=INK)
+        d.line([(hx + 90, 1320), (hx + 170, 1180), (hx + 250, 1210), (hx + 200, 1300), (hx + 130, 1360)], fill=INK, width=7)
+        d.ellipse([hx + 186, 1200, hx + 204, 1218], fill=INK)
+        for k in range(5):
+            d.ellipse([hx + 120 - k * 14, 1200 + k * 22, hx + 160 - k * 14, 1240 + k * 22], fill=(220, 80, 80, 255), outline=INK, width=4)
+        for sx in (-120, -40, 30, 100):
+            d.line([(hx + sx, 1390), (hx + sx * 1.2, 1520)], fill=INK, width=18)
+        # porte
+        for x0_ in (20, w - 250):
+            d.rounded_rectangle([x0_, 300, x0_ + 230, self.PAV], 14, fill=(150, 90, 110, 255), outline=INK, width=8)
+            d.ellipse([x0_ + 170, 900, x0_ + 200, 930], fill=(230, 180, 90, 255), outline=INK, width=4)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(33)
+        for x in range(150, w, 520):
+            self._cubo(d, x + rng.randint(-60, 60), h + 10, 70, rng.choice([(220, 80, 80, 255), (80, 140, 220, 255), (90, 170, 90, 255), (250, 190, 60, 255)]), rng.choice("FTIC"))
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 250], fill=(60, 40, 40, 255), width=4)
+        for k, col in enumerate(((250, 120, 120, 255), (120, 180, 250, 255), (250, 220, 100, 255))):
+            d.ellipse([40 + k * 40, 240 + (k % 2) * 30, 100 + k * 40, 300 + (k % 2) * 30], fill=col, outline=INK, width=4)
+        return img

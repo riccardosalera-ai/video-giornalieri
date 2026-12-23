@@ -1136,6 +1136,66 @@ def timbro(posa):
     return _finish(p, posa, ox, oy)
 
 
+# ------------------------------------------------------------------ CAPORALE CARICA, il soldatino a molla
+ROSSO_C = (200, 50, 50, 255)
+LATTA_C = (236, 214, 190, 255)
+
+
+def carica(posa):
+    """Un soldatino di latta a molla: colbacco con il pennacchio, giubba rossa, guance tonde e la chiave nella schiena."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 480, 800, 240, 780
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 2.2, 2)
+    scarico = posa.get("espr") == "spaventato"
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-36, a2, k2), (36, a1, k1)):
+        gamba(p, hx, -150, 70, 68, a, k, (40, 40, 60, 255), (20, 20, 30, 255), w=17)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -96, -330 + br, 64, 60, sa1, sg1, ROSSO_C, (250, 250, 250, 255), w=17, r_mano=16)
+    tilt = posa.get("inclina", 0) + (6 * math.sin(t * 0.8) if scarico else 1.2 * math.sin(t * 3))
+    p.push(rot=tilt, px=0, py=-160)
+    # chiave a molla dietro (gira piano, quasi ferma quando si scarica)
+    ang = t * (40 if scarico else 220)
+    kx, ky = -120, -300 + br
+    p.line([(kx + 40, ky), (kx, ky)], (180, 150, 80, 255), 14)
+    for sgn in (1, -1):
+        a = math.radians(ang + (0 if sgn > 0 else 180))
+        p.ell(kx - 10 + 34 * math.cos(a) * 0.35, ky + 34 * math.sin(a), 22, 30, (214, 180, 90, 255), lw=5)
+    # corpo: giubba rossa con le bandoliere bianche
+    y0 = -540 + br
+    p.rrect(-96, y0 + 170, 96, -150, 30, ROSSO_C)
+    p.line([(-90, y0 + 190), (80, -170)], (250, 250, 250, 255), 14)
+    p.line([(90, y0 + 190), (-80, -170)], (250, 250, 250, 255), 14)
+    p.rrect(-96, -200, 96, -160, 10, (30, 30, 50, 255), lw=5)
+    p.rrect(-20, -196, 20, -164, 4, (230, 190, 80, 255), lw=4)
+    for i in range(3):
+        p.dot(0, y0 + 210 + i * 40, 7, (230, 190, 80, 255))
+    # testa di latta con le guance dipinte
+    cy = y0 + 80
+    p.rrect(-80, cy - 70, 80, cy + 90, 40, LATTA_C)
+    for x in (-50, 50):
+        p.ell(x, cy + 40, 18, 14, (240, 110, 110, 255), lw=0)
+    if scarico:
+        posa = dict(posa, palpebre=0.5)
+    occhi(p, [(-32, cy + 2), (32, cy + 2)], 18, 21, posa, LATTA_C, brow_col=(60, 40, 30, 255), brow_th=7)
+    bocca(p, 0, cy + 58, 28, posa)
+    p.line([(-30, cy + 30), (30, cy + 30)], (120, 80, 60, 255), 6)
+    # colbacco nero con il pennacchio
+    p.rrect(-78, cy - 200, 78, cy - 60, 30, (30, 26, 40, 255))
+    p.rrect(-82, cy - 80, 82, cy - 58, 6, (230, 190, 80, 255), lw=4)
+    p.line([(-70, cy - 56), (-60, cy + 30)], (230, 190, 80, 255), 5)
+    p.line([(70, cy - 56), (60, cy + 30)], (230, 190, 80, 255), 5)
+    sway = 6 * math.sin(t * 2)
+    p.ell(30 + sway, cy - 220, 18, 36, (250, 250, 250, 255), lw=5)
+    p.ell(30 + sway, cy - 186, 12, 10, ROSSO_C, lw=4)
+    p.pop()
+    braccio(p, 96, -330 + br, 64, 60, sa2, sg2, ROSSO_C, (250, 250, 250, 255), w=17, r_mano=16)
+    p.pop()
+    return _finish(p, posa, ox, oy)
+
+
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro, "CARICA": carica}

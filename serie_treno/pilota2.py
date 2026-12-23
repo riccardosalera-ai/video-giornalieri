@@ -307,7 +307,9 @@ def simula(items, total):
                 p["suona"] = a.get("suona", True)
             p["salto"] = a.get("hop", 0)
             p["ammicca"] = any(b <= t < b + 0.13 for b in ammicca[chi])
-            if a.get("lancette") == "mezzanotte":
+            if isinstance(a.get("lancette"), tuple):
+                p["lancette"] = a["lancette"]
+            elif a.get("lancette") == "mezzanotte":
                 k = min(1, (t - it["start"]) / 2.0)
                 p["lancette"] = (345 + 15 * k, 330 + 30 * k)
             # sguardo: verso chi parla, o verso chi si rivolge
