@@ -587,5 +587,30 @@
       "tiktok": "6b2bba74ba41aee7034a7ebf",
       "instagram": "6b2bba7f906979cfa9d69797"
     }
+  },
+  {
+    "data": "2026-12-23",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-22-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 7 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b2c14a00b6ec8a29c94aa0d",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-23",
+    "formato": "freddura",
+    "argomento": "Si incontrano un maialino e un salumiere prima di Natale. Il salumiere dice: \"Quest'anno ti faccio stagionare!\", e il maialino risponde: \"Preferisco restare... fresco!\"",
+    "tipo": "incontro",
+    "ambientazione": "montagna",
+    "titolo": "Maialino vs Salumiere: chi vince la sfida natalizia? 🐷🎄 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b2c154b921883d3dff45694",
+      "instagram": "6b2c1555b98f181f56e1d935"
+    }
   }
 ]
