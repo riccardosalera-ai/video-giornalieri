@@ -634,5 +634,30 @@
       "tiktok": "6b2d0a60a67e7d5caa8e4969",
       "instagram": "6b2d0a6afbf01ead730e89ec"
     }
+  },
+  {
+    "data": "2026-12-24",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-23-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 8 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b2d667d9b795f9a8db9d737",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-24",
+    "formato": "freddura",
+    "argomento": "Qual è il colmo per un elfo di Babbo Natale? Avere un lavoro che non fa una... piega!",
+    "tipo": "colmo",
+    "ambientazione": "inverno",
+    "titolo": "Lampo e la freddura natalizia! 💡✨ #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b2d66e761e424a9f8af1387",
+      "instagram": "6b2d66f1a2e9933895fdfe0c"
+    }
   }
 ]
