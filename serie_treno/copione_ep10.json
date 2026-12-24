@@ -1,0 +1,105 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 10,
+ "titolo": "Il minuto che manca",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  },
+  "MESTOLO": {
+   "voce": "Algieba",
+   "stile": "voce maschile tonante da cuoco burbero ed energico, che urla dalla cucina"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  }
+ },
+ "battute": [
+  {
+   "id": "m01",
+   "chi": "FIAMMETTA",
+   "testo": "Ieri, quando sono tornate le luci, i baffi di Tic erano strani. Ve ne siete accorti?"
+  },
+  {
+   "id": "m02",
+   "chi": "FIAMMETTA",
+   "testo": "Se no, riguardate l'Episodio nove. Stanotte torniamo dove tutto è cominciato."
+  },
+  {
+   "id": "m03",
+   "chi": "TIC",
+   "testo": "Decima notte. Il vagone ristorante. Dieci notti fa, proprio qui, è sparito il Signor Ombrello."
+  },
+  {
+   "id": "m04",
+   "chi": "TIC",
+   "testo": "Il caporale aveva ragione: anch'io ho una molla. Stanotte voglio sapere cosa succede in quel minuto."
+  },
+  {
+   "id": "m05",
+   "chi": "MESTOLO",
+   "testo": "Ancora voi? Il ristorante è chiuso! Stanotte niente biscotti a stella!"
+  },
+  {
+   "id": "m06",
+   "chi": "FIAMMETTA",
+   "testo": "Chef, ci serve solo un orologio che non si fermi mai."
+  },
+  {
+   "id": "m07",
+   "chi": "MESTOLO",
+   "testo": "Il mio timer da cucina! Non sbaglia mai un secondo. Tenete, e non me lo rompete!"
+  },
+  {
+   "id": "m08",
+   "chi": "TOMO",
+   "testo": "Che bella idea, contare i minuti. Ma ogni storia, prima o poi, ha bisogno di un capitolo nuovo."
+  },
+  {
+   "id": "m09",
+   "chi": "FIAMMETTA",
+   "testo": "Professore... lei è sempre dove succede qualcosa."
+  },
+  {
+   "id": "m10",
+   "chi": "TOMO",
+   "testo": "Io sono sempre dove c'è una storia, piccola."
+  },
+  {
+   "id": "m11",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Fiammetta, se mi fermo... tu non smettere di brillare."
+  },
+  {
+   "id": "m12",
+   "chi": "FIAMMETTA",
+   "testo": "Promesso. Controllore? Controllore, mi senti? C'è qualcuno qui... Aiuto!"
+  },
+  {
+   "id": "m13",
+   "chi": "TIC",
+   "testo": "Fiammetta? Fiammetta! Il timer segna un minuto in più. Io... mi sono fermato."
+  },
+  {
+   "id": "m14",
+   "chi": "MESTOLO",
+   "testo": "La lanternina! Dov'è finita la lanternina?"
+  },
+  {
+   "id": "m15",
+   "chi": "TIC",
+   "testo": "Il suo biglietto. Adesso la stella è intera."
+  },
+  {
+   "id": "m16",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Senza Fiammetta sono al buio. Riguardate il momento in cui si spengono le luci: chi non era al suo posto? Scrivetelo nei commenti."
+  }
+ ]
+}
