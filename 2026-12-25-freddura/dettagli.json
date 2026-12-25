@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-25",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il peso della convivenza",
+    "ambientazione": "salotto",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Cosa dice un cuscino a un materasso la mattina?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Ho passato una nottataccia, mi hai fatto pesare tutto.",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il segreto del cuscino svelato da Lampo! 😂 #shorts",
+    "didascalia": "Lampo la lampadina ha scoperto cosa si dicono un cuscino e un materasso al risveglio! Tagga un amico che pesa troppo sul letto. Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Battute #Ridere #Umorismo #CortiAnimati"
+  },
+  "durata": 13.44
+}
