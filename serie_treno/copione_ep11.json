@@ -1,0 +1,97 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 11,
+ "titolo": "Da solo",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "ROSMARINA": {
+   "voce": "Aoede",
+   "stile": "voce femminile calda e allegra da giardiniera di campagna, un po' brusca ma affettuosa, ritmo vivace"
+  }
+ },
+ "battute": [
+  {
+   "id": "d01",
+   "chi": "TIC",
+   "testo": "Ieri, quando si sono spente le luci, qualcuno non era al suo posto. L'avete visto?"
+  },
+  {
+   "id": "d02",
+   "chi": "TIC",
+   "testo": "Se no, riguardate l'Episodio dieci. Io... stanotte sono da solo."
+  },
+  {
+   "id": "d03",
+   "chi": "TIC",
+   "testo": "Undicesima notte. Senza la lanterna di Fiammetta, il treno è più buio che mai."
+  },
+  {
+   "id": "d04",
+   "chi": "TIC",
+   "testo": "Torno in biblioteca. Le storie, qui dentro, sembrano sapere troppe cose."
+  },
+  {
+   "id": "d05",
+   "chi": "ROSMARINA",
+   "testo": "Controllore! Ti ho seguito. La piccola mi ha salvata: adesso tocca a me aiutare lei."
+  },
+  {
+   "id": "d06",
+   "chi": "TIC",
+   "testo": "Grazie, Rosmarina. Cerchiamo un libro: Il viaggio per Fondovalle."
+  },
+  {
+   "id": "d07",
+   "chi": "ROSMARINA",
+   "testo": "Eccolo! È ancora caldo, come se qualcuno l'avesse appena letto."
+  },
+  {
+   "id": "d08",
+   "chi": "TIC",
+   "testo": "Pagina uno. Un ombrello nero, con la bombetta. È il Signor Ombrello!"
+  },
+  {
+   "id": "d09",
+   "chi": "ROSMARINA",
+   "testo": "E qui una pantofola rosa, un thermos, una gomma... Ci sono tutti!"
+  },
+  {
+   "id": "d10",
+   "chi": "TIC",
+   "testo": "Allora gli scomparsi non sono spariti. Sono qui dentro. Nelle pagine."
+  },
+  {
+   "id": "d11",
+   "chi": "ROSMARINA",
+   "testo": "E l'ultima pagina, controllore? È ancora bianca."
+  },
+  {
+   "id": "d12",
+   "chi": "TIC",
+   "testo": "Il capitolo di Fiammetta non è ancora finito. Forse siamo in tempo."
+  },
+  {
+   "id": "d13",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Rosmarina, tieni stretto il libro. Io proverò a non fermarmi."
+  },
+  {
+   "id": "d14",
+   "chi": "ROSMARINA",
+   "testo": "Qualcuno tira il libro! Controllore! Non lo lascio!"
+  },
+  {
+   "id": "d15",
+   "chi": "TIC",
+   "testo": "Il libro è ancora qui. Ma qualcuno ha strappato l'ultima pagina."
+  },
+  {
+   "id": "d16",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene le pagine del libro: c'è il disegno di qualcuno che non è ancora sparito. Chi è? Scrivetelo nei commenti."
+  }
+ ]
+}
