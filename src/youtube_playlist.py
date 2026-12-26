@@ -72,9 +72,9 @@ def trova_video(token, titolo, attesa=900):
         for it in items:
             if _norm(it["snippet"]["title"]) == b:
                 return it["snippet"]["resourceId"]["videoId"]
-        for it in items:  # YouTube a volte accorcia il titolo: va bene solo se uno e' l'inizio completo dell'altro
-            a = _norm(it["snippet"]["title"])
-            if len(a) > 20 and (a.startswith(b) or b.startswith(a)):
+        for it in items:  # titolo accorciato da YouTube (oltre i 100 caratteri): va bene solo se e' l'inizio del nostro
+            t = it["snippet"]["title"]
+            if len(t) >= 95 and b.startswith(_norm(t)):
                 return it["snippet"]["resourceId"]["videoId"]
         if time.time() > fine:
             print("Titoli sul canale:", [it["snippet"]["title"] for it in r.get("items", [])][:15])
