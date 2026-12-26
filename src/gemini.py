@@ -59,7 +59,7 @@ def generate(prompt, system=None, search=False, json_out=False, temperature=0.9)
     if data is None:
         if search:  # ultima spiaggia: senza ricerca Google
             print("Ricerca Google non disponibile, proseguo senza")
-            return generate(prompt, system=system, search=False, json_out=False, temperature=temperature)
+            return generate(prompt, system=system, search=False, json_out=json_out, temperature=temperature)
         raise last
     parts = data["candidates"][0]["content"]["parts"]
     text = "".join(p.get("text", "") for p in parts)

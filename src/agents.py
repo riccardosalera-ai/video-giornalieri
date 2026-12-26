@@ -85,7 +85,15 @@ def proposte(oggi, storico, n=3):
         "Rispondi SOLO con JSON: {\"proposte\": [{\"argomento\": \"titolo breve\", \"perche_oggi\": \"...\", "
         "\"fatti\": [\"3-5 fatti verificati e precisi\"], \"fonti\": [\"url\"], \"spunto_comico\": \"...\"}]}"
     )
-    r = gemini.parse_json(gemini.generate(prompt, system=SYSTEM_REDATTORE, search=True, temperature=0.8))
+    r = None
+    for tentativo in range(3):  # a volte la risposta non e' un JSON valido: si riprova
+        try:
+            r = gemini.parse_json(gemini.generate(prompt, system=SYSTEM_REDATTORE, search=tentativo < 2, temperature=0.8))
+            break
+        except ValueError as e:
+            print(f"Proposte: risposta non valida ({e}), riprovo")
+    if r is None:
+        r = gemini.generate(prompt, system=SYSTEM_REDATTORE, json_out=True, temperature=0.7)
     lista = r.get("proposte", []) if isinstance(r, dict) else r
     lista = [x for x in lista if isinstance(x, dict) and x.get("argomento")]
     if len(lista) < n:
