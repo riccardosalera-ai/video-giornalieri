@@ -728,5 +728,30 @@
       "tiktok": "6b2fad871190b2fe84030f69",
       "instagram": "6b2fad921190b2fe84031240"
     }
+  },
+  {
+    "data": "2026-12-26",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-25-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · S1 Episodio 10 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b300a373b7750b7ea1c3fbc",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-26",
+    "formato": "freddura",
+    "argomento": "Un cacciavite entra in un negozio di ferramenta a dicembre. Il negoziante chiede: \"Cosa cerchi?\", e lui: \"Un cappotto pesante, perché qui dentro si gira... a vuoto!\"",
+    "tipo": "scenetta",
+    "ambientazione": "citta",
+    "titolo": "Il cacciavite freddoloso con Lampo! 💡 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b300a89b240e18b8710942b",
+      "instagram": "6b300a933b7750b7ea1c69bf"
+    }
   }
 ]
