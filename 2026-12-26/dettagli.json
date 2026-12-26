@@ -1,0 +1,60 @@
+{
+  "data": "2026-12-26",
+  "notizia": {
+    "argomento": "Il chitarrista quantistico e il metal",
+    "perche_oggi": "Unisce la fisica quantistica e la musica rock con un tocco di simpatia, ideale per il periodo di festa.",
+    "fatti": [
+      "Un fisico ha costruito una chitarra quantistica reale.",
+      "Lo strumento è stato testato suonando note in stile metal.",
+      "Il progetto dimostra come la scienza possa fondersi con la creatività e l'intrattenimento."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMipAFBVV95cUxOY3kwVEpWWndzZUtrSk1QTTdzNVk2WGxCYlFEVFNlNFFwZnhFU0xlTTdhNFNTVWI0Z0dyU0MtNjJ1LWNpYlRQdkdzRzNDV3dDTEZibUc1THRVR2RZeV83UE0zalo1VFpWZXpxN0RnS2NnTXY0cTJuN1BkTnVmckNCQ0ZvQWNmZ0o0dEs1QVZubk55UlFOYUlZeVZIVnBTOUhtUTJTZA?oc=5"
+    ],
+    "spunto_comico": "Immagina un concerto rock dove, se sbagli un accordo, sparisci in un'altra dimensione!"
+  },
+  "copione": {
+    "titolo_schermo": "Il chitarrista quantistico",
+    "ambientazione": "laboratorio",
+    "accessori": {
+      "LIA": [
+        "occhiali_tondi",
+        "cuffie"
+      ],
+      "GINO": [
+        "berretto_lana"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Hanno inventato una chitarra quantistica che suona il metal!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Che meraviglia, un assolo così potente che ti fa digerire il pranzo di Natale in due secondi."
+      },
+      {
+        "chi": "LIA",
+        "testo": "È un progetto serio che unisce la scienza più complessa alla creatività artistica."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io lo so come funziona: se sbagli un accordo con quella chitarra, sparisci in un'altra dimensione."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Esatto Gino, le particelle subatomiche vibrano creando frequenze musicali incredibili."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Ecco perché la mia moka borbotta sempre a tempo di rock pesante la mattina."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il chitarrista quantistico e il metal con Lia e Gino #shorts",
+    "didascalia": "Lia e Gino esplorano la nuova frontiera della chitarra quantistica, dove la scienza incontra il metal più pesante. Tra battute e particelle subatomiche, scopriamo come la fisica può diventare incredibilmente musicale. Video animato creato con l'aiuto dell'IA. #Musica #FisicaQuantistica #Metal #Animazione #Natale2026"
+  },
+  "durata": 40.504374999999996
+}
