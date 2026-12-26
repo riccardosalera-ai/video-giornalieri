@@ -1,0 +1,96 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 12,
+ "titolo": "La pagina strappata",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "MESTOLO": {
+   "voce": "Algieba",
+   "stile": "voce maschile tonante da cuoco burbero ed energico, che urla dalla cucina"
+  },
+  "ROSMARINA": {
+   "voce": "Aoede",
+   "stile": "voce femminile calda e allegra da giardiniera di campagna, un po' brusca ma affettuosa, ritmo vivace"
+  }
+ },
+ "battute": [
+  {
+   "id": "p01",
+   "chi": "TIC",
+   "testo": "Ieri, nel libro, c'era il disegno di qualcuno che non è ancora sparito. Chi era?"
+  },
+  {
+   "id": "p02",
+   "chi": "TIC",
+   "testo": "Se non l'avete visto, riguardate l'Episodio undici. E stanotte... cerchiamo la pagina strappata."
+  },
+  {
+   "id": "p03",
+   "chi": "TIC",
+   "testo": "Dodicesima notte. Il treno corre, e qualcuno ha in mano l'ultima pagina."
+  },
+  {
+   "id": "p04",
+   "chi": "ROSMARINA",
+   "testo": "Controllore, sento odore di carta bruciata. Viene dal vagone ristorante!"
+  },
+  {
+   "id": "p05",
+   "chi": "MESTOLO",
+   "testo": "Fermi tutti! Ho trovato questo foglio nel forno. Per fortuna era spento!"
+  },
+  {
+   "id": "p06",
+   "chi": "TIC",
+   "testo": "È la pagina strappata! Mestolo, ci hai salvati."
+  },
+  {
+   "id": "p07",
+   "chi": "ROSMARINA",
+   "testo": "Guarda, controllore. Adesso c'è disegnata Fiammetta, con la sua lanterna."
+  },
+  {
+   "id": "p08",
+   "chi": "TIC",
+   "testo": "E sul bordo... un'impronta di dito. Un'impronta di inchiostro."
+  },
+  {
+   "id": "p09",
+   "chi": "MESTOLO",
+   "testo": "Inchiostro? Nella mia cucina? Io uso solo farina!"
+  },
+  {
+   "id": "p10",
+   "chi": "TIC",
+   "testo": "Quel colore l'ho già visto, su questo treno. Ma dove?"
+  },
+  {
+   "id": "p11",
+   "chi": "ROSMARINA",
+   "testo": "Mezzanotte, controllore. Stavolta non ti lascio solo."
+  },
+  {
+   "id": "p12",
+   "chi": "ROSMARINA",
+   "testo": "Controllore! Qualcuno mi tira per il grembiule! Aiuto!"
+  },
+  {
+   "id": "p13",
+   "chi": "MESTOLO",
+   "testo": "La signora dei fiori! È sparita anche lei!"
+  },
+  {
+   "id": "p14",
+   "chi": "TIC",
+   "testo": "Rosmarina... Un altro biglietto bucato. E la pagina è ancora qui, nelle mie mani."
+  },
+  {
+   "id": "p15",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene il bordo della pagina: di che colore è l'impronta? E dove l'avete già vista? Scrivetelo nei commenti."
+  }
+ ]
+}
