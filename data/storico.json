@@ -775,5 +775,30 @@
       "tiktok": "6b30fef27ef1858d85133dd5",
       "instagram": "6b30fefc099bea9d03ff09ec"
     }
+  },
+  {
+    "data": "2026-12-27",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-26-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 11: Da solo #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b315c14becfa9820194cc7b",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-27",
+    "formato": "freddura",
+    "argomento": "Sai perché il cotechino ha paura di dicembre? Perché sa che farà una brutta fine... insaccata!",
+    "tipo": "perche",
+    "ambientazione": "cucina",
+    "titolo": "Il cotechino trema a dicembre! 😱 La freddura di Lampo #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b315c967b4f623d928e909e",
+      "instagram": "6b315ca0becfa9820194f1a9"
+    }
   }
 ]
