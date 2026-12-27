@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-27",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il dramma del maiale",
+    "ambientazione": "cucina",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Sai perché il cotechino ha paura di dicembre?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Perché sa che farà una brutta fine... insaccata!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il cotechino trema a dicembre! 😱 La freddura di Lampo #shorts",
+    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi! Tagga un amico goloso nei commenti per scoprire se indovina la fine che farà il cotechino. Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Umorismo #Capodanno #Battute #Ridere"
+  },
+  "durata": 12.280000000000001
+}
