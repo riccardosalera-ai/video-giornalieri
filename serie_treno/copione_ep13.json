@@ -1,0 +1,87 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 13,
+ "titolo": "L'inchiostro",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "MESTOLO": {
+   "voce": "Algieba",
+   "stile": "voce maschile tonante da cuoco burbero ed energico, che urla dalla cucina"
+  }
+ },
+ "battute": [
+  {
+   "id": "k01",
+   "chi": "TIC",
+   "testo": "Ieri, sul bordo della pagina, c'era un'impronta. Di che colore era? E dove l'avevate già vista?"
+  },
+  {
+   "id": "k02",
+   "chi": "TIC",
+   "testo": "Se non l'avete trovata, riguardate l'Episodio dodici. Stanotte seguiamo l'inchiostro."
+  },
+  {
+   "id": "k03",
+   "chi": "TIC",
+   "testo": "Tredicesima notte. Sul pavimento ci sono gocce blu. Portano verso la coda del treno."
+  },
+  {
+   "id": "k04",
+   "chi": "MESTOLO",
+   "testo": "Controllore, aspetta! Vengo anch'io. Nessuno sporca il mio treno e la fa franca!"
+  },
+  {
+   "id": "k05",
+   "chi": "TIC",
+   "testo": "Le gocce finiscono qui. Nel vagone del telescopio."
+  },
+  {
+   "id": "k06",
+   "chi": "MESTOLO",
+   "testo": "Brrr. Qui dentro fa freddo come in una dispensa."
+  },
+  {
+   "id": "k07",
+   "chi": "TIC",
+   "testo": "Guarda, Mestolo. Accanto al telescopio. Una penna, ancora bagnata di blu."
+  },
+  {
+   "id": "k08",
+   "chi": "MESTOLO",
+   "testo": "C'è qualcosa inciso sopra. Una lettera!"
+  },
+  {
+   "id": "k09",
+   "chi": "TIC",
+   "testo": "Una lettera sola. Ma su questo treno, più di uno ha un nome che comincia così."
+  },
+  {
+   "id": "k10",
+   "chi": "MESTOLO",
+   "testo": "Allora chi scrive le storie... è qui, con noi?"
+  },
+  {
+   "id": "k11",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Mestolo, stammi vicino. Non lasciare la penna."
+  },
+  {
+   "id": "k12",
+   "chi": "MESTOLO",
+   "testo": "Controllore! Qualcuno mi tira per il grembiule! Aiuto!"
+  },
+  {
+   "id": "k13",
+   "chi": "TIC",
+   "testo": "Mestolo? Un altro biglietto bucato. Adesso sono davvero solo."
+  },
+  {
+   "id": "k14",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene la penna: quale lettera c'è incisa sopra? E chi, su questo treno, ha un nome che comincia così? Scrivetelo nei commenti."
+  }
+ ]
+}
