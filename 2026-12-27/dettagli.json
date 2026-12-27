@@ -1,0 +1,61 @@
+{
+  "data": "2026-12-27",
+  "notizia": {
+    "argomento": "La matematica al servizio della MotoGP con Aprilia",
+    "perche_oggi": "Unisce il mondo dello sport e dei motori a una curiosità brillante sulla scienza dei numeri.",
+    "fatti": [
+      "La matematica e l'analisi dei dati giocano un ruolo chiave per aiutare l'Aprilia a vincere in MotoGP.",
+      "Il lavoro di precisione geometrica e numerica supporta i piloti e gli ingegneri nel migliorare le prestazioni in pista.",
+      "Dimostra come la passione per i numeri possa trasformarsi in un vero e proprio trionfo sportivo."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMi1AFBVV95cUxObUR1ZUJ6YmFYdU85T1ZUT2lndG5nWG8yNXBPU1FmTGRQSjRJMlY4WVg3RjRnbW85WFZGYXJXaEJxMmgtWTRTZjNpVlhLRGhwdWUyN0dUTWdoWXNWdXNTeFI5VDNhczRJZmc2cWloZ1NCV3NPQmtSWXp3cnZSUllLTllYa1ozVGtEWVc4cVZrSm01Sm51MzI5Q0xuS3pQTVNZejdXMGRDZUxQSDY3b0NEYzNEeVBaVFpCSUpVZHM1X01GUVVsdXVqYVVKaUtoQV84SE5wQtIB2gFBVV95cUxONDNaNFlCajR6OFg2RHV4ZmVPaFRTblN2eWJkSnhtR3hsUVpUckhXZlRsT2FuTG91LUZpSk92dlJrNWNCcUU1a0xZUnVIRmx3MTRjUkZ4UGpGRlNkUEhyTk1oNFpvY3BjZFlweWV6MjFXMHVlZFFTaXVURHRkbzlNendQdlNMbE03cXVCS2t4Y2lsQTFxempET1RiUWc4a2w0YTBiMjl1YzdxQmhzaWtQdUhTWDB6eWJWTldyb3FKdkZ3MHpnb0VZeTBhNXV6OXpuZDNIVlJ3X2lSUQ"
+    ],
+    "spunto_comico": "Quando a scuola ti chiedevano a cosa sarebbe servita la matematica nella vita: eccola lì, a piegare le curve a 300 all'ora!"
+  },
+  "copione": {
+    "titolo_schermo": "La matematica in pista",
+    "ambientazione": "laboratorio",
+    "accessori": {
+      "LIA": [
+        "occhiali_tondi",
+        "medaglia"
+      ],
+      "GINO": [
+        "fascia_sport",
+        "cuffie"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "A scuola dicevi che la matematica non serviva, eppure guida la MotoGP con l'Aprilia!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io preferisco la geometria del cuscino e i calcoli precisi per fare la schiuma perfetta."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Invece l'analisi dei dati geometrici e numerici aiuta davvero i piloti a vincere."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Sarà, ma io piego solo le curve del divano a trecento all'ora."
+      },
+      {
+        "chi": "LIA",
+        "testo": "La passione per i numeri trasforma la teoria in un vero trionfo sportivo."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io preferisco trionfare tra le braccia di Morfeo con un buon espresso bollente."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Matematica e MotoGP con Aprilia: Lia e Gino #shorts",
+    "didascalia": "Scopri come la matematica e l'analisi dei dati aiutano i piloti dell'Aprilia a vincere in MotoGP, tra le battute ironiche di Lia il cactus e Gino la moka. Video animato creato con l'aiuto dell'IA. #MotoGP #Aprilia #Matematica #CartoniAnimati #LiaEGino"
+  },
+  "durata": 41.572333333333326
+}
