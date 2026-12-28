@@ -1,0 +1,61 @@
+{
+  "data": "2026-12-28",
+  "notizia": {
+    "argomento": "I giochi da tavolo all'università con 'Mirafiori 1969'",
+    "perche_oggi": "Racconta di come la didattica e le ricerche sul cervello utilizzino i giochi da tavolo a scopo educativo.",
+    "fatti": [
+      "Nasce ufficialmente il progetto ludico-didattico 'Mirafiori 1969'.",
+      "L'iniziativa porta i giochi da tavolo all'università per ricerche sul cervello e nuove forme di insegnamento.",
+      "Dimostra come il gioco intelligente sia uno strumento potentissimo per stimolare la mente a ogni età."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMitgFBVV95cUxQa0ZDYnVmeUdFdXJuQk5HcXZTdUIwdXZJT1ZMR2NXTkJVM3Jabm0tMXVsQ29DZkY4RzdXMS1HUmRFajVPZ0VnMXRzb3VzaVdibUJnNkhYWkN3NVlTd1VYc3VzcEszcXU5TndzWjNkV1VYVXg5VUl2bVRHQnhlUkNwaHJzRDNHaEpBUnJJdjV5Zm1YanllMGhrWmU5YTZyY244Y0VNdHlkOG80UVdxLTE4QUk1anFzUQ"
+    ],
+    "spunto_comico": "Uno studente che chiede all'università se, per passare l'esame con il massimo dei voti, vale anche la regola di lanciare il dado e sperare nel 'doppio sei'."
+  },
+  "copione": {
+    "titolo_schermo": "Esami a colpi di dadi",
+    "ambientazione": "laboratorio",
+    "accessori": {
+      "LIA": [
+        "tocco_laurea",
+        "occhiali_tondi"
+      ],
+      "GINO": [
+        "cuffie",
+        "sciarpa"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "All'università ora si studia con i giochi da tavolo grazie al progetto Mirafiori diciannovesessantanove."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Fantastico, finalmente un esame dove posso portare una tazzina di caffè e una morbida brioche invece dei libri."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Non è un passatempo, servono per le ricerche sul cervello e per trovare nuove e brillanti forme di insegnamento."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Capisco benissimo, il mio cervello ha la stessa identica forma di un comodo cuscino da divano il lunedì mattina."
+      },
+      {
+        "chi": "LIA",
+        "testo": "La scienza dimostra che il gioco intelligente è uno strumento potentissimo per stimolare la mente a ogni età."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Allora per prendere trenta e lode basta fare sei con i dadi e saltare direttamente alla casella del riposo eterno."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Giochi da tavolo all'università con Mirafiori 1969 #shorts",
+    "didascalia": "Scopri come i giochi da tavolo e il progetto Mirafiori 1969 stanno trasformando la ricerca e l'insegnamento universitario. Un viaggio ironico e divertente tra scienza e gioco in compagnia di Lia il cactus e Gino la moka. Video animato creato con l'aiuto dell'IA. #Mirafiori1969 #GiochiDaTavolo #Università #Innovazione #Educazione #Scienza"
+  },
+  "durata": 54.51508333333333
+}
