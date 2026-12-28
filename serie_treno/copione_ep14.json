@@ -1,0 +1,87 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 14,
+ "titolo": "L'ultimo passeggero",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  }
+ },
+ "battute": [
+  {
+   "id": "u01",
+   "chi": "TIC",
+   "testo": "Ieri, sulla penna, c'era incisa una lettera. Quale? E chi ha un nome che comincia così?"
+  },
+  {
+   "id": "u02",
+   "chi": "TIC",
+   "testo": "Se non l'avete vista, riguardate l'Episodio tredici. Stanotte... sono rimasto solo."
+  },
+  {
+   "id": "u03",
+   "chi": "TIC",
+   "testo": "Quattordicesima notte. I vagoni sono vuoti. Si sente solo il mio tic tac."
+  },
+  {
+   "id": "u04",
+   "chi": "TIC",
+   "testo": "La biblioteca. C'è una luce accesa... C'è qualcuno!"
+  },
+  {
+   "id": "u05",
+   "chi": "TOMO",
+   "testo": "Buonasera, controllore. Non si dorme, sul treno per Fondovalle."
+  },
+  {
+   "id": "u06",
+   "chi": "TIC",
+   "testo": "Signor Tomo! Dove eravate, l'altra notte? Il vostro posto era vuoto."
+  },
+  {
+   "id": "u07",
+   "chi": "TOMO",
+   "testo": "Ero qui. A leggere. Le storie non si lasciano a metà, controllore."
+  },
+  {
+   "id": "u08",
+   "chi": "TIC",
+   "testo": "E che libro state leggendo?"
+  },
+  {
+   "id": "u09",
+   "chi": "TOMO",
+   "testo": "Una storia di treni. Avevo perso il segno... ma l'ho ritrovato."
+  },
+  {
+   "id": "u10",
+   "chi": "TIC",
+   "testo": "Quel segnalibro... ha il bordo tutto strappato. Come una pagina."
+  },
+  {
+   "id": "u11",
+   "chi": "TOMO",
+   "testo": "Mezzanotte, controllore. Siamo rimasti in due. Chi sarà il prossimo?"
+  },
+  {
+   "id": "u12",
+   "chi": "TOMO",
+   "testo": "Controllore! Il libro... mi tira dentro!"
+  },
+  {
+   "id": "u13",
+   "chi": "TIC",
+   "testo": "Signor Tomo? Sparito anche lui. Quattordici biglietti. Adesso sul treno ci sono solo io."
+  },
+  {
+   "id": "u14",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene il segnalibro di Tomo: da dove viene quel pezzo di carta? Scrivetelo nei commenti."
+  }
+ ]
+}
