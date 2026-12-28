@@ -822,5 +822,30 @@
       "tiktok": "6b32506320fdbc280003b1a2",
       "instagram": "6b32506f0ccd8b28dfb66413"
     }
+  },
+  {
+    "data": "2026-12-28",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-27-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 12: La pagina strappata #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "6b32adf1bea3262700f8a8a6",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-28",
+    "formato": "freddura",
+    "argomento": "Come si chiama un idraulico che fa sempre le cose di fretta? Un rubi-netto",
+    "tipo": "come_si_chiama",
+    "ambientazione": "cabaret",
+    "titolo": "Chi è il più veloce con la chiave inglese? 🔧 Lampo colpisce ancora! #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b32ae88fc98c3714246986d",
+      "instagram": "6b32ae92bea3262700f8e8d7"
+    }
   }
 ]
