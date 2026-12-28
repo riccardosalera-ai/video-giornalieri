@@ -1,0 +1,27 @@
+{
+  "data": "2026-12-28",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il dramma dell'idraulico",
+    "ambientazione": "cabaret",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Come si chiama un idraulico che fa sempre le cose di fretta?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Un rubi-netto",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Chi è il più veloce con la chiave inglese? 🔧 Lampo colpisce ancora! #shorts",
+    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi! Riuscite a indovinare la professione di questo stravagante lavoratore? Taggate un amico nei commenti per metterlo alla prova! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Battute #Ridere #Umorismo #CulturaPop",
+    "didascalia_alt": "Lampo la lampadina ha una domanda impossibile per voi! Riuscite a indovinare chi lavora sempre a rotta di collo? Taggate un amico nei commenti per metterlo alla prova! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Battute #Ridere #Umorismo #Idraulico"
+  },
+  "durata": 11.82
+}
