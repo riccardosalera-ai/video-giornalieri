@@ -209,7 +209,19 @@ def serie_youtube(args, oggi):
     cartella = os.path.join(SPECIALI, prossimo)
     testi = json.load(open(os.path.join(cartella, "testi.json"), encoding="utf-8"))
     print(f"Serie su YouTube: {prossimo} ({testi['titolo_youtube']})")
-    import buffer_api, time
+    import buffer_api, time, youtube_playlist
+    if youtube_playlist.configurato():  # dal 29/12 Buffer gratuito non pubblica piu' su YouTube: carico con l'API
+        try:
+            esiti = youtube_playlist.carica(os.path.join(cartella, "video.mp4"), testi["titolo_youtube"],
+                                            testi["didascalia"], PLAYLIST_SERIE)
+        except Exception as e:
+            esiti = {"youtube": f"ERRORE: {e}"}
+        storico = carica_storico()
+        storico.append({"data": oggi.isoformat(), "formato": "serie-youtube", "argomento": prossimo, "tipo": "speciale",
+                        "titolo": testi.get("titolo_youtube"), "modalita": "pubblica", "buffer": esiti})
+        salva_storico(storico)
+        print("Serie su YouTube:", esiti)
+        return
     try:
         attesa = buffer_api.youtube_attesa()
     except Exception as e:

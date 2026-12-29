@@ -97,3 +97,37 @@ def aggiungi(titolo, attesa=900, nome=None):
              json={"snippet": {"playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": vid}}})
     print(f"Video aggiunto alla playlist {nome or NOME}: https://youtu.be/{vid}")
     return f"https://www.youtube.com/playlist?list={pl}"
+
+
+def carica(video, titolo, descrizione, nome_playlist=None):
+    """Carica il video direttamente sul canale con l'API di YouTube (Buffer gratuito non pubblica piu' su YouTube)."""
+    token = _token()
+    meta = {"snippet": {"title": titolo[:100], "description": descrizione[:4900], "categoryId": "23",
+                        "defaultLanguage": "it"},
+            "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
+                       "containsSyntheticMedia": True}}
+    r = requests.post("https://www.googleapis.com/upload/youtube/v3/videos",
+                      params={"uploadType": "resumable", "part": "snippet,status"}, timeout=60, json=meta,
+                      headers={"Authorization": f"Bearer {token}", "X-Upload-Content-Type": "video/mp4",
+                               "X-Upload-Content-Length": str(os.path.getsize(video))})
+    if r.status_code >= 300:
+        raise RuntimeError(f"YouTube upload: {r.status_code} {r.text[:300]}")
+    with open(video, "rb") as f:
+        r = requests.put(r.headers["Location"], data=f, timeout=600,
+                         headers={"Authorization": f"Bearer {token}", "Content-Type": "video/mp4"})
+    if r.status_code >= 300:
+        raise RuntimeError(f"YouTube upload: {r.status_code} {r.text[:300]}")
+    v = r.json()
+    vid = v["id"]
+    print(f"Pubblicato su youtube (API diretta): https://youtu.be/{vid} stato {v.get('status', {}).get('privacyStatus')}"
+          f" {v.get('status', {}).get('uploadStatus')}")
+    esito = {"youtube": vid}
+    try:
+        pl = playlist(token, nome_playlist)
+        _api("POST", "playlistItems", token, params={"part": "snippet"},
+             json={"snippet": {"playlistId": pl, "resourceId": {"kind": "youtube#video", "videoId": vid}}})
+        print(f"Video aggiunto alla playlist {nome_playlist or NOME}: https://youtu.be/{vid}")
+        esito["playlist"] = f"https://www.youtube.com/playlist?list={pl}"
+    except Exception as e:
+        esito["playlist"] = f"ERRORE: {e}"
+    return esito
