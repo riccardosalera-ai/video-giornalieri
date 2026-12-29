@@ -1,0 +1,96 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 15,
+ "titolo": "Il treno vuoto",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "PIUMA": {
+   "voce": "Gacrux",
+   "stile": "voce femminile matura e aristocratica, teatrale, un po' annoiata e sospettosa"
+  },
+  "MACCHINISTA": {
+   "voce": "Algenib",
+   "stile": "voce maschile anziana e roca da macchinista di locomotiva a vapore, lontana come da un altoparlante, stanca e misteriosa"
+  }
+ },
+ "battute": [
+  {
+   "id": "v01",
+   "chi": "TIC",
+   "testo": "Ieri, Tomo aveva un segnalibro con il bordo strappato. Da dove veniva quel pezzo di carta?"
+  },
+  {
+   "id": "v02",
+   "chi": "TIC",
+   "testo": "Se non l'avete visto, riguardate l'Episodio quattordici. Stanotte il treno è vuoto. O quasi."
+  },
+  {
+   "id": "v03",
+   "chi": "TIC",
+   "testo": "Quindicesima notte. Ho contato i vagoni tre volte. Nessuno. Solo io."
+  },
+  {
+   "id": "v04",
+   "chi": "TIC",
+   "testo": "Il vagone letto. Un momento... qualcuno sta russando!"
+  },
+  {
+   "id": "v05",
+   "chi": "TIC",
+   "testo": "Signora Piuma! Astronoma Lente! Svegliatevi, vi prego!"
+  },
+  {
+   "id": "v06",
+   "chi": "PIUMA",
+   "testo": "Mezzanotte... manca un minuto... sempre un minuto..."
+  },
+  {
+   "id": "v07",
+   "chi": "TIC",
+   "testo": "La signora Piuma, che non dorme mai, adesso non si sveglia più."
+  },
+  {
+   "id": "v08",
+   "chi": "TIC",
+   "testo": "Questo è l'astuccio di Lente. Il compasso, la lente, le mappe... e un posto vuoto."
+  },
+  {
+   "id": "v09",
+   "chi": "MACCHINISTA",
+   "testo": "Controllore... mi sente? Qui la locomotiva."
+  },
+  {
+   "id": "v10",
+   "chi": "TIC",
+   "testo": "Macchinista! C'è qualcun altro sveglio! Perché non ci fermiamo mai?"
+  },
+  {
+   "id": "v11",
+   "chi": "MACCHINISTA",
+   "testo": "La galleria non finisce più, controllore. Venga avanti, verso il tender. Ma faccia presto."
+  },
+  {
+   "id": "v12",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Resisti, Tic. Non ti fermare."
+  },
+  {
+   "id": "v13",
+   "chi": "PIUMA",
+   "testo": "Chi c'è? Chi mi tira la coperta?"
+  },
+  {
+   "id": "v14",
+   "chi": "TIC",
+   "testo": "La signora Piuma è sparita. Quindicesimo biglietto. E il macchinista non risponde più."
+  },
+  {
+   "id": "v15",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene l'astuccio di Lente: cosa manca nel posto vuoto? E dove l'avete già visto? Scrivetelo nei commenti."
+  }
+ ]
+}
