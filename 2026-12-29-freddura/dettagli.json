@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-29",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Questione di controllo",
+    "ambientazione": "inverno",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Si incontrano una sciarpa e un cappotto a Capodanno."
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "La sciarpa dice: \"Io sto sempre attorno al collo\", e il cappotto risponde: \"Beata te che hai la situazione... sotto controllo!\"",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Una freddura gelida per Capodanno! 🧣🧥 #shorts",
+    "didascalia": "Lampo la lampadina ci regala una battuta esilarante tra capi d'inverno. Tagga un amico che ama l'umorismo freddo! #LaFredduraDelGiorno #LampoLaLampadina #Capodanno #Battute #Video animato creato con l'aiuto dell'IA."
+  },
+  "durata": 19.65
+}
