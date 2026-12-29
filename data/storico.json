@@ -859,5 +859,29 @@
       "tiktok": "6b33a1f8915474806abf4a64",
       "instagram": "6b33a2033dd7e557e41901dd"
     }
+  },
+  {
+    "data": "2026-12-29",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-28-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 13: L'inchiostro #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "ERRORE: Post non creato su youtube: Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan."
+    }
+  },
+  {
+    "data": "2026-12-29",
+    "formato": "freddura",
+    "argomento": "Si incontrano una sciarpa e un cappotto a Capodanno. La sciarpa dice: \"Io sto sempre attorno al collo\", e il cappotto risponde: \"Beata te che hai la situazione... sotto controllo!\"",
+    "tipo": "incontro",
+    "ambientazione": "inverno",
+    "titolo": "Una freddura gelida per Capodanno! 🧣🧥 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b3400418c7ad6599fe5b4f3",
+      "instagram": "6b34004c8c7ad6599fe5b795"
+    }
   }
 ]
