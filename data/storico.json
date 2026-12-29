@@ -883,5 +883,17 @@
       "tiktok": "6b3400418c7ad6599fe5b4f3",
       "instagram": "6b34004c8c7ad6599fe5b795"
     }
+  },
+  {
+    "data": "2026-12-29",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-28-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 13: L'inchiostro #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "jBOZCQy_qlI",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
   }
 ]
