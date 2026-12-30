@@ -119,7 +119,9 @@ def main():
         if issue.get("state") == "closed":  # video di oggi gia' fatto (es. due risposte di fila)
             print("Proposte gia' chiuse: il video di oggi e' gia' stato fatto")
             return
-        numero, libero = scelta.interpreta(os.environ.get("COMMENTO", ""))
+        cid, testo = scelta.commento_evento()
+        numero, libero = scelta.interpreta(os.environ.get("COMMENTO") or testo)
+        scelta.cancella_email_citata(cid, testo)
         if numero and numero <= len(lista):
             scelta_notizia = lista[numero - 1]
         elif libero:

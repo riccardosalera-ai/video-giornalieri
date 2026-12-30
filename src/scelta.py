@@ -94,6 +94,27 @@ def leggi_issue(numero):
     return issue, (json.loads(base64.b64decode(m.group(1))) if m else [])
 
 
+def commento_evento():
+    """Il commento che ha fatto partire il run (dal file dell'evento di GitHub): (id, testo) oppure (None, "")."""
+    try:
+        ev = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
+        c = ev.get("comment") or {}
+        return c.get("id"), c.get("body") or ""
+    except (KeyError, OSError, ValueError):
+        return None, ""
+
+
+def cancella_email_citata(cid, testo):
+    """Una risposta via email cita tutta l'email di GitHub, con i link personali per le notifiche:
+    con il repository pubblico non deve restare visibile. La scelta resta nel commento "Ricevuto!" del bot."""
+    if cid and re.search(r"email_token|unsubscribe|ha scritto:|wrote:", testo or ""):
+        try:
+            _req("DELETE", f"/issues/comments/{cid}")
+            print("Risposta email cancellata dalla issue (conteneva l'email citata)")
+        except RuntimeError as e:
+            print("Risposta email non cancellata:", e)
+
+
 def commenta(numero, testo):
     _req("POST", f"/issues/{numero}/comments", json={"body": testo})
 

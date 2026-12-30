@@ -70,7 +70,8 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           YT_PLAYLIST: ${{ vars.YT_PLAYLIST }}
-          COMMENTO: ${{ github.event.comment.body || inputs.scelta }}
+          # il testo del commento si legge dal file dell'evento: passato qui finirebbe nel log (con i link personali dell'email)
+          COMMENTO: ${{ inputs.scelta }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
           MODALITA_SCELTA: ${{ inputs.modalita || vars.MODALITA_SCELTA || 'pubblica' }}
         run: |
