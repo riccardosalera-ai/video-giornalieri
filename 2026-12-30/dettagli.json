@@ -1,0 +1,64 @@
+{
+  "data": "2026-12-30",
+  "notizia": {
+    "argomento": "Due studenti hackerano Starlink e vincono centomila dollari da Elon Musk",
+    "perche_oggi": "Una bella storia di ingegno giovanile e tecnologia premiata, fresca di oggi.",
+    "fatti": [
+      "Due studenti universitari sono riusciti ad hackerare un'antenna Starlink da remoto.",
+      "Sono entrati con successo nella galassia digitale di SpaceX.",
+      "Elon Musk ha premiato i due giovani talenti con un riconoscimento di 100 mila dollari."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMipgFBVV95cUxOYUp1WTJWM3dEOWZXMW1FZlRmaEdfZXdCUHVZM1RmWEM4cU80Qzl6RVMwVHVmXzEyeFpudjEwVnk4VTZaOXl2TVZGV3Y4dEJabXc0amplSHFOc2JsUmp0NTBweklxREE5My1ZTVJKS204YWdMR3l6UkFEaE5vbktISHptRkwxbHBOdzdWbkRUYUdxRnlDVmNJN3ZwSGdHNGNPeFdZdzdB0gFoQVVfeXFMTnR6VWMzTmV6OWVKSmwtZW40TzdUX2N4TjNSMjlXUWFoeWlZY1dTdFdraTJvZGJEZ2tHeVpMZDgtM016enVTclp3c3VYektPYVZrNUlVU0hyRXoxUk1JcHJjV2ZfV3RkT0s?oc=5"
+    ],
+    "spunto_comico": "Finalmente dei compiti in classe che, se li risolvi bene, ti pagano la vacanza estiva."
+  },
+  "copione": {
+    "titolo_schermo": "Hacker da cento mila dollari",
+    "ambientazione": "spazio",
+    "accessori": {
+      "GINO": [
+        "cuffie",
+        "sciarpa"
+      ],
+      "LIA": [
+        "casco_astronauta",
+        "occhiali_tondi"
+      ],
+      "TINA": [
+        "corona"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Due studenti hanno hackerato un'antenna Starlink e preso centomila dollari da Elon Musk"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Finalmente dei compiti in classe che ti pagano la vacanza invece di darti zero"
+      },
+      {
+        "chi": "LIA",
+        "testo": "Sono entrati con successo nella galassia digitale di SpaceX da remoto"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io a malapena entro nel mio pigiama la sera senza inciampare"
+      },
+      {
+        "chi": "TINA",
+        "testo": "Confermo tutto dal satellite"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Va beh, io preferisco bucare la mia moka per far uscire più caffè"
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Due studenti hackerano Starlink! 🚀 #shorts",
+    "didascalia": "Lia e Gino commentano la notizia di due studenti che sono entrati nel sistema di SpaceX vincendo centomila dollari. Riusciranno a hackerare anche la macchinetta del caffè? Video animato creato con l'aiuto dell'IA. #Starlink #ElonMusk #Hacker #Curiosità #Tecnologia"
+  },
+  "durata": 31.271583333333336
+}
