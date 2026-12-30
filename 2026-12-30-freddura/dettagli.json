@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-30",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il dramma di San Silvestro",
+    "ambientazione": "palco",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Qual è il colmo per un idraulico il 31 dicembre?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Avere il capodanno... intasato!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il colmo dell'idraulico a fine anno con Lampo! 💡😂 #shorts",
+    "didascalia": "Lampo la lampadina ha una domanda impossibile per voi! Riuscite a indovinare il colmo del 31 dicembre? Tagga un amico nei commenti che fa sempre questo errore! Video animato creato con l'aiuto dell'IA. #LaFredduraDelGiorno #LampoLaLampadina #Battute #Umorismo #Capodanno #Risate"
+  },
+  "durata": 12.613375
+}
