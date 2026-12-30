@@ -1,0 +1,87 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 16,
+ "titolo": "Il tender",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "MACCHINISTA": {
+   "voce": "Algenib",
+   "stile": "voce maschile anziana e roca da macchinista di locomotiva a vapore, burbera ma buona, stanca e misteriosa"
+  }
+ },
+ "battute": [
+  {
+   "id": "w01",
+   "chi": "TIC",
+   "testo": "Ieri, nell'astuccio di Lente c'era un posto vuoto. Cosa mancava? E dove l'avevate già visto?"
+  },
+  {
+   "id": "w02",
+   "chi": "TIC",
+   "testo": "Se non l'avete trovato, riguardate l'Episodio quindici. Stanotte vado verso la locomotiva."
+  },
+  {
+   "id": "w03",
+   "chi": "TIC",
+   "testo": "Sedicesima notte. Dopo l'ultimo vagone c'è il tender, il vagone del carbone."
+  },
+  {
+   "id": "w04",
+   "chi": "MACCHINISTA",
+   "testo": "Finalmente, controllore! Sono il macchinista. Trent'anni su questa linea, e mai una galleria così lunga."
+  },
+  {
+   "id": "w05",
+   "chi": "TIC",
+   "testo": "Macchinista! Da quanto tempo non vedete Fondovalle?"
+  },
+  {
+   "id": "w06",
+   "chi": "MACCHINISTA",
+   "testo": "Da quando è cominciato il minuto che manca. Il fuoco brucia, ma il treno non arriva mai."
+  },
+  {
+   "id": "w07",
+   "chi": "TIC",
+   "testo": "Cosa c'è lì, nel carbone? Sembra... carta."
+  },
+  {
+   "id": "w08",
+   "chi": "MACCHINISTA",
+   "testo": "Pagine! Qualcuno le butta nel fuoco, una per notte. Io le ho salvate."
+  },
+  {
+   "id": "w09",
+   "chi": "TIC",
+   "testo": "Sono pagine del libro. E su questa si legge ancora il titolo di un capitolo."
+  },
+  {
+   "id": "w10",
+   "chi": "MACCHINISTA",
+   "testo": "Allora quel libro scrive la nostra storia... mentre la viviamo!"
+  },
+  {
+   "id": "w11",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Macchinista, tenete la mano sulla leva. Non lasciatela!"
+  },
+  {
+   "id": "w12",
+   "chi": "MACCHINISTA",
+   "testo": "Controllore! La leva mi scivola via! Qualcuno mi tira!"
+  },
+  {
+   "id": "w13",
+   "chi": "TIC",
+   "testo": "Il macchinista è sparito. Sedicesimo biglietto. E adesso... chi guida il treno?"
+  },
+  {
+   "id": "w14",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene la pagina bruciata: quale titolo di capitolo si legge? Scrivetelo nei commenti."
+  }
+ ]
+}

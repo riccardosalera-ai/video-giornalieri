@@ -1198,4 +1198,68 @@ def carica(posa):
 
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro, "CARICA": carica}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro, "CARICA": carica,
+              "MACCHINISTA": macchinista}
+
+
+# ------------------------------------------------------------------ IL MACCHINISTA, la caldaia col berretto a righe
+FERRO_M = (54, 92, 74, 255)
+FERRO_ML = (84, 130, 104, 255)
+
+
+def macchinista(posa):
+    """Una piccola caldaia di ghisa verde con le fasce d'ottone: berretto a righe con gli occhialoni,
+    baffoni grigi, fazzoletto rosso al collo e qualche macchia di fuliggine."""
+    t = posa.get("t", 0)
+    W_, H_, ox, oy = 480, 900, 240, 880
+    p = Pen(W_, H_, ox, oy, posa.get("scala", 1.0))
+    a1, a2, k1, k2, bob, swing = passo(posa)
+    br = respiro(posa, 1.8, 3)
+    p.push(dy=bob)
+    for hx, a, k in () if posa.get("seduto") else ((-44, a2, k2), (44, a1, k1)):
+        gamba(p, hx, -150, 72, 70, a, k, (40, 50, 80, 255), (30, 24, 20, 255), w=22)
+    (sa1, sg1), (sa2, sg2) = pose_braccia(posa, swing)
+    braccio(p, -118, -330 + br, 70, 64, sa1, sg1, FERRO_M, (230, 130, 50, 255), w=24, r_mano=22)
+    tilt = posa.get("inclina", 0) + 2 * math.sin(t * 1.6)
+    p.push(rot=tilt, px=0, py=-160)
+    # corpo-caldaia
+    p.rrect(-130, -470 + br, 130, -150, 60, FERRO_M)
+    p.line([(-80, -440 + br), (-80, -180)], FERRO_ML, 14, caps=False)
+    for y in (-420, -250):
+        p.rrect(-134, y + br, 134, y + 26 + br, 10, BRASS, lw=5)
+        for x in (-100, -50, 0, 50, 100):
+            p.dot(x, y + 13 + br, 6, BRASS_L)
+    # manometro sulla pancia
+    p.ell(60, -320 + br, 34, 34, (250, 248, 240, 255), lw=6)
+    ang = math.radians(-60 + 40 * math.sin(t * 3))
+    p.line([(60, -320 + br), (60 + 24 * math.cos(ang), -320 + br + 24 * math.sin(ang))], (200, 40, 40, 255), 5)
+    # fazzoletto rosso
+    p.poly([(-90, -470 + br), (90, -470 + br), (0, -400 + br)], (210, 50, 50, 255), lw=6)
+    # testa: il portello tondo della caldaia
+    cy = -580 + br
+    p.ell(0, cy, 120, 112, (70, 110, 90, 255))
+    p.ell(0, cy, 96, 90, (236, 214, 190, 255), lw=6)
+    p.ell(-50, cy - 42, 24, 12, (255, 240, 220, 255), lw=0)
+    for x, y in ((-74, cy + 30), (64, cy - 50), (30, cy + 66)):
+        p.ell(x, y, 16, 9, (90, 80, 76, 160), lw=0)       # fuliggine
+    occhi(p, [(-36, cy - 10), (36, cy - 10)], 20, 23, posa, (236, 214, 190, 255), brow_col=(120, 120, 120, 255), brow_th=10)
+    for sx in (-1, 1):                                     # baffoni grigi
+        p.poly([(0, cy + 30), (sx * 30, cy + 22), (sx * 78, cy + 40), (sx * 70, cy + 58), (sx * 26, cy + 48)], (190, 190, 196, 255), lw=5)
+    bocca(p, 0, cy + 66, 26, posa)
+    # berretto a righe con gli occhialoni
+    p.rrect(-100, cy - 168, 100, cy - 86, 30, (250, 250, 250, 255), lw=6)
+    for x in (-70, -30, 10, 50):
+        p.rrect(x, cy - 164, x + 18, cy - 90, 4, (60, 90, 170, 255), lw=0)
+    p.rrect(-116, cy - 98, 80, cy - 78, 8, (60, 90, 170, 255), lw=5)
+    for x in (-38, 38):
+        p.ell(x, cy - 132, 26, 22, (150, 200, 230, 255), lw=6)
+    p.line([(-12, cy - 132), (12, cy - 132)], INK, 6, caps=False)
+    # comignolo-pennacchio di vapore
+    for k in range(3):
+        r = 18 + k * 8
+        yy = cy - 200 - k * 40 - 10 * math.sin(t * 2 + k)
+        p.ell(20 + k * 14, yy, r, r * 0.8, (240, 240, 245, 200), lw=3)
+    p.pop()
+    braccio(p, 118, -330 + br, 70, 64, sa2, sg2, FERRO_M, (230, 130, 50, 255), w=24, r_mano=22)
+    p.pop()
+    return _finish(p, posa, ox, oy)
