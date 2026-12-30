@@ -917,5 +917,30 @@
       "tiktok": "6b34f35b897ea29066795031",
       "instagram": "6b34f3661ce30ac4b7dee8c2"
     }
+  },
+  {
+    "data": "2026-12-30",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-29-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 14: L'ultimo passeggero #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "_6pDRJEFhTs",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-30",
+    "formato": "freddura",
+    "argomento": "Qual è il colmo per un idraulico il 31 dicembre? Avere il capodanno... intasato!",
+    "tipo": "colmo",
+    "ambientazione": "palco",
+    "titolo": "Il colmo dell'idraulico a fine anno con Lampo! 💡😂 #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b354db8897ea29066a63879",
+      "instagram": "6b354dc4efeef029ca320f8b"
+    }
   }
 ]
