@@ -1332,3 +1332,113 @@ class VagoneGiocattoli:
         for k, col in enumerate(((250, 120, 120, 255), (120, 180, 250, 255), (250, 220, 100, 255))):
             d.ellipse([40 + k * 40, 240 + (k % 2) * 30, 100 + k * 40, 300 + (k % 2) * 30], fill=col, outline=INK, width=4)
         return img
+
+
+class Tender:
+    """Il tender: il vagone del carbone dietro la locomotiva. Pareti di ferro chiodato, tetto aperto sul buio
+    della galleria, una montagna di carbone con la pala, e la porta della locomotiva col bagliore del fuoco."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2300}    # porta, centro, mucchio di carbone
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [1100, 2100]
+    LAMPADE = [900, 1900]
+    CARBONE = (2300, 1300)       # dove spuntano le pagine bruciate
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (70, 74, 82, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        # tetto aperto: una striscia di cielo della galleria sopra le pareti
+        md.rectangle([0, 0, w, 170], fill=0)
+        d.rectangle([0, 160, w, 200], fill=(40, 40, 46, 255), outline=INK, width=6)
+        # lamiere chiodate
+        for x in range(0, w, 300):
+            d.rectangle([x, 200, x + 300, self.PAV], fill=(76, 80, 90, 255) if (x // 300) % 2 else (66, 70, 80, 255), outline=INK, width=5)
+            for y in range(240, self.PAV - 20, 90):
+                for xx in (x + 24, x + 276):
+                    d.ellipse([xx - 9, y - 9, xx + 9, y + 9], fill=(120, 124, 134, 255), outline=INK, width=3)
+        # finestrini a oblò
+        for x in self.FINESTRE:
+            md.ellipse([x - 150, 330, x + 150, 630], fill=0)
+            d.ellipse([x - 172, 308, x + 172, 652], outline=(150, 110, 60, 255), width=24)
+            d.ellipse([x - 184, 296, x + 184, 664], outline=INK, width=6)
+        # porta verso la locomotiva, col bagliore del fuoco
+        x0 = w - 300
+        d.rounded_rectangle([x0, 330, x0 + 260, self.PAV], 16, fill=(50, 40, 36, 255), outline=INK, width=8)
+        d.rounded_rectangle([x0 + 40, 420, x0 + 220, 720], 12, fill=(255, 150, 60, 255), outline=INK, width=6)
+        d.rectangle([x0 + 40, 560, x0 + 220, 580], fill=INK)
+        d.text((x0 + 130, 290), "LOCOMOTIVA", font=_font_tit(42), fill=(255, 206, 90, 255), anchor="mm", stroke_width=5, stroke_fill=INK)
+        # porta verso i vagoni
+        d.rounded_rectangle([40, 330, 280, self.PAV], 16, fill=(90, 60, 40, 255), outline=INK, width=8)
+        d.ellipse([220, 900, 250, 930], fill=(214, 166, 62, 255), outline=INK, width=4)
+        # pavimento di ferro striato
+        d.rectangle([0, self.PAV, w, h], fill=(56, 56, 62, 255))
+        for x in range(-200, w, 80):
+            d.line([x, self.PAV + 20, x + 40, self.PAV + 60], fill=(80, 80, 90, 255), width=8)
+            d.line([x + 40, h - 200, x + 80, h - 160], fill=(80, 80, 90, 255), width=8)
+        d.line([0, self.PAV, w, self.PAV], fill=INK, width=8)
+        # la montagna di carbone
+        cx = self.TAVOLI["C"]
+        pts = [(cx - 620, self.PAV + 10), (cx - 420, 1180), (cx - 160, 980), (cx + 60, 930), (cx + 300, 1050), (cx + 520, 1250), (cx + 620, self.PAV + 10)]
+        d.polygon(pts, fill=(30, 30, 36, 255))
+        d.line(pts, fill=INK, width=8)
+        rng = random.Random(16)
+        for _ in range(140):
+            x = rng.randint(cx - 560, cx + 560)
+            ytop = 1000 + abs(x - cx - 40) * 0.6
+            y = rng.randint(int(ytop), self.PAV - 10)
+            r = rng.randint(18, 40)
+            d.polygon([(x - r, y), (x - r // 3, y - r), (x + r, y - r // 2), (x + r // 2, y + r // 2)],
+                      fill=rng.choice([(40, 40, 48, 255), (54, 54, 64, 255), (24, 24, 30, 255)]), outline=INK)
+            d.line([(x - r // 3, y - r), (x + r // 4, y - r // 2)], fill=(110, 110, 130, 255), width=4)
+        # pagine bruciacchiate che spuntano dal carbone
+        px, py = self.CARBONE
+        for k, (dx, dy, a) in enumerate(((-60, 0, -14), (50, 30, 10), (-10, 60, 4))):
+            pg = Image.new("RGBA", (160, 200), (0, 0, 0, 0))
+            pd = ImageDraw.Draw(pg)
+            pd.polygon([(10, 10), (150, 14), (146, 120), (120, 150), (130, 190), (40, 186), (14, 150)], fill=(240, 226, 196, 255), outline=INK)
+            pd.line([(120, 150), (130, 190), (40, 186), (14, 150)], fill=(60, 30, 20, 255), width=10)
+            for yy in (50, 80, 110):
+                pd.line([(30, yy), (126, yy)], fill=(190, 176, 150, 255), width=4)
+            pg = pg.rotate(a, expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(pg, (px + dx - pg.width // 2, py + dy - pg.height // 2))
+        # la pala appoggiata
+        d.line([(cx - 700, 1540), (cx - 560, 1060)], fill=(130, 90, 50, 255), width=26)
+        d.polygon([(cx - 740, 1560), (cx - 640, 1560), (cx - 660, 1460), (cx - 730, 1450)], fill=(120, 124, 134, 255), outline=INK)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        rng = random.Random(61)
+        for x in range(100, w, 380):
+            r = rng.randint(50, 80)
+            y = h + 20
+            d.polygon([(x - r, y), (x - r // 3, y - r), (x + r, y - r // 2), (x + r // 2, y + r // 2)], fill=(30, 30, 36, 255), outline=INK)
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 260], fill=(40, 40, 40, 255), width=5)
+        d.polygon([(60, 260), (140, 260), (160, 330), (40, 330)], fill=(60, 60, 66, 255), outline=INK)
+        d.ellipse([70, 310, 130, 370], fill=(255, 220, 140, 255), outline=INK, width=4)
+        return img
