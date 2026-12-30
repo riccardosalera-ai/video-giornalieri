@@ -1198,8 +1198,7 @@ def carica(posa):
 
 PERSONAGGI = {"TIC": tic, "FIAMMETTA": fiammetta, "OMBRELLO": ombrello, "MESTOLO": mestolo,
               "PIUMA": piuma, "TOMO": tomo, "BORTOLO": bortolo, "FONO": fono, "LENTE": lente,
-              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro, "CARICA": carica,
-              "MACCHINISTA": macchinista}
+              "NONNA": nonna, "TERMOS": termos, "GOMMA": gomma, "ROSMARINA": rosmarina, "BUSSOLA": bussola, "TIMBRO": timbro, "CARICA": carica}
 
 
 # ------------------------------------------------------------------ IL MACCHINISTA, la caldaia col berretto a righe
@@ -1263,3 +1262,6 @@ def macchinista(posa):
     braccio(p, 118, -330 + br, 70, 64, sa2, sg2, FERRO_M, (230, 130, 50, 255), w=24, r_mano=22)
     p.pop()
     return _finish(p, posa, ox, oy)
+
+
+PERSONAGGI["MACCHINISTA"] = macchinista
