@@ -1,0 +1,66 @@
+{
+  "data": "2026-12-31",
+  "notizia": {
+    "argomento": "Il boom del cinema italiano nel 2026",
+    "perche_oggi": "Perfetto per San Silvestro, celebrando il ritorno del pubblico in sala ai livelli pre-pandemia.",
+    "fatti": [
+      "Il box office cinematografico del 2026 torna ufficialmente ai numeri pre-pandemia.",
+      "In Piemonte, ad esempio, l'industria del cinema è un settore che vale ben 66 milioni di euro.",
+      "Le sale cinematografiche registrano una grande affluenza di pubblico."
+    ],
+    "fonti": [
+      "https://news.google.com/rss/articles/CBMikAFBVV95cUxNczFPZS1PTjB1bmdnZTBfR082c2ttbzNYZUZEeWtZb082cVlCY2tMS241SjlDRm9nV0pDWnhES1E2N3gwV2xnWlB6UUtmQ01WR0FwSUNnNEdCX3RaWGxrN3dKbjJyT1VoWkFqZm1QRm52c1hKa1ZEc0JxeEpMOWVUMm9EdjFyV09CVFp3dFhSYnQ?oc=5",
+      "https://news.google.com/rss/articles/CBMirwFBVV95cUxOWVJlU214VU9FeTR2MXZ3MWwzaVRGdWRjeE9kWnplZGtyelpVaHhVTHl5WDRtQXRYQXBFWUZRYnhUVUZVX0JrdnZMN3Rlck05bzlBS18tc2hEMkJDZXVmWXJNQTMydDlSekRZRDdIa1lpV1lmbUJPMmdVb3oyTjNqNGxyLTFOLXNlQy12eTg3cXAzLWlMdjQxejNwUldxWTNCSlNHeWZDdHBxaDRJWUQw?oc=5"
+    ],
+    "spunto_comico": "Un popcorn che entra al cinema con lo smoking per festeggiare il capodanno e finisce sommerso dagli applausi (e dal burro)."
+  },
+  "copione": {
+    "titolo_schermo": "Il cinema fa boom a Capodanno!",
+    "ambientazione": "palco",
+    "accessori": {
+      "LIA": [
+        "cilindro",
+        "papillon"
+      ],
+      "GINO": [
+        "sciarpa",
+        "occhiali_sole"
+      ],
+      "TINA": [
+        "corona",
+        "papillon"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Il cinema italiano nel duemilaventisei è tornato ai numeri di una volta!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Meno male, le uniche sale piene prima erano solo quelle d'attesa dal dentista."
+      },
+      {
+        "chi": "LIA",
+        "testo": "E in Piemonte l'industria vale sessantasei milioni di euro, con sale piene di spettatori!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Cifra da capogiro, quasi quanto la mia bolletta per riscaldare la mia caldaia!"
+      },
+      {
+        "chi": "TINA",
+        "testo": "Io sono pronta sul red carpet, tra flash e secchiate di popcorn!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Perfetto, allora stasera brindiamo alla salute... ma rigorosamente in poltrona."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il boom del cinema italiano nel 2026! #shorts",
+    "didascalia": "Lia e Gino festeggiano il grande ritorno del cinema italiano e il successo record in Piemonte! Meno male che le sale sono piene di spettatori e non solo di poltrone vuote. Video animato creato con l'aiuto dell'IA. #CinemaItaliano #PiemonteFilm #Cultura #Animazione #Italia"
+  },
+  "durata": 40.044416666666656
+}
