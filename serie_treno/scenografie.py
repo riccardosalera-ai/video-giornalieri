@@ -1442,3 +1442,102 @@ class Tender:
         d.polygon([(60, 260), (140, 260), (160, 330), (40, 330)], fill=(60, 60, 66, 255), outline=INK)
         d.ellipse([70, 310, 130, 370], fill=(255, 220, 140, 255), outline=INK, width=4)
         return img
+
+
+class Locomotiva:
+    """La cabina della locomotiva: il fondo della caldaia con i manometri, la bocca del forno accesa,
+    la grande leva del regolatore, il fischietto, e i finestrini davanti sul buio della galleria."""
+    WW, HH = 3300, 1920
+    PAV = 1560
+    SEDUTI = 1385
+    CORRIDOIO = 1790
+    TAVOLI = {"A": 700, "B": 1650, "C": 2500}    # porta, forno, leva
+    BORTOLO = 2950
+    BANCONE = 2950
+    FINESTRE = [500, 2850]
+    LAMPADE = [1100, 2200]
+    LEVA = (2500, 1050)          # dove è appeso il biglietto firmato
+
+    def __init__(self, gomma=True):
+        self.parete, self.mask = self._parete()
+        self.primo_piano = self._davanti()
+        self.lampada = self._lampada()
+        if gomma:
+            import stile
+            self.parete = stile.gomma(self.parete, 1.3, forza=0.8, lucido=0.6)
+            self.primo_piano = stile.gomma(self.primo_piano, 1.3, forza=0.9, lucido=0.8)
+            self.lampada = stile.gomma(self.lampada, 0.8)
+
+    def _parete(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (52, 40, 40, 255))
+        d = ImageDraw.Draw(img)
+        mask = Image.new("L", (w, h), 255)
+        md = ImageDraw.Draw(mask)
+        # cabina di legno scuro e ferro
+        d.rectangle([0, 0, w, 150], fill=(30, 24, 24, 255))
+        d.rectangle([0, 140, w, 180], fill=(110, 70, 40, 255), outline=INK, width=6)
+        for x in self.FINESTRE:
+            md.rounded_rectangle([x - 230, 260, x + 230, 700], 40, fill=0)
+            d.rounded_rectangle([x - 256, 234, x + 256, 726], 50, outline=(110, 70, 40, 255), width=26)
+            d.rounded_rectangle([x - 268, 222, x + 268, 738], 56, outline=INK, width=6)
+            d.line([x, 240, x, 720], fill=(110, 70, 40, 255), width=16)
+        # fondo della caldaia: grande cerchio di ferro con i rivetti
+        cx, cy = self.TAVOLI["B"], 960
+        d.ellipse([cx - 640, cy - 640, cx + 640, cy + 640], fill=(40, 70, 58, 255), outline=INK, width=10)
+        for k in range(36):
+            a = math.radians(k * 10)
+            x, y = cx + 600 * math.cos(a), cy + 600 * math.sin(a)
+            d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=(214, 166, 62, 255), outline=INK, width=3)
+        # manometri d'ottone
+        for i, (mx, my, r) in enumerate(((cx - 300, 620, 110), (cx, 520, 130), (cx + 300, 620, 110))):
+            d.ellipse([mx - r - 18, my - r - 18, mx + r + 18, my + r + 18], fill=(214, 166, 62, 255), outline=INK, width=6)
+            d.ellipse([mx - r, my - r, mx + r, my + r], fill=(250, 246, 236, 255), outline=INK, width=4)
+            for k in range(9):
+                a = math.radians(150 + k * 30)
+                d.line([(mx + (r - 22) * math.cos(a), my + (r - 22) * math.sin(a)), (mx + (r - 6) * math.cos(a), my + (r - 6) * math.sin(a))], fill=INK, width=4)
+            a = math.radians(200 + i * 70)
+            d.line([(mx, my), (mx + (r - 30) * math.cos(a), my + (r - 30) * math.sin(a))], fill=(200, 40, 40, 255), width=8)
+            d.ellipse([mx - 12, my - 12, mx + 12, my + 12], fill=INK)
+        # tubi d'ottone
+        d.line([(cx - 560, 800), (cx - 300, 760), (cx - 300, 730)], fill=(214, 166, 62, 255), width=26)
+        d.line([(cx + 560, 800), (cx + 300, 760), (cx + 300, 730)], fill=(214, 166, 62, 255), width=26)
+        # bocca del forno con il fuoco
+        d.rounded_rectangle([cx - 260, 1060, cx + 260, 1440], 40, fill=(30, 24, 24, 255), outline=INK, width=10)
+        d.rounded_rectangle([cx - 210, 1110, cx + 210, 1400], 30, fill=(255, 120, 40, 255), outline=INK, width=6)
+        for k in range(7):
+            fx = cx - 180 + k * 60
+            d.polygon([(fx - 34, 1400), (fx, 1170 + (k % 3) * 40), (fx + 34, 1400)], fill=(255, 210, 80, 255))
+        # la leva del regolatore (a destra)
+        lx, ly = self.LEVA
+        d.rounded_rectangle([lx - 70, 1300, lx + 70, self.PAV], 14, fill=(60, 60, 66, 255), outline=INK, width=6)
+        d.line([(lx, 1320), (lx + 140, 900)], fill=(150, 150, 160, 255), width=40)
+        d.line([(lx, 1320), (lx + 140, 900)], fill=INK, width=6)
+        d.ellipse([lx + 100, 850, lx + 190, 940], fill=(200, 40, 40, 255), outline=INK, width=6)
+        # fischietto con la cordicella
+        d.line([(cx + 700, 180), (cx + 700, 700)], fill=(230, 220, 200, 255), width=8)
+        d.ellipse([cx + 680, 690, cx + 720, 730], fill=(214, 166, 62, 255), outline=INK, width=4)
+        # pavimento di assi e lamiera
+        d.rectangle([0, self.PAV, w, h], fill=(70, 50, 40, 255))
+        for x in range(0, w, 180):
+            d.line([x, self.PAV, x, h], fill=(50, 34, 28, 255), width=6)
+        d.line([0, self.PAV, w, self.PAV], fill=INK, width=8)
+        # porta verso il tender
+        d.rounded_rectangle([20, 800, 240, self.PAV], 16, fill=(90, 60, 40, 255), outline=INK, width=8)
+        img.putalpha(mask)
+        return img, mask
+
+    def _davanti(self):
+        w, h = self.WW, self.HH
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle([0, h - 40, w, h], fill=(40, 30, 26, 255))
+        return img
+
+    def _lampada(self):
+        img = Image.new("RGBA", (200, 420), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.line([100, 0, 100, 240], fill=(40, 40, 40, 255), width=5)
+        d.rounded_rectangle([60, 240, 140, 340], 12, fill=(214, 166, 62, 255), outline=INK, width=5)
+        d.rectangle([75, 260, 125, 320], fill=(255, 230, 150, 255))
+        return img
