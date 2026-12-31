@@ -1,0 +1,87 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 17,
+ "titolo": "La locomotiva",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "LENTE": {
+   "voce": "Vindemiatrix",
+   "stile": "voce femminile calma e sognante da astronoma, parla piano nel sonno, come una sonnambula, lontana e misteriosa"
+  }
+ },
+ "battute": [
+  {
+   "id": "x01",
+   "chi": "TIC",
+   "testo": "Ieri, su una pagina bruciata, si leggeva il titolo di un capitolo. Quale? Ve lo ricordate?"
+  },
+  {
+   "id": "x02",
+   "chi": "TIC",
+   "testo": "Se no, riguardate l'Episodio sedici. Stanotte il treno corre da solo. E io vado nella locomotiva."
+  },
+  {
+   "id": "x03",
+   "chi": "TIC",
+   "testo": "Diciassettesima notte. Nessuno ai comandi. Solo il fuoco, e il buio della galleria."
+  },
+  {
+   "id": "x04",
+   "chi": "TIC",
+   "testo": "Leve, manometri, fischietti... Io sono un controllore, non un macchinista!"
+  },
+  {
+   "id": "x05",
+   "chi": "TIC",
+   "testo": "Proviamo a frenare. Questa leva... non si muove. È bloccata!"
+  },
+  {
+   "id": "x06",
+   "chi": "LENTE",
+   "testo": "Le stelle... sono tutte qui... tutte dentro le pagine..."
+  },
+  {
+   "id": "x07",
+   "chi": "TIC",
+   "testo": "Astronoma Lente! Cammina nel sonno! Lente, svegliatevi!"
+  },
+  {
+   "id": "x08",
+   "chi": "TIC",
+   "testo": "Cos'è questo, appeso alla leva? Un biglietto. Con una firma."
+  },
+  {
+   "id": "x09",
+   "chi": "TIC",
+   "testo": "Il treno arriverà quando la storia sarà finita. Firmato... T."
+  },
+  {
+   "id": "x10",
+   "chi": "TIC",
+   "testo": "Ed è scritto sul mio blocchetto da controllore. Ma io... non l'ho scritto!"
+  },
+  {
+   "id": "x11",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Lente, tenetevi alla leva. Io non mi fermo."
+  },
+  {
+   "id": "x12",
+   "chi": "LENTE",
+   "testo": "Controllore... qualcuno mi chiama da lontano... vado..."
+  },
+  {
+   "id": "x13",
+   "chi": "TIC",
+   "testo": "Anche Lente è sparita. Diciassettesimo biglietto. E quella T... sono io?"
+  },
+  {
+   "id": "x14",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene il biglietto: su che foglio è scritto? E chi ha firmato con la T? Scrivetelo nei commenti."
+  }
+ ]
+}
