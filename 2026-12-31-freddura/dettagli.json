@@ -1,0 +1,26 @@
+{
+  "data": "2026-12-31",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Il frigo minaccia lo spumante",
+    "ambientazione": "salotto",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Cosa dice un frigorifero a una bottiglia di spumante a Capodanno?"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Stasera ti faccio saltare il tappo!",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Il frigorifero festeggia Capodanno! 🍾⚡ La freddura di Lampo #shorts",
+    "didascalia": "Lampo la lampadina ha una battuta frizzante per la notte più lunga dell'anno! Chi festeggerà con te? Tagga un amico nei commenti! Video animato creato con l'aiuto dell'IA. #Capodanno #Battute #Risate #Umorismo #LampoLaLampadina"
+  },
+  "durata": 13.38
+}
