@@ -964,5 +964,30 @@
       "tiktok": "6b3644eb0ddb17bb3e664166",
       "instagram": "6b3644f6bb0f54f22dd767e0"
     }
+  },
+  {
+    "data": "2026-12-31",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-30-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 15: Il treno vuoto #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "1_OWF_n6Kzg",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2026-12-31",
+    "formato": "freddura",
+    "argomento": "Cosa dice un frigorifero a una bottiglia di spumante a Capodanno? Stasera ti faccio saltare il tappo!",
+    "tipo": "cosa_dice",
+    "ambientazione": "salotto",
+    "titolo": "Il frigorifero festeggia Capodanno! 🍾⚡ La freddura di Lampo #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b36997d5871fb99d5ffcbcc",
+      "instagram": "6b3699885ba8f61323983cef"
+    }
   }
 ]
