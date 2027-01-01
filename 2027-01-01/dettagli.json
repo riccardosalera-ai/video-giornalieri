@@ -1,0 +1,60 @@
+{
+  "data": "2027-01-01",
+  "notizia": {
+    "argomento": "Buon 2027 a tutti!",
+    "perche_oggi": "È ufficialmente il 1° gennaio 2027, il primo giorno del nuovo anno!",
+    "fatti": [
+      "Oggi è venerdì 1° gennaio 2027, giorno di Capodanno.",
+      "Milioni di persone in tutto il mondo hanno festeggiato l'arrivo del nuovo anno a mezzanotte.",
+      "Il primo gennaio è tradizionalmente associato a buoni propositi, feste e nuovi inizi in quasi tutto il pianeta."
+    ],
+    "fonti": [
+      "https://www.timeanddate.com/calendar/seasons.html"
+    ],
+    "spunto_comico": "Inizia il 2027 e il mio primo 'buon proposito' è mantenere quelli del 2023, 2024, 2025 e 2026 che ho bellamente ignorato!"
+  },
+  "copione": {
+    "titolo_schermo": "Benvenuto Duemilaventisette",
+    "ambientazione": "salotto",
+    "accessori": {
+      "LIA": [
+        "cappello_natale",
+        "sciarpa"
+      ],
+      "GINO": [
+        "berretto_lana"
+      ]
+    },
+    "battute": [
+      {
+        "chi": "LIA",
+        "testo": "Sveglia Gino, è ufficialmente iniziato il primo gennaio duemilaventisette!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Ottimo, il mio primo buon proposito è recuperare quelli del duemilaventitre che ho dimenticato sul divano."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Milioni di persone in tutto il mondo hanno festeggiato l'arrivo del nuovo anno a mezzanotte!"
+      },
+      {
+        "chi": "GINO",
+        "testo": "Io invece ho festeggiato dormendo, che è l'unica tradizione che non tradisco mai."
+      },
+      {
+        "chi": "LIA",
+        "testo": "Il primo gennaio è associato a nuovi inizi in quasi tutto il pianeta."
+      },
+      {
+        "chi": "GINO",
+        "testo": "Il mio inizio ideale sarebbe una colazione lunga dodici mesi e senza sveglia."
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Buon 2027 con Lia e Gino! #shorts",
+    "didascalia": "Lia il cactus e Gino la moka festeggiano l'arrivo del nuovo anno tra buoni propositi e risate. Video animato creato con l'aiuto dell'IA. #Buon2027 #Capodanno2027 #CartoniAnimati #LiaEGino"
+  },
+  "durata": 40.66054166666667
+}
