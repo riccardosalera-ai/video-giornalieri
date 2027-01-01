@@ -1011,5 +1011,30 @@
       "tiktok": "6b3796707dc5efb273328544",
       "instagram": "6b37967b85d68a419c2cecc4"
     }
+  },
+  {
+    "data": "2027-01-01",
+    "formato": "serie-youtube",
+    "argomento": "2026-12-31-serie",
+    "tipo": "speciale",
+    "titolo": "L'ultimo treno per Fondovalle · Episodio 16: Il tender #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "youtube": "-jyeikdD5js",
+      "playlist": "https://www.youtube.com/playlist?list=PLVcfVSwM3Ykg"
+    }
+  },
+  {
+    "data": "2027-01-01",
+    "formato": "freddura",
+    "argomento": "Dottore, dottore, mia moglie dice che passo troppo tempo a giocare a golf! Il medico risponde: \"È grave, vedo che la situazione sta prendendo una brutta... piega!\"",
+    "tipo": "scenetta",
+    "ambientazione": "sport",
+    "titolo": "Lampo e la diagnosi inaspettata! ⛳ #shorts",
+    "modalita": "pubblica",
+    "buffer": {
+      "tiktok": "6b37eb115491fab35046ef5f",
+      "instagram": "6b37eb1c85d68a419c5563d6"
+    }
   }
 ]
