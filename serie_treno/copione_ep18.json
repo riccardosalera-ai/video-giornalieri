@@ -1,0 +1,87 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 18,
+ "titolo": "La firma",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "VOCE": {
+   "voce": "Enceladus",
+   "stile": "un sussurro maschile colto e gentile che arriva da dentro le pagine di un libro, lento, misterioso e un po' inquietante"
+  }
+ },
+ "battute": [
+  {
+   "id": "y01",
+   "chi": "TIC",
+   "testo": "Ieri, sulla leva, c'era un biglietto firmato T. Su che foglio era scritto? E chi è T.?"
+  },
+  {
+   "id": "y02",
+   "chi": "TIC",
+   "testo": "Se non l'avete visto, riguardate l'Episodio diciassette. Perché stanotte... ho paura di me stesso."
+  },
+  {
+   "id": "y03",
+   "chi": "TIC",
+   "testo": "Diciottesima notte. Tic. Comincia con la T. E il biglietto era sul mio blocchetto."
+  },
+  {
+   "id": "y04",
+   "chi": "TIC",
+   "testo": "Ma io non scrivo storie. Io conto i passeggeri. Devo tornare in biblioteca."
+  },
+  {
+   "id": "y05",
+   "chi": "TIC",
+   "testo": "Eccolo. Il viaggio per Fondovalle. È sulla poltrona del signor Tomo."
+  },
+  {
+   "id": "y06",
+   "chi": "VOCE",
+   "testo": "Finalmente, controllore... mancava solo lei."
+  },
+  {
+   "id": "y07",
+   "chi": "TIC",
+   "testo": "Chi ha parlato? Qui non c'è nessuno!"
+  },
+  {
+   "id": "y08",
+   "chi": "TIC",
+   "testo": "La copertina è verde. E sopra ci sono disegnati due occhiali dorati."
+  },
+  {
+   "id": "y09",
+   "chi": "TIC",
+   "testo": "Dentro, la calligrafia è la stessa del biglietto. Tonda, blu, elegante."
+  },
+  {
+   "id": "y10",
+   "chi": "TIC",
+   "testo": "T. non sono io. T. è qualcuno che scrive. Qualcuno che legge sempre."
+  },
+  {
+   "id": "y11",
+   "chi": "TIC",
+   "testo": "Mezzanotte. Stanotte non c'è nessuno da portare via. Nessuno... tranne me."
+  },
+  {
+   "id": "y12",
+   "chi": "VOCE",
+   "testo": "L'ultimo capitolo ha bisogno del suo protagonista."
+  },
+  {
+   "id": "y13",
+   "chi": "TIC",
+   "testo": "Un biglietto. Con il mio nome. Bucato solo a metà. Il prossimo... sono io."
+  },
+  {
+   "id": "y14",
+   "chi": "TIC",
+   "testo": "Aiutatemi voi. Guardate bene la copertina del libro: a chi assomiglia? Scrivetelo nei commenti. Domani notte resto sveglio."
+  }
+ ]
+}
