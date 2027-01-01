@@ -1,0 +1,26 @@
+{
+  "data": "2027-01-01",
+  "formato": "freddura",
+  "copione": {
+    "formato": "freddura",
+    "titolo_schermo": "Problemi di green",
+    "ambientazione": "sport",
+    "battute": [
+      {
+        "chi": "LAMPO",
+        "testo": "Dottore, dottore, mia moglie dice che passo troppo tempo a giocare a golf!"
+      },
+      {
+        "chi": "LAMPO",
+        "testo": "Il medico risponde: \"È grave, vedo che la situazione sta prendendo una brutta... piega!\"",
+        "pausa_prima": 3.2,
+        "battuta_finale": true
+      }
+    ]
+  },
+  "testi": {
+    "titolo_youtube": "Lampo e la diagnosi inaspettata! ⛳ #shorts",
+    "didascalia": "Lampo la lampadina ha una visita medica davvero molto speciale... Taggate un amico che adora il golf! Video animato creato con l'aiuto dell'IA. #lafredduradelgiorno #lampolalampadina #golf #risate #comicità"
+  },
+  "durata": 17.12
+}
