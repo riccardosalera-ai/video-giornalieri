@@ -1,0 +1,91 @@
+{
+ "serie": "L'ultimo treno per Fondovalle",
+ "notte": 19,
+ "titolo": "Il minuto che manca",
+ "cast": {
+  "TIC": {
+   "voce": "Charon",
+   "stile": "voce maschile adulta da controllore all'antica: precisa, seria, un po' ansiosa, con il tono di chi racconta un mistero di notte"
+  },
+  "TOMO": {
+   "voce": "Enceladus",
+   "stile": "voce maschile anziana, calma, bassa e misteriosa, quasi sussurrata, da professore che sa piu' di quanto dice"
+  },
+  "FIAMMETTA": {
+   "voce": "Leda",
+   "stile": "voce di ragazzina vivace e sfacciata, curiosa e coraggiosa, ritmo rapido"
+  }
+ },
+ "battute": [
+  {
+   "id": "z01",
+   "chi": "TIC",
+   "testo": "Ieri, il libro aveva una copertina verde con due occhiali dorati. A chi assomigliava?"
+  },
+  {
+   "id": "z02",
+   "chi": "TIC",
+   "testo": "Se non l'avete capito, riguardate l'Episodio diciotto. Stanotte non mi fermo. Costi quel che costi."
+  },
+  {
+   "id": "z03",
+   "chi": "TIC",
+   "testo": "Diciannovesima notte. Ogni notte, a mezzanotte, io mi fermo per un minuto. È lì che spariscono tutti."
+  },
+  {
+   "id": "z04",
+   "chi": "TIC",
+   "testo": "Stanotte mi carico la molla da solo. Un giro, due giri, tre giri. Forza, Tic!"
+  },
+  {
+   "id": "z05",
+   "chi": "TIC",
+   "testo": "Undici e cinquantanove. Resto sveglio. Resto sveglio!"
+  },
+  {
+   "id": "z06",
+   "chi": "TIC",
+   "testo": "Mezzanotte... e non mi sono fermato. Sono dentro il minuto che manca!"
+  },
+  {
+   "id": "z07",
+   "chi": "FIAMMETTA",
+   "testo": "Controllore! Sono qui, nelle pagine! Guarda chi esce dal libro!"
+  },
+  {
+   "id": "z08",
+   "chi": "TIC",
+   "testo": "Fiammetta! La tua lanterna brilla dentro il libro!"
+  },
+  {
+   "id": "z09",
+   "chi": "TOMO",
+   "testo": "Buonasera, controllore. Lei non doveva vedere questo minuto."
+  },
+  {
+   "id": "z10",
+   "chi": "TIC",
+   "testo": "Signor Tomo! Allora T. siete voi! Siete voi che fate sparire i passeggeri!"
+  },
+  {
+   "id": "z11",
+   "chi": "TOMO",
+   "testo": "Io non li faccio sparire. Li scrivo. Un treno senza finale non arriva mai. Mi serviva un personaggio per ogni capitolo."
+  },
+  {
+   "id": "z12",
+   "chi": "TOMO",
+   "testo": "Manca solo l'ultimo capitolo. E l'ultimo personaggio... è lei."
+  },
+  {
+   "id": "z13",
+   "chi": "TIC",
+   "testo": "Il libro! Sta scappando verso la locomotiva con il libro!"
+  },
+  {
+   "id": "z14",
+   "chi": "TIC",
+   "testo": "Domani è l'ultima notte. L'ultima pagina. Avevate capito che era Tomo? Scrivetelo nei commenti, e ditemi da quale indizio."
+  }
+ ]
+}
